@@ -153,7 +153,7 @@
     },
     ".agents/schemas/project-templates/README.md": {
       "owner": "hacf",
-      "sha256": "c2c807cf8003108bce2f5b6726acdd8abddf39e619ee3b74c07c276a2c12a58e"
+      "sha256": "c96b146556f0e52af127b60f5d4dfbf40a5a9d9cf00fb27102ce08b6e3d44d54"
     },
     ".agents/schemas/project-templates/ROADMAP.md": {
       "owner": "hacf",
@@ -209,7 +209,7 @@
     },
     ".agents/scripts/hyper_engine.py": {
       "owner": "hacf",
-      "sha256": "df45ca3d243cd146d908c8d60de5758d6d6072d660ca9cc207629e16d13be174"
+      "sha256": "8aba078eab1761bf47dc41d561c26b7445f4b89be888d06828a3a930784e94e5"
     },
     ".agents/scripts/hyper_executors.py": {
       "owner": "hacf",
@@ -257,7 +257,7 @@
     },
     ".agents/scripts/hyper_readme.py": {
       "owner": "hacf",
-      "sha256": "8bfda06b7e397eb6bbb780d7c484235e356e5f655ced44ade3493098eab4bee3"
+      "sha256": "be28fe06cb3d9f704e52172a12f3776b659dacc5171afac13d4eca2c341bd501"
     },
     ".agents/scripts/hyper_resolve_conflict.py": {
       "owner": "hacf",
@@ -389,7 +389,7 @@
     },
     ".agents/skills/hyper-document/SKILL.md": {
       "owner": "hacf",
-      "sha256": "cdc6d57f586033229ebe43a6cd15bc9ab19c05d17847d38aae6a21882063f52e"
+      "sha256": "a29a0f73d8f69a8553da9b6c53af9dd9285a356e2a91bc2d6d6a5c675596bfcf"
     },
     ".agents/skills/hyper-execute/SKILL.md": {
       "owner": "hacf",
@@ -750,17 +750,15 @@
     "claude",
     "universal"
   ],
-  "installed_at": "2026-12-05T01:21:48+00:00",
-  "installed_commit": "80c0c7aa0cf2a392b4c4598d965022e8b0a170a4",
-  "installer_sha256": "3512739ee44400f55317432cd2ae4c74d8785dfba9ac4bc503f0475381321458",
+  "installed_at": "2026-12-05T15:18:30+00:00",
+  "installed_commit": "3abc46837c61e1d1a353bbbb017592eee6250efb",
+  "installer_sha256": "34b9ad7b0519087b323efd76e96f81bd837221ef9e69dd515d0e6b26d4f0a1bd",
   "language": "python",
   "mcp_entries": {
     ".mcp.json": {
       "codebase-memory-mcp": {
-        "args": [
-          "codebase-memory-mcp@0.12.1"
-        ],
-        "command": "uvx",
+        "args": [],
+        "command": "codebase-memory-mcp",
         "type": "stdio"
       }
     }
@@ -802,8 +800,8 @@
     ]
   },
   "source": {
-    "commit": "80c0c7aa0cf2a392b4c4598d965022e8b0a170a4",
+    "commit": "3abc46837c61e1d1a353bbbb017592eee6250efb",
     "kind": "local"
   },
-  "version": "0.6.9"
+  "version": "0.6.10"
 }
