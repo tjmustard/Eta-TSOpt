@@ -1,0 +1,32 @@
+[
+  {
+    "symbols": ["O", "H", "H"],
+    "coordinates": [[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692]],
+    "charge": 0,
+    "spin_multiplicity": 1,
+    "active_atom_indices": [],
+    "metadata": {}
+  },
+  {
+    "symbols": ["O", "H"],
+    "coordinates": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.9697]],
+    "charge": 0,
+    "spin_multiplicity": 2,
+    "active_atom_indices": [],
+    "metadata": {}
+  },
+  {
+    "symbols": ["C", "H", "H", "H", "Cl"],
+    "coordinates": [
+      [0.0, 0.0, 0.0],
+      [1.027, 0.0, -0.363],
+      [-0.5135, 0.8894, -0.363],
+      [-0.5135, -0.8894, -0.363],
+      [0.0, 0.0, 1.776]
+    ],
+    "charge": 0,
+    "spin_multiplicity": 1,
+    "active_atom_indices": [0, 4],
+    "metadata": {"label": "chloromethane", "conformer": 3, "weight": 0.5, "is_guess": true}
+  }
+]

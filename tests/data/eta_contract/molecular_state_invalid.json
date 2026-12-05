@@ -1,0 +1,61 @@
+[
+  {
+    "name": "missing_charge",
+    "data": {"symbols": ["H", "H"], "coordinates": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]], "spin_multiplicity": 1},
+    "expect_loc": ["charge"],
+    "expect_msg_fragment": "Field required"
+  },
+  {
+    "name": "missing_spin_multiplicity",
+    "data": {"symbols": ["H", "H"], "coordinates": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]], "charge": 0},
+    "expect_loc": ["spin_multiplicity"],
+    "expect_msg_fragment": "Field required"
+  },
+  {
+    "name": "parity_violation",
+    "data": {
+      "symbols": ["O", "H", "H"],
+      "coordinates": [[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692]],
+      "charge": 0,
+      "spin_multiplicity": 2
+    },
+    "expect_loc": [],
+    "expect_msg_fragment": "is impossible with"
+  },
+  {
+    "name": "unknown_key",
+    "data": {
+      "symbols": ["H", "H"],
+      "coordinates": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]],
+      "charge": 0,
+      "spin_multiplicity": 1,
+      "multiplicity": 1
+    },
+    "expect_loc": ["multiplicity"],
+    "expect_msg_fragment": "Extra inputs are not permitted"
+  },
+  {
+    "name": "non_scalar_metadata",
+    "data": {
+      "symbols": ["H", "H"],
+      "coordinates": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]],
+      "charge": 0,
+      "spin_multiplicity": 1,
+      "metadata": {"tags": ["a", "b"]}
+    },
+    "expect_loc": ["metadata", "tags", "str"],
+    "expect_msg_fragment": "Input should be a valid string"
+  },
+  {
+    "name": "duplicate_active_index",
+    "data": {
+      "symbols": ["H", "H"],
+      "coordinates": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]],
+      "charge": 0,
+      "spin_multiplicity": 1,
+      "active_atom_indices": [0, 0]
+    },
+    "expect_loc": [],
+    "expect_msg_fragment": "duplicate active_atom_indices"
+  }
+]
