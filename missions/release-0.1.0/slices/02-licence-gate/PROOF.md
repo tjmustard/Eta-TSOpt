@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard CLEAR: base 11 packages 0 failures; dev 23 packages 0 failures with pathspec 1.1.1 exempt; 361 passed; ruff, format, mypy exit 0
+- proof/02-qa.md - qa PASS: auditor re-ran: base 11 pkgs 0 fail; dev 23 pkgs 0 fail, pathspec 1.1.1 exempt; 361 passed; ruff, format, mypy exit 0
 
 ## Residue / caveats
 

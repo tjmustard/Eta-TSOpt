@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -60,8 +60,10 @@ nodes:
     scalar conversions plus four numpy force/gradient and Hessian Bohr<->Angstrom
     helpers. elements.py: verbatim copy of eta's ELEMENT_SYMBOLS and ATOMIC_NUMBERS
     (Z 1-118). errors.py: the TSOptError hierarchy. Also packaging (pyproject.toml,
-    uv.lock, .python-version, py.typed), README, the unit tests with the ase session
-    guard, and the hand-written eta-contract fixture under tests/data/eta_contract/.
+    uv.lock, .python-version, py.typed; pyproject.toml also holds the [tool.eta-tsopt.licence-gate]
+    tables that licence_gate reads, and [tool.mypy] files covers src/eta_tsopt and
+    tools), README, the unit tests with the ase session guard, and the hand-written
+    eta-contract fixture under tests/data/eta_contract/.
   inputs: []
   outputs: []
   edges:
@@ -74,19 +76,39 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T02:47:11+00:00'
-    reviewed_by: audit:OPR.0.1.0.1
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
     summary: patched description
 - id: licence_gate
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
   - tests/unit/test_licence_gate.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    TS's exact licence release gate, ported from Eta-RxnCat tools/licence_gate.py
+    @ 3b6d17b (MIT). tools/licence_gate.py, run with the audited env's interpreter
+    (--profile base|dev; hidden --config; --path test hook), judges every installed
+    distribution except eta-tsopt and pip from the first licence source present: License-Expression
+    parsed as SPDX (AND all, OR one, WITH an allowed exception, parse error fails),
+    else License :: classifiers mapped exactly (alternatives), else the License field
+    matched exactly case-insensitively against names, allowed ids or a one-line SPDX
+    expression; anything else fails. No substring matching. Exemptions are pinned
+    to an exact version and profiles; a stale exemption fails. The nvidia-rule table
+    is optional (TS configures none). Unnamed and PEP 503-ambiguous distributions
+    fail. Exit 0 pass, 1 fail, 2 usage or config error. Config: [tool.eta-tsopt.licence-gate]
+    in pyproject.toml with exactly one exemption (pathspec 1.1.1, dev only; TJ's decision).
+    tests/unit/test_licence_gate.py drives it with synthetic dist-info folders under
+    tmp_path.
+  inputs:
+  - data_type: licence-gate config ([tool.eta-tsopt.licence-gate] in pyproject.toml)
+    source_id: core_contract
+  - data_type: installed distribution metadata (dist-info)
+    external: python_environment
+  outputs:
+  - data_type: per-package licence report and exit status (release gate verdict)
+    external: release_gate
   edges:
     depends_on:
     - core_contract
@@ -98,12 +120,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T02:47:11+00:00'
-    reviewed_by: audit:OPR.0.1.0.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
+    summary: patched description, inputs, outputs
 - id: calculators_core
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -161,12 +183,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T03:18:42+00:00'
-    reviewed_by: audit:OPR.0.1.0.3
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
+    summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -227,13 +249,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T03:41:51+00:00'
-    reviewed_by: audit:OPR.0.1.0.4
-    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
+    summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -290,12 +311,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T04:41:47+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
+    summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -314,12 +335,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T04:41:47+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -340,6 +361,6 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.2
   review:
-    reviewed_at: '2026-12-05T04:41:47+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
+    reviewed_at: '2026-12-05T05:45:05+00:00'
+    reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched

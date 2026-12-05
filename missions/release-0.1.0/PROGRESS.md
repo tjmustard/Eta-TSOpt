@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.1.0.1 | 01-core-contract | audited |  | 2026-12-05T02:47:35+00:00 audited |
-| OPR.0.1.0.2 | 02-licence-gate | executed | OPR.0.1.0.1 | 2026-12-05T05:16:07+00:00 executed |
+| OPR.0.1.0.2 | 02-licence-gate | audited | OPR.0.1.0.1 | 2026-12-05T05:45:26+00:00 audited |
 | OPR.0.1.0.3 | 03-calculator-protocol | audited | OPR.0.1.0.1 | 2026-12-05T03:19:03+00:00 audited |
 | OPR.0.1.0.4 | 04-external-calculators | audited | OPR.0.1.0.1, OPR.0.1.0.3 | 2026-12-05T03:42:17+00:00 audited |
 | OPR.0.1.0.5 | 05-coordinates | audited | OPR.0.1.0.1 | 2026-12-05T04:42:11+00:00 audited |

@@ -2,7 +2,7 @@
 id: OPR.0.1.0.2
 slice: 02-licence-gate
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Port eta's exact licence gate (exact SPDX, classifier and name evaluati
 depends_on: [OPR.0.1.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: licence_gate
 parent: eta_tsopt
 hacf_touches: [tools/licence_gate.py, pyproject.toml, tests/unit/test_licence_gate.py]
