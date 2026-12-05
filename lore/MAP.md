@@ -52,7 +52,10 @@ full list: `hyper_lore.py list --status REJECTED`
 
 ## Stories
 
-- (none)
+- [STORY-0001](STORIES/STORY-0001-replan-r1-m-ller-brown-minima-gradient-claim-moved-to-6-deci.md) Replan R1: Müller-Brown minima gradient claim moved to 6 decimals
+- [STORY-0002](STORIES/STORY-0002-replan-r3-add-slice-08-for-linear-chains-planar-centres-and.md) Replan R3: add slice 08 for linear chains, planar centres and fragment joining
+- [STORY-0003](STORIES/STORY-0003-replan-r4-fold-the-minimizer-s-rejected-step-fix-into-slice.md) Replan R4: fold the minimizer's rejected-step fix into slice 07
+- [STORY-0004](STORIES/STORY-0004-replan-r5-add-the-p-rfo-index-guard-to-slice-07.md) Replan R5: add the P-RFO index guard to slice 07
 
 ## Where things live
 

@@ -29,5 +29,6 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 4
+- replan commits: R1 84fa0e2 replans OPR.0.1.0.3; R3 fbc9ce8 replans OPR.0.1.0.5 and adds 08; R4 28a25c2 replans OPR.0.1.0.6 into 07; R5 33c9f59 replans OPR.0.1.0.7. R2 was not an R14 replan.
+- stories: STORY-0001, STORY-0002, STORY-0003, STORY-0004

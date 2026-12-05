@@ -22,7 +22,7 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
   fragments at any distance, and raise `CoordinateRankError` when the primitive set is incomplete.
 - `GeodesicMinimizer`, which minimises in geodesic internals with frozen primitives.
 - `GeodesicPRFOOptimizer`, a P-RFO saddle-point search with an index guard.
-- `IRCVerifier`, which checks that a saddle point connects the intended minima.
+- `IRCVerifier`, which checks that a saddle point has exactly one imaginary mode and that relaxing down each side reaches two different minima below it. It is an end-point check, not an integration of the intrinsic reaction coordinate.
 - Exact licence gate (`tools/licence_gate.py`) that checks dependencies against an SPDX allow-list.
 
 No benchmark results are claimed for this release.

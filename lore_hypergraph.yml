@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 16
-  STORY: 0
+  STORY: 4
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -650,3 +650,147 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.7
+- id: STORY-0001
+  type: story
+  title: 'Replan R1: Müller-Brown minima gradient claim moved to 6 decimals'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0001-replan-r1-m-ller-brown-minima-gradient-claim-moved-to-6-deci.md
+  content_sha256: 8621ba3ee960a5c2447e2c4a9f77111e6257f0fb12e40b114e82a24ca15549eb
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:30:30+00:00'
+    source: 03-calculator-protocol
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:30:30+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 03-calculator-protocol
+- id: STORY-0002
+  type: story
+  title: 'Replan R3: add slice 08 for linear chains, planar centres and fragment joining'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0002-replan-r3-add-slice-08-for-linear-chains-planar-centres-and.md
+  content_sha256: ac2bfc282cd58bd969367585532e163bdd2c9b2668812b8555ce2c02f406844a
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:30:31+00:00'
+    source: 05-coordinates
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:30:31+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 05-coordinates
+- id: STORY-0003
+  type: story
+  title: 'Replan R4: fold the minimizer''s rejected-step fix into slice 07'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0003-replan-r4-fold-the-minimizer-s-rejected-step-fix-into-slice.md
+  content_sha256: 20a7f19efa52e137f663734d2c9e1107fc46f59c4f7782f4939ad6e9ada2d7f9
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:30:32+00:00'
+    source: 06-minimizer
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:30:32+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 06-minimizer
+- id: STORY-0004
+  type: story
+  title: 'Replan R5: add the P-RFO index guard to slice 07'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0004-replan-r5-add-the-p-rfo-index-guard-to-slice-07.md
+  content_sha256: 16045a1c03a9dd67d60bc69f486de0fd2ccdf92f1469a48247daed559cdff282
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:30:32+00:00'
+    source: 07-saddle-search
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:30:32+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 07-saddle-search
