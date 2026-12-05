@@ -10,12 +10,13 @@
 <p align="center">
     <strong>Eta-TSOpt is a transition-state search library: guess generation, saddle-point optimization and benchmarking. It is part of the Eta family of tools alongside Eta-RxnCat, which imports it, and it keeps its molecular contract and units compatible with Eta-RxnCat's.</strong>
 </p>
+
+- Ships the molecular contract, the calculators, geodesic coordinates, the licence gate, the P-RFO saddle search and the IRC verifier (v0.1.0).
 <!-- /hacf:pitch -->
 
-> **Status: v0.1.0 is under construction and is not released.** Built so far: the molecular contract,
-> the calculator protocol, the analytical and external calculators, and the coordinate systems. Not
-> built yet: the licence gate, the constrained minimizer, the P-RFO saddle optimizer and the IRC
-> verifier. There are no benchmark results yet.
+> **Status: v0.1.0 is the first release.** It is the foundation for the transition-state search: the
+> molecular contract, the calculators, the coordinate systems, the geodesic minimizer, the P-RFO saddle
+> search and the IRC verifier. There are no benchmark results yet; those come in the v0.9.x series.
 
 ## Table of Contents
 
@@ -29,6 +30,8 @@
 
 ## Features
 
+### Foundation, Calculators & Geodesic P-RFO Core (v0.1.0)
+
 - **Molecular contract.** `Molecule` (validated symbols, coordinates, charge and spin
   multiplicity), `InternalPrimitive`, `EvalResult` and `TSResult`, with units, elements and errors.
   Result field names follow Eta-RxnCat's `PotentialResult`.
@@ -41,7 +44,17 @@
 - **Coordinate systems.** `CartesianCoordinates` and `GeodesicInternals` share one interface. The
   geodesic internals are Morse-weighted, build connected-graph angles and dihedrals, replace
   near-linear angles with linear-bend coordinates, and raise `CoordinateRankError` when the
-  primitive set is incomplete.
+  primitive set is incomplete. They build alkynes, cumulenes, planar centres and fragments at any
+  separation.
+- **Licence gate.** `tools/licence_gate.py` checks every dependency against an exact SPDX allow-list,
+  so a release fails if a copyleft dependency gets in.
+- **Geodesic minimizer.** `GeodesicMinimizer` is an RFO minimizer in any coordinate system. Frozen
+  primitives are projected out of each step and re-imposed on the new geometry.
+- **Saddle search.** `GeodesicPRFOOptimizer` is a mode-following P-RFO saddle-point search. Its index
+  guard rejects a step that lands on a point without exactly one negative eigenvalue.
+- **IRC verifier.** `IRCVerifier` checks that a saddle point has exactly one imaginary mode, and that
+  relaxing down each side reaches two different minima below it. It is an end-point check, not an
+  integration of the intrinsic reaction coordinate.
 
 ## Installation
 
@@ -82,11 +95,10 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 
 ### Built
 
-None yet. v0.1.0 is not released.
+- v0.1.0: Foundation, Calculators & Geodesic P-RFO Core
 
 ### Planned
 
-- v0.1.0: Foundation, Calculators & Geodesic P-RFO Core
 - v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
 - v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
@@ -114,5 +126,5 @@ None yet. v0.1.0 is not released.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The release licence gate, which checks every dependency against an
-exact SPDX allow-list, is not built yet (v0.1.0 slice 02).
+MIT. See [LICENSE](LICENSE). The licence gate in `tools/licence_gate.py` checks every dependency
+against an exact SPDX allow-list, and a release whose gate fails is not released.

@@ -6,3 +6,7 @@
 /.openrig/
 .agents/**/__pycache__/
 # END HACF MANAGED BLOCK: gitignore
+
+# Python bytecode, everywhere in the tree
+__pycache__/
+*.pyc
