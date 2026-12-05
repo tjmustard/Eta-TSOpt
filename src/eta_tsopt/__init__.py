@@ -10,7 +10,7 @@ from eta_tsopt.errors import (
 )
 from eta_tsopt.types import EvalResult, InternalPrimitive, Molecule, TSResult
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "CalculatorError",
