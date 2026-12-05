@@ -455,3 +455,20 @@ nodes:
     reviewed_by: audit:OPR.0.1.0.7
     summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
       edges.member_of
+- id: scanner
+  dimension: Module
+  status: dirty
+  files:
+  - src/eta_tsopt/scan/*
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - minimizer
+    - coordinates
+    - calculators_core
+    - core_contract
+    implements: []
+    member_of:
+    - eta_tsopt

@@ -1,0 +1,7 @@
+**Decision.** The ridge state machine (`RidgeScan`): `valley_climb` advances on downhill with no reversal or contraction and enters `peak_bracket` on the first uphill; `peak_bracket` follows TJ's Q3 option A (first downhill at an anchor: shrink, same direction; every later one: shrink and flip; ratio 0.5, settable in [1/3, 1/2]) and stops converged when the step ≤ the cutoff. Uphill means E > E_anchor + 1e-6 Eh (TJ Q4). The wall (TJ Q6 B) applies when a step takes an active bond across its threshold (target above, anchor at or below: crossing semantics) and is tested on the targets before any relaxation; in `peak_bracket` it is a downhill turnaround, in `valley_climb` it shrinks the step inward without starting a bracket, and a shrink to ≤ the cutoff means out of room. `max_total_disp` bounds both phases: out of room in `valley_climb` restarts once with direction −1, else `no_barrier_found`; in `peak_bracket` it stops `displacement_limit`. The best point is the final anchor (the top of the final bracket), with `peak_below_start` flagged.
+
+**Why.** Red-team F4, F5, F8, F9, F12. The prototype showed a restart from `peak_bracket` discards a barrier already climbed.
+
+**Alternatives.** The draft's above-and-lengthening wall (walls every back-probe on a long forming bond); a wall in `valley_climb` starting a bracket (brackets a minimum); the global maximum as best (returns q0 from a shoulder start); restart at the limit in both phases.
+
+Source: mission release-0.2.0 §5.1, §5.4, §2.3.

@@ -78,4 +78,5 @@ TS keeps its interfaces eta-compatible and may reuse eta's own MIT code with att
 
 <!-- BEGIN HACF GENERATED: missions-index -->
 - release-0.1.0 (OPR.0.1.0)
+- release-0.2.0 (OPR.0.2.0)
 <!-- END HACF GENERATED: missions-index -->
