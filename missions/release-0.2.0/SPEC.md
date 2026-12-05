@@ -133,7 +133,7 @@ Part B (per-section analysis) raised nothing beyond F1–F18; its constraint lis
 
 | R | Date | Change | Why |
 |---|---|---|---|
-| — | — | none yet | — |
+| R1 | 2026-12-05 | Slice 04-scanners (OPR.0.2.0.4), US-005 step 4: a converged relaxation with a non-finite `energy_eh` stops `calculator_error` before `RidgeScan.observe_point` / `.start` (pre-relax included); the point is recorded `stopped`, the records are kept and `converged` is False. One proof case added (the minimiser patched to return NaN at a converged point). Slices 01–03 and 05 unchanged. | Slice 02's audit (row qitem-20261205164619-cbec517c) and NOTES (OPR.0.2.0.2 field note): `observe_point` counts a NaN as downhill (02 US-004, audited, unchanged), so a NaN anchor in `valley_climb` would silently lose the barrier. A pre-build amendment, not a failed build: no slice stopped. `Objective.at` already rejects non-finite calculator output, so the guard is defence in depth. The lead's call (mechanical robustness, not scope). |
 
 ## 3. Scope
 
