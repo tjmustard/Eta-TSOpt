@@ -1,0 +1,3 @@
+Decision (TJ, "One pinned dev-only exemption (Rec)", row qitem-20261205032148-a6f01a9e, answering qitem-20261205020459-8807a65e026d2342; resolve R2 of OPR.0.1.0).
+
+mypy (a dev-group tool) depends on `pathspec`, whose licence metadata is MPL-2.0 only, which is off the gate's allow-list. TS's exact licence gate exempts `pathspec` at its exact locked version (1.1.1), in profile `dev` only. The exemption records the licence, the parent (mypy), the reason (a dev-only, unmodified transitive dependency, never in the base env or the wheel, never imported by TS) and this decision. A new or upgraded pathspec fails the gate until someone reviews it. `base` carries no exemption. This follows eta's ADR-0014 shape. Rejected: gating `base` only (B), and dropping mypy (C).

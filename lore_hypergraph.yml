@@ -1,6 +1,524 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 0
+  ADR: 13
   STORY: 0
   CANON: 0
-nodes: []
+nodes:
+- id: ADR-0001
+  type: decision
+  title: TS calculators take eta's call shape; counting lives in the optimizer-owned
+    Objective
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0001-ts-calculators-take-eta-s-call-shape-counting-lives-in-the-o.md
+  content_sha256: 31d47288132b4e8bff06f2d09789a79a7c4478a6d7f0ac3eaa89fdf8618162d9
+  anchors:
+    components:
+    - calculators_core
+    - external_calculators
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/calculators/base.py
+    - src/eta_tsopt/opt/objective.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0002
+  type: decision
+  title: No uma install extra; TS stays copyleft-free
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0002-no-uma-install-extra-ts-stays-copyleft-free.md
+  content_sha256: 7f4b6326c70f66db1a55f8fb92a47157e917f0944bc4cc1df1da3be9e90daeac
+  anchors:
+    components:
+    - core_contract
+    - licence_gate
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - pyproject.toml
+    - tools/licence_gate.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0003
+  type: decision
+  title: AC2 reading and the back-transform stop rule
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0003-ac2-reading-and-the-back-transform-stop-rule.md
+  content_sha256: 179f4b2f629a3febe79894c0e1aabca4c3320b214ceed75250a0cfd00ffc5020
+  anchors:
+    components:
+    - coordinates
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/coords/geodesic.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0004
+  type: decision
+  title: 'AC3 start set: the eight ±0.15 axis offsets of the two Müller-Brown saddles'
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0004-ac3-start-set-the-eight-0-15-axis-offsets-of-the-two-m-ller.md
+  content_sha256: 4328074b876e7048490e0e0df4c68ab5e4860e31c244a9421be4bbcf0c10efb8
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/prfo.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0005
+  type: decision
+  title: 'Geodesic primitives: connected-graph angles, linear bends above 175°, and
+    a rank invariant'
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0005-geodesic-primitives-connected-graph-angles-linear-bends-abov.md
+  content_sha256: 48ce5c745d7cea21b538e56af4926681039712d077a7ae79f44c03a2f89e0853
+  anchors:
+    components:
+    - coordinates
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/coords/geodesic.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0006
+  type: decision
+  title: Optimizer working units Å/Eh; Müller-Brown as 1 Å and 1 Eh; trust radius
+    on the Cartesian step
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0006-optimizer-working-units-eh-m-ller-brown-as-1-and-1-eh-trust.md
+  content_sha256: d5862fedb62861dc2225ab8e149f316570ca6050444350b1ebc8ae664a238c99
+  anchors:
+    components:
+    - calculators_core
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/objective.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0007
+  type: decision
+  title: The Hessian lives in Cartesian space, with the curvature term, and primitives
+    are rebuilt every step
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0007-the-hessian-lives-in-cartesian-space-with-the-curvature-term.md
+  content_sha256: cf07c38fd5f23e03bdae73d59b7210673e6d482f9794bb02e26b04a99e1cbbbc
+  anchors:
+    components:
+    - minimizer
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/opt/prfo.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0008
+  type: decision
+  title: Optimizer failure returns converged=False with a stop reason; thresholds
+    and caps
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0008-optimizer-failure-returns-converged-false-with-a-stop-reason.md
+  content_sha256: e87f2f64955250226dc1bf8201a0724de5a1418f1aee0145c4a6e2ddd71725a3
+  anchors:
+    components:
+    - minimizer
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/prfo.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0009
+  type: decision
+  title: 'IRC verdict: exactly one mode below the cutoff, explicit masses, distinctness
+    per coordinate system'
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0009-irc-verdict-exactly-one-mode-below-the-cutoff-explicit-masse.md
+  content_sha256: 81cc89f3660fdb366f18ec33b8fc9043634a9c645417a084e8a2a9458ef65345
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/irc.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:03+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0010
+  type: decision
+  title: requires-python stays >=3.12,<3.14, following eta
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0010-requires-python-stays-3-12-3-14-following-eta.md
+  content_sha256: f6a2025b7bbf6182c7ef0b848954b3f6614cf64de92d3e14da901f0567836019
+  anchors:
+    components:
+    - core_contract
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - pyproject.toml
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:04+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:04+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0011
+  type: decision
+  title: LEPS H3 reference surface pinned
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0011-leps-h3-reference-surface-pinned.md
+  content_sha256: fb487888b2345a925176b7de5700b8ada1b9b02564abfbf3e943e6c2d549fa89
+  anchors:
+    components:
+    - calculators_core
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/calculators/analytical.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T02:02:04+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T02:02:04+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0012
+  type: decision
+  title: 'Licence gate: one pinned dev-only exemption for pathspec (MPL-2.0, via mypy)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0012-licence-gate-one-pinned-dev-only-exemption-for-pathspec-mpl.md
+  content_sha256: e9ffead018bd14ef9dfc28c1c936b0ad8ce52088be757cb05e91d779cb30c883
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - licence_gate
+    files:
+    - tools/licence_gate.py
+    - pyproject.toml
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T03:22:38+00:00'
+    source: OPR.0.1.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T03:22:38+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0
+- id: ADR-0013
+  type: decision
+  title: 'Optimizer step mechanics: reduced basis, frozen projection, minimiser step
+    rule, MinimizeResult, IRC skip on failed mode check'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0013-optimizer-step-mechanics-reduced-basis-frozen-projection-min.md
+  content_sha256: 17ee00dc4ec1f4be871a06b08f5d87f8fc79900c57b97d0afdca101f08715ff1
+  anchors:
+    components:
+    - minimizer
+    - saddle_search
+    - calculators_core
+    files:
+    - src/eta_tsopt/opt/objective.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/opt/prfo.py
+    - src/eta_tsopt/opt/irc.py
+  relates_to:
+  - ADR-0007
+  - ADR-0008
+  - ADR-0009
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T03:31:24+00:00'
+    source: OPR.0.1.0.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T03:31:24+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.6

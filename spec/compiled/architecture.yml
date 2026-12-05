@@ -1,0 +1,305 @@
+schema: hacf.ledger/v2
+nodes:
+- id: eta_tsopt
+  dimension: System
+  status: clean
+  associated_file: src/eta_tsopt/__init__.py
+  files:
+  - src/eta_tsopt/__init__.py
+  description: >-
+    The eta_tsopt package root: sets __version__ = "0.1.0" and re-exports Molecule,
+    InternalPrimitive, EvalResult, TSResult and the error classes (TSOptError, CalculatorError,
+    CalculatorUnavailableError, CalculatorRunError, CoordinateError, CoordinateRankError).
+  inputs: []
+  outputs: []
+  edges:
+    depends_on: []
+    implements: []
+    member_of: []
+  provenance:
+    last_slice: OPR.0.1.0.1
+  review:
+    reviewed_at: '2026-12-05T02:47:11+00:00'
+    reviewed_by: audit:OPR.0.1.0.1
+    summary: patched description
+- id: core_contract
+  dimension: Module
+  status: clean
+  associated_file: src/eta_tsopt/types.py
+  files:
+  - src/eta_tsopt/types.py
+  - src/eta_tsopt/units.py
+  - src/eta_tsopt/elements.py
+  - src/eta_tsopt/errors.py
+  - src/eta_tsopt/py.typed
+  - pyproject.toml
+  - tests/data/eta_contract/*
+  - uv.lock
+  - .python-version
+  - README.md
+  - tests/unit/conftest.py
+  - tests/unit/test_package.py
+  - tests/unit/test_units.py
+  - tests/unit/test_elements.py
+  - tests/unit/test_errors.py
+  - tests/unit/test_molecule.py
+  - tests/unit/test_internal_primitive.py
+  - tests/unit/test_eval_result.py
+  - tests/unit/test_ts_result.py
+  - tests/unit/test_eta_contract.py
+  description: >-
+    Eta-compatible core contract pinned to Eta-RxnCat 3b6d17b. types.py: Molecule
+    (port of eta MolecularState: frozen, extra=forbid, StrictInt charge and PositiveInt
+    spin_multiplicity with no default, eta's _check_state and _check_electrons; coords_array,
+    n_atoms, with_coordinates), InternalPrimitive (bond/angle/dihedral/linear_bend,
+    distinct non-negative atoms, finite positive weight, axis 0/1 only for linear_bend),
+    EvalResult (finite energy; forces (N,3) and exactly symmetric Hessian (3N,3N)
+    stored as read-only float64 copies; hessian_method and hessian_max_asymmetry set
+    exactly with the Hessian; fd_gradient_runs >= 0) and TSResult (eleven fields,
+    extra=forbid). units.py: verbatim copy of eta's CODATA 2018 constants and six
+    scalar conversions plus four numpy force/gradient and Hessian Bohr<->Angstrom
+    helpers. elements.py: verbatim copy of eta's ELEMENT_SYMBOLS and ATOMIC_NUMBERS
+    (Z 1-118). errors.py: the TSOptError hierarchy. Also packaging (pyproject.toml,
+    uv.lock, .python-version, py.typed), README, the unit tests with the ase session
+    guard, and the hand-written eta-contract fixture under tests/data/eta_contract/.
+  inputs: []
+  outputs: []
+  edges:
+    depends_on: []
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.01
+  provenance:
+    last_slice: OPR.0.1.0.1
+  review:
+    reviewed_at: '2026-12-05T02:47:11+00:00'
+    reviewed_by: audit:OPR.0.1.0.1
+    summary: patched description
+- id: licence_gate
+  dimension: Module
+  status: clean
+  associated_file: tools/licence_gate.py
+  files:
+  - tools/licence_gate.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - core_contract
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.02
+  provenance:
+    last_slice: OPR.0.1.0.1
+  review:
+    reviewed_at: '2026-12-05T02:47:11+00:00'
+    reviewed_by: audit:OPR.0.1.0.1
+    summary: reviewed; nothing patched
+- id: calculators_core
+  dimension: Module
+  status: clean
+  associated_file: src/eta_tsopt/calculators/base.py
+  files:
+  - src/eta_tsopt/calculators/__init__.py
+  - src/eta_tsopt/calculators/base.py
+  - src/eta_tsopt/calculators/analytical.py
+  - src/eta_tsopt/opt/objective.py
+  - src/eta_tsopt/opt/__init__.py
+  - tests/unit/test_calculator_protocol.py
+  - tests/unit/test_muller_brown.py
+  - tests/unit/test_leps.py
+  - tests/unit/test_objective.py
+  description: >-
+    The eta-shaped calculator protocol, the optimizer-owned Objective and two analytical
+    reference surfaces. calculators/base.py: CalculatorProtocol, a runtime_checkable
+    typing.Protocol with evaluate(state: Molecule, *, forces=True, hessian=False)
+    -> EvalResult (Eta-RxnCat Engine.evaluate call shape; calculators carry no counters).
+    calculators/analytical.py: MullerBrownCalculator (one atom, 4-term Mueller-Brown
+    in x,y plus k_z*z^2/2, k_z=1000 default; 1 MB unit = 1 Angstrom / 1 Eh; analytic
+    gradient and Hessian) and LEPSCalculator (Sato LEPS for H3, D=4.746 eV, alpha=1.942
+    1/A, r0=0.742 A, S=0.18; analytic derivatives through the three pair distances
+    by the chain rule; raises CalculatorRunError where derivatives are undefined:
+    coincident atoms or equal exchange integrals), both reporting forces in Eh/Bohr
+    and a symmetrised Hessian in Eh/Bohr^2 with hessian_method='analytic'; constants
+    MB_SADDLES, MB_MINIMA (6 decimals), LEPS_SADDLE_R_ANG, LEPS_SADDLE_E_EV and helpers
+    muller_brown_state, leps_state. calculators/__init__.py re-exports the protocol
+    and both calculators. opt/objective.py: Objective(calculator, template) binds
+    any eta-shaped calculator to a Molecule; at(x_ang, hessian) builds the state,
+    calls evaluate(forces=True), validates finiteness and shape, converts to Eh/Angstrom
+    (gradient) and Eh/Angstrom^2 (Hessian) into a frozen ObjectiveValue, re-raises
+    foreign exceptions as chained CalculatorRunError and passes CalculatorError through;
+    read-only counters n_grad_calls, n_hess_calls, n_fd_gradient_runs and last_hessian_method;
+    not thread-safe. opt/__init__.py exports Objective and ObjectiveValue. Unit tests:
+    protocol conformance, MB and LEPS references and FD derivative checks, Objective
+    counting, validation and the list-returning eta-shaped engine.
+  inputs:
+  - data_type: Molecule, EvalResult, units conversions, CalculatorError hierarchy
+    source_id: core_contract
+  outputs:
+  - data_type: CalculatorProtocol, Objective/ObjectiveValue, analytical calculators
+    target_id: external_calculators
+  - data_type: Objective/ObjectiveValue (energy, gradient, Hessian in Eh/Angstrom;
+      call counters)
+    target_id: minimizer
+  - data_type: Objective/ObjectiveValue (energy, gradient, Hessian in Eh/Angstrom;
+      call counters)
+    target_id: saddle_search
+  edges:
+    depends_on:
+    - core_contract
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.03
+  provenance:
+    last_slice: OPR.0.1.0.3
+  review:
+    reviewed_at: '2026-12-05T03:18:42+00:00'
+    reviewed_by: audit:OPR.0.1.0.3
+    summary: patched description, inputs, outputs
+- id: external_calculators
+  dimension: Module
+  status: clean
+  associated_file: src/eta_tsopt/calculators/xtb_cli.py
+  files:
+  - src/eta_tsopt/calculators/xtb_cli.py
+  - src/eta_tsopt/calculators/uma_runtime.py
+  - src/eta_tsopt/calculators/_fd.py
+  - tests/unit/test_fd.py
+  - tests/unit/test_xtb_cli.py
+  - tests/unit/test_uma_runtime.py
+  - tests/unit/test_no_ase.py
+  - tests/integration/test_xtb_smoke.py
+  - tests/integration/test_uma_smoke.py
+  description: >-
+    Real calculators on the eta-shaped CalculatorProtocol (evaluate(state, *, forces=True,
+    hessian=False) -> EvalResult), imported directly and not re-exported by calculators/__init__.py.
+    calculators/_fd.py: fd_hessian(force_fn, coords_bohr, step_bohr) -> (hessian,
+    max_asym), a verbatim copy of Eta-RxnCat engines/fd.py @ 3b6d17b (MIT): central
+    differences of forces, 6N calls, symmetrised, ValueError on a bad step or shape.
+    calculators/xtb_cli.py (port of eta engines/xtb_subprocess.py): XTBCliCalculator(method='gfn2',
+    solvent=None, n_threads=1, binary=None, timeout_s=3600.0); resolve_binary order
+    binary > $ETA_TSOPT_XTB > $ETA_RXNCAT_XTB > PATH (non-executable candidates skipped;
+    CalculatorUnavailableError with the xtb 6.8.0 provisioning hint); each run writes
+    input.xyz into a fresh TemporaryDirectory and runs eta's argv (--gfn 2 --chrg
+    --uhf --acc 1.0 --etemp 300.0 [--alpb <solvent> gsolv] --grad, shell=False, OMP/MKL
+    threads, OMP_STACKSIZE=1G); parse_energy/parse_gradient; never --hess; Hessian
+    = fd_hessian of --grad forces at 0.005 Bohr (fd_gradient_runs=6N, hessian_method='finite_difference');
+    every run failure is CalculatorRunError with the output tail; no partial Hessian.
+    calculators/uma_runtime.py (port of eta engines/_fairchem_bridge.py + uma_direct.py):
+    UMARuntimeCalculator(model_name='uma-s-1p2p1', task_name='omol', device='auto',
+    checkpoint=None) over a user-installed fairchem-core (no extra declared); torch/omegaconf/huggingface_hub/fairchem
+    imported lazily via importlib; offline checkpoint resolution (registry entry,
+    hf_hub_download local_files_only=True, or checkpoint path); load_predict_unit
+    with inference_settings='high-precision'; direct-force checkpoints refused; AtomicData
+    built directly (identity cell, no PBC, no edges, charge and spin set, dataset='omol'),
+    never FAIRChemCalculator or ase; eV -> Eh and eV/A -> Eh/Bohr; Hessian by fd_hessian
+    at 0.005 Bohr. Tests: fake-xtb and fake-fairchem unit tests, an AST no-ase scan,
+    skip-clean water smokes.
+  inputs:
+  - data_type: Molecule, EvalResult, units conversions, ATOMIC_NUMBERS, CalculatorUnavailableError/CalculatorRunError
+    source_id: core_contract
+  - data_type: CalculatorProtocol (call shape satisfied structurally)
+    source_id: calculators_core
+  - data_type: xtb 6.8.0 binary (energy and gradient files)
+    external: xtb_binary
+  - data_type: fairchem-core predict unit and cached UMA checkpoint
+    external: fairchem_core
+  outputs:
+  - data_type: EvalResult (energy Eh, forces Eh/Bohr, FD Hessian Eh/Bohr^2)
+    external: calculator_users
+  edges:
+    depends_on:
+    - calculators_core
+    - core_contract
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.04
+  provenance:
+    last_slice: OPR.0.1.0.4
+  review:
+    reviewed_at: '2026-12-05T03:41:51+00:00'
+    reviewed_by: audit:OPR.0.1.0.4
+    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
+      edges.member_of
+- id: coordinates
+  dimension: Module
+  status: clean
+  associated_file: src/eta_tsopt/coords/geodesic.py
+  files:
+  - src/eta_tsopt/coords/*
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - core_contract
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.05
+  provenance:
+    last_slice: OPR.0.1.0.1
+  review:
+    reviewed_at: '2026-12-05T02:47:11+00:00'
+    reviewed_by: audit:OPR.0.1.0.1
+    summary: reviewed; nothing patched
+- id: minimizer
+  dimension: Module
+  status: clean
+  associated_file: src/eta_tsopt/opt/minimize.py
+  files:
+  - src/eta_tsopt/opt/minimize.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - calculators_core
+    - coordinates
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.06
+  provenance:
+    last_slice: OPR.0.1.0.3
+  review:
+    reviewed_at: '2026-12-05T03:18:42+00:00'
+    reviewed_by: audit:OPR.0.1.0.3
+    summary: reviewed; nothing patched
+- id: saddle_search
+  dimension: Module
+  status: clean
+  associated_file: src/eta_tsopt/opt/prfo.py
+  files:
+  - src/eta_tsopt/opt/prfo.py
+  - src/eta_tsopt/opt/irc.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - calculators_core
+    - coordinates
+    - minimizer
+    implements: []
+    member_of:
+    - eta_tsopt
+  spec_refs:
+  - OPR.0.1.0.07
+  provenance:
+    last_slice: OPR.0.1.0.3
+  review:
+    reviewed_at: '2026-12-05T03:18:42+00:00'
+    reviewed_by: audit:OPR.0.1.0.3
+    summary: reviewed; nothing patched

@@ -1,0 +1,1 @@
+Decision (resolve; F19). The Sato LEPS form with D = 4.746 eV, alpha = 1.942 1/Å, r0 = 0.742 Å, S = 0.18. Reference saddle: collinear, r_AB = r_BC = 0.915613 Å, E = -4.516965 eV, one imaginary mode near -1581 cm-1. AC5 starts from r_AB 0.80, r_BC 1.10 Å, angle 150°. Mission §5.2.3, §8.

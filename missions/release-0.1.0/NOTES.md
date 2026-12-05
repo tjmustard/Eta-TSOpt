@@ -1,0 +1,26 @@
+---
+mission: OPR.0.1.0
+name: release-0.1.0
+created: "2026-12-05"
+---
+
+# Notes - release-0.1.0
+
+Context and observations that help the mission but do not change its `SPEC.md` contract or its
+`PROGRESS.md` acceptance checklist belong here. `hyper_lore.py note --mission <dir>` appends them.
+
+## Notes
+
+- 2026-12-05 - mission scaffolded.
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) ruff check and format run from the repo root also scan .agents/ and docs/, which fail; pyproject now has a tool.ruff extend-exclude for both. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) .gitignore has no __pycache__ rule for src/ or tests/ (only .agents/), so stage explicit paths until a rule is added. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) mypy, a spec-required dev dependency, locks pathspec 1.1.1 (MPL-2.0); the slice 02 licence gate will meet it on the dev profile. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.3) Muller-Brown references rounded to 4 decimals are not stationary to 1e-2: curvatures of about 1e3 give gradient norms up to 0.14 at the rounded minima although the true roots lie within 4e-5; assert gradients at the refined root, not at the rounded point. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.3) .gitignore ignores __pycache__ only under .agents/, so src/ and tests/ bytecode shows as untracked and fills the updater unmapped list; stage explicit files, never directories. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.4) resources.files() on a fake fairchem.core needs a spec built with spec_from_file_location and submodule_search_locations; a bare ModuleType in sys.modules has no resource reader anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.4) tests/unit/conftest.py ase guard is session-wide once loaded, so a combined unit+integration run on a host with fairchem could fail if the UMA smoke loads ase in-process anchors: none
+
+## Lore capture
+
+- replans: <filled by the lead at mission close>
+- stories: <STORY ids proposed by the scribe, or none>
