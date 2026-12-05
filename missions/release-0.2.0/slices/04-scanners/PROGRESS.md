@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-05T17:24:44+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-05T17:28:42+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-12-05T17:20:42+00:00 blocked - halt: 04 proof item 'initial_step=0.1 with C-C default masses raises ValueError' does not reproduce; cutoff is 0.09999999999999999 < 0.1
 - 2026-12-05T17:23:21+00:00 executing - escape_tracking: v1; resume after replan R2, Start 74dd7ee
 - 2026-12-05T17:24:44+00:00 executed
+- 2026-12-05T17:28:42+00:00 audited

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: auditor oracle: 642 unit tests pass, ruff/format/mypy clean; 74 scanner cases cover every proof item; 15/16 guard mutations caught
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

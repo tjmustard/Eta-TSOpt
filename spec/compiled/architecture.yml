@@ -460,7 +460,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -473,46 +473,52 @@ nodes:
   - src/eta_tsopt/scan/bisection.py
   - tests/unit/test_bisection_scanner.py
   description: >-
-    Bracketed bisection scan package (eta_tsopt.scan). Built so far by OPR.0.2.0.1:
-    cutoff.py holds the mass-aware step cutoff (CUTOFF_K_ANG_DA = 2.4 Å·Da, TJ Q1
-    C-C = 0.10; clip [CUTOFF_MIN_ANG 0.008, CUTOFF_MAX_ANG 0.12]; optional curvature
-    term CURVATURE_COEFF/sqrt(|k_eff|), k_eff 0 or None adds none) as compute_step_cutoff,
-    mass_atoms (first and last atom of a bond/angle/dihedral, provisional per TJ Q2;
-    linear_bend refused) and default_masses (RDKit most-common-isotope, MASSES_SOURCE_RDKIT
-    / MASSES_SOURCE_ARGUMENT). records.py holds SCAN_STOP_REASONS, SCAN_PHASES, SCAN_OUTCOMES,
-    the frozen ScanRecord and ScanResult dataclasses (read-only float64 coordinate
-    copies, enumerated fields validated), bracket_of, ScanResult.write_trajectory
-    (multi-frame XYZ, comment line = run fields scanner/direction/active/q0_active/step_cutoff
-    then the record fields in order, floats by repr) and read_trajectory (positional
-    parse, exact round trip, ValueError on a malformed frame). OPR.0.2.0.2 adds ridge.py:
-    RidgeScan, the pure two-phase valley_climb/peak_bracket state machine driven by
-    energies alone (start/propose/observe_point/observe_wall; frozen Trial and Stop);
-    TJ Q3 turnaround (first failure at an anchor shrinks by contraction in [1/3, 1/2]
-    and keeps direction, later ones also flip), Q4 uphill margin (E > E_anchor + uphill_tolerance;
-    tie and NaN downhill), Q6 wall as an inward shrink that never becomes the anchor,
-    the max_total_disp guard with one restart from record 0 (valley_climb only), stops
-    converged/no_barrier_found/displacement_limit/max_points; best = final anchor
-    (F8). The scanners come in slice 04.
+    Bracketed bisection scan package (eta_tsopt.scan). cutoff.py (OPR.0.2.0.1): mass-aware
+    step cutoff (CUTOFF_K_ANG_DA = 2.4 Å·Da, TJ Q1 C-C = 0.10; clip [0.008, 0.12];
+    optional curvature term from k_eff) as compute_step_cutoff, mass_atoms (end atoms,
+    provisional per TJ Q2; linear_bend refused), default_masses (RDKit most-common
+    isotope). records.py (OPR.0.2.0.1): SCAN_STOP_REASONS/PHASES/OUTCOMES, frozen
+    ScanRecord and ScanResult, bracket_of, ScanResult.write_trajectory and read_trajectory
+    (multi-frame XYZ, exact round trip). ridge.py (OPR.0.2.0.2): RidgeScan, the pure
+    valley_climb/peak_bracket state machine (TJ Q3 turnaround, Q4 1e-6 Eh uphill margin,
+    Q6 wall as inward shrink, one restart, best = final anchor). bisection.py (OPR.0.2.0.4):
+    FMAX_SCAN = FMAX_PHYSICAL/10; BracketedBisectionScanner (A2, 1..N GeodesicInternals
+    active primitives along a normalised direction) and CartesianSingleCoordScanner
+    (A1, one bond on CartesianDistanceCoordinates, no GeodesicInternals, TJ Q7) share
+    one private base: argument checks raising ValueError before any evaluation (explicit
+    initial_step rejected at or within 1e-12 rel of the cutoff, R2; default max(0.1,
+    2*cutoff)); a pre-relax at x0; per point the F12 order wall crossing test (1.55
+    x radius sum or motif_max_bound; not relaxed), angle limit (0, 175 deg], build+enforce,
+    frozen-primitive GeodesicMinimizer relax (non-finite energy stops calculator_error
+    before RidgeScan, R1; non-converged stops relaxation_failed, F6), bystander cleavage
+    at 1.38 x radius sum minus bystander_exempt (F10). Every outcome returns a ScanResult
+    with records kept, US-008 diagnostics and call-count deltas; the trajectory is
+    written only when trajectory_path is given, an OSError stored as diagnostics trajectory_error.
+    The scanner only brackets; it never calls P-RFO or IRC (TJ Q5).
   inputs:
   - data_type: Molecule, InternalPrimitive
     source_id: core_contract
-  - data_type: element symbols and two-atom mass sums (Da)
+  - data_type: Objective (energies and gradients of relaxed points)
+    source_id: calculators_core
+  - data_type: frozen-primitive relaxations (GeodesicMinimizer)
+    source_id: minimizer
+  - data_type: GeodesicInternals, CartesianDistanceCoordinates
+    source_id: coordinates
+  - data_type: starting geometry, active primitives, direction, masses, scan settings
     external: caller
   - data_type: most-common-isotope masses
     external: rdkit
   - data_type: trajectory file (multi-frame XYZ)
     external: filesystem
-  - data_type: energies of evaluated points and walls (Eh)
-    external: caller
   outputs:
+  - data_type: ScanResult (best point for P-RFO, bracket, records, diagnostics)
+    external: caller
   - data_type: step cutoff (Å or rad)
     external: caller
-  - data_type: ScanRecord, ScanResult
+  - data_type: Trial, Stop (RidgeScan proposals)
     external: caller
   - data_type: trajectory file (multi-frame XYZ)
     external: filesystem
-  - data_type: Trial, Stop (RidgeScan proposals)
-    external: caller
   edges:
     depends_on:
     - minimizer
@@ -525,6 +531,6 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-12-05T17:15:02+00:00'
-    reviewed_by: audit:OPR.0.2.0.3
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T17:28:27+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
+    summary: patched description, inputs, outputs

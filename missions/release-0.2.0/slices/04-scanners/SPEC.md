@@ -2,7 +2,7 @@
 id: OPR.0.2.0.4
 slice: 04-scanners
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Build BracketedBisectionScanner (A2) and CartesianSingleCoordScanner (A
 depends_on: [OPR.0.2.0.1, OPR.0.2.0.2, OPR.0.2.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/bisection.py, src/eta_tsopt/scan/__init__.py, tests/unit/test_bisection_scanner.py]
