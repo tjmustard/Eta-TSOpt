@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: AC2: r_34 +0.300000 A, ring angles <=1.1e-13 deg, converged in 3; oracle 311 passed, ruff/format/mypy 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

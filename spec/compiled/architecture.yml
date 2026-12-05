@@ -232,7 +232,7 @@ nodes:
       edges.member_of
 - id: coordinates
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -243,9 +243,41 @@ nodes:
   - tests/unit/test_geodesic_hessian.py
   - tests/unit/test_geodesic_backtransform.py
   - tests/unit/test_coords_ac2.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Coordinate systems behind one interface. coords/base.py: CoordinateSystem (typing.Protocol:
+    primitives, weights, build, values, b_matrix (weighted, (M,3N)), b_pinv (SVD,
+    sigma < 1e-6 dropped), min_singular_value (smallest sigma > 1e-12, 0.0 if none),
+    gradient_to_internal, hessian_to_internal, step_cartesian, enforce, n_internal_dof),
+    frozen BackTransformResult(x, converged, iterations, dx_norm, residual), check_completeness(b_weighted,
+    x) raising CoordinateRankError(expected, actual), and helpers (as_vector, as_indices,
+    svd_pinv, wrap_angle, is_linear, expected_internal_dof, unit-mass rigid_modes).
+    coords/constants.py: Pyykko-Atsumi 2009 single-bond covalent radii Z 1-118 (Angstrom,
+    read-only map by symbol) and the named thresholds (2.4 / 1.30 cutoffs, Morse alpha
+    1.7, 175 deg linear limit, weights 0.5/0.5/0.25, SVD 1e-6, back-transform 1e-6
+    / 25 / 10x, enforce 1e-8 / 25, K step 1e-5, linear inertia ratio 1e-4). coords/cartesian.py:
+    CartesianCoordinates(n_atoms, project_rigid): B = I or the projector off the rigid
+    modes, K = 0, one-iteration step_cartesian, enforce refuses any index. coords/geodesic.py:
+    GeodesicInternals(symbols, active_primitives): actives first at weight 1, Morse-weighted
+    distances, connected graph (covalent graph plus Kruskal fragment-joining edges,
+    via networkx), angles or two fixed-axis linear bends above 175 deg, proper dihedrals
+    skipping >175 deg angles, deterministic order; weights and axes frozen at build;
+    rank check at build keeps the previous build on failure; analytic B for every
+    kind; hessian_to_internal (B+)^T(H_x - K)B+ with K from central differences of
+    B, symmetrised; Gauss-Newton step_cartesian with first-order fallback (never raises
+    for non-convergence); Newton enforce raising CoordinateError. All x in Angstrom,
+    (3N,), inputs never mutated. Unit tests cover constants, Cartesian, primitive
+    rules and completeness, B against FD, the curvature term, back-transform and enforce,
+    and AC2 on cyclohexene.
+  inputs:
+  - data_type: InternalPrimitive, CoordinateError/CoordinateRankError, element symbols
+    source_id: core_contract
+  outputs:
+  - data_type: 'CoordinateSystem (CartesianCoordinates, GeodesicInternals): weighted
+      B, g_q, H_q, step_cartesian, enforce'
+    target_id: minimizer
+  - data_type: 'CoordinateSystem (CartesianCoordinates, GeodesicInternals): weighted
+      B, g_q, H_q, step_cartesian, enforce, min_singular_value'
+    target_id: saddle_search
   edges:
     depends_on:
     - core_contract
@@ -257,12 +289,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-12-05T02:47:11+00:00'
-    reviewed_by: audit:OPR.0.1.0.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T04:41:47+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
+    summary: patched description, inputs, outputs
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -281,12 +313,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-12-05T03:18:42+00:00'
-    reviewed_by: audit:OPR.0.1.0.3
+    reviewed_at: '2026-12-05T04:41:47+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -307,6 +339,6 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-12-05T03:18:42+00:00'
-    reviewed_by: audit:OPR.0.1.0.3
+    reviewed_at: '2026-12-05T04:41:47+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
     summary: reviewed; nothing patched

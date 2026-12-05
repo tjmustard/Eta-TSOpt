@@ -2,7 +2,7 @@
 id: OPR.0.1.0.5
 slice: 05-coordinates
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Provide one coordinate-system interface with Cartesian and Morse-weight
 depends_on: [OPR.0.1.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: coordinates
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/coords/*", tests/unit/test_coords_constants.py, tests/unit/test_coords_cartesian.py, tests/unit/test_geodesic_primitives.py, tests/unit/test_geodesic_bmatrix.py, tests/unit/test_geodesic_hessian.py, tests/unit/test_geodesic_backtransform.py, tests/unit/test_coords_ac2.py]
