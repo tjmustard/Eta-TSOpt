@@ -10,7 +10,7 @@ intent: "Provide GeodesicMinimizer, an RFO minimiser on a Cartesian BFGS Hessian
 depends_on: [OPR.0.1.0.1, OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: minimizer
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/minimize.py, src/eta_tsopt/opt/objective.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_minimize.py, tests/unit/test_minimize_surfaces.py]
@@ -115,11 +115,11 @@ Questions to reach 10: none open. If US-009 fails, stop and report it to the lea
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `opt/objective.py`: the `template` and `calculator` properties (US-001).
-- [ ] `opt/minimize.py`: constants, `MinimizeResult`, `ReducedBasis` and `reduced_basis`, plus the public helpers slice 07 reuses: `rfo_min_step(h, g)`, `bfgs_update(h, d, y)`, `base_diagnostics(...)` and the frozen projector.
-- [ ] `opt/minimize.py`: `GeodesicMinimizer.minimize` (US-005 to US-008).
-- [ ] `opt/__init__.py`: export `GeodesicMinimizer`, `MinimizeResult`, `FMAX_PHYSICAL`, `FMAX_SURFACE`.
-- [ ] Write the tests in the Proof contract, then run the oracle.
+- [x] `opt/objective.py`: the `template` and `calculator` properties (US-001).
+- [x] `opt/minimize.py`: constants, `MinimizeResult`, `ReducedBasis` and `reduced_basis`, plus the public helpers slice 07 reuses: `rfo_min_step(h, g)`, `bfgs_update(h, d, y)`, `base_diagnostics(...)` and the frozen projector.
+- [x] `opt/minimize.py`: `GeodesicMinimizer.minimize` (US-005 to US-008).
+- [x] `opt/__init__.py`: export `GeodesicMinimizer`, `MinimizeResult`, `FMAX_PHYSICAL`, `FMAX_SURFACE`.
+- [x] Write the tests in the Proof contract, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

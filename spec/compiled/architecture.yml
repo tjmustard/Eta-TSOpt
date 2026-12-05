@@ -125,7 +125,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -181,14 +181,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.03
   provenance:
-    last_slice: OPR.0.1.0.8
+    last_slice: OPR.0.1.0.6
   review:
     reviewed_at: '2026-12-05T07:49:31+00:00'
     reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -247,7 +247,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.04
   provenance:
-    last_slice: OPR.0.1.0.8
+    last_slice: OPR.0.1.0.6
   review:
     reviewed_at: '2026-12-05T07:49:31+00:00'
     reviewed_by: audit:OPR.0.1.0.8
@@ -319,10 +319,12 @@ nodes:
     summary: patched description
 - id: minimizer
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
+  - tests/unit/test_minimize.py
+  - tests/unit/test_minimize_surfaces.py
   description: ''
   inputs: []
   outputs: []
@@ -336,14 +338,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.1.0.8
+    last_slice: OPR.0.1.0.6
   review:
     reviewed_at: '2026-12-05T07:49:31+00:00'
     reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -362,7 +364,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.1.0.8
+    last_slice: OPR.0.1.0.6
   review:
     reviewed_at: '2026-12-05T07:49:31+00:00'
     reviewed_by: audit:OPR.0.1.0.8

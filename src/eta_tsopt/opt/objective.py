@@ -73,6 +73,16 @@ class Objective:
         self._last_hessian_method: str | None = None
 
     @property
+    def template(self) -> Molecule:
+        """The bound template (immutable)."""
+        return self._template
+
+    @property
+    def calculator(self) -> object:
+        """The bound calculator."""
+        return self._calculator
+
+    @property
     def n_grad_calls(self) -> int:
         """Calls made with ``hessian=False``, including calls that raised."""
         return self._n_grad_calls

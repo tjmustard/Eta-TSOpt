@@ -25,6 +25,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.2) A test that loads a tools/ script by file path must put the module in sys.modules before exec_module, or its dataclasses fail to build anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.2) The gate resolves rdkit from its License field and scipy from the bare BSD classifier, so both depend on the names and classifiers tables staying exact anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.8) Back-transform iteration counts depend on the random displacement: a prototype that shares one rng across cases gives butatriene 4, a fresh default_rng(20261205) per case gives 3. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.6) Spec step rule: when |dE_pred| <= 1e-12 and dE > 0 the step is rejected with rho = 1, so R does not shrink and the same step repeats to max_steps; likewise a rejected unscaled step shorter than R/2 would be re-evaluated unchanged. Neither was seen in the slice 06 test surfaces. anchors: none
 
 ## Lore capture
 
