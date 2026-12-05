@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eta-tsopt"
+version = "0.0.0"
+description = "Permissively licensed transition-state guess generator, saddle-point optimizer and benchmark suite; a sister library of Eta-RxnCat."
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Thomas J. L. Mustard Ph.D." }]
+# Runtime dependencies, the dev group, the package layout and the exact licence gate
+# ([tool.eta-tsopt.licence-gate], modelled on Eta-RxnCat's tools/licence_gate.py, ADR-0013)
+# are added by v0.1.0's build. TS is MIT and takes no copyleft dependency.
+dependencies = []
