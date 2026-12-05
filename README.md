@@ -8,7 +8,7 @@
 
 <!-- hacf:pitch -->
 <p align="center">
-    <strong>Eta-TSOpt is a transition-state search library: guess generation, saddle-point optimization and benchmarking. It is a sister library of Eta-RxnCat, which imports it, and it keeps its molecular contract and units compatible with Eta-RxnCat's.</strong>
+    <strong>Eta-TSOpt is a transition-state search library: guess generation, saddle-point optimization and benchmarking. It is part of the Eta family of tools alongside Eta-RxnCat, which imports it, and it keeps its molecular contract and units compatible with Eta-RxnCat's.</strong>
 </p>
 <!-- /hacf:pitch -->
 
@@ -108,7 +108,7 @@ None yet. v0.1.0 is not released.
 
 ## Credits
 
-- **Eta-RxnCat.** TS is its sister project. The molecular contract, the result field names and the
+- **Eta-RxnCat.** TS is part of the same Eta family. The molecular contract, the result field names and the
   UMA call path are ported from Eta-RxnCat's MIT code at commit `3b6d17b`, with attribution in each
   ported module's header.
 
