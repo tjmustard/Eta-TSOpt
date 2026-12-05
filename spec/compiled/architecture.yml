@@ -256,7 +256,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -271,6 +271,9 @@ nodes:
   - src/eta_tsopt/coords/geodesic.py
   - src/eta_tsopt/coords/base.py
   - tests/unit/test_geodesic_limits.py
+  - src/eta_tsopt/coords/cartesian_distance.py
+  - src/eta_tsopt/coords/__init__.py
+  - tests/unit/test_coords_cartesian_distance.py
   description: >-
     Coordinate systems behind one interface. coords/base.py: CoordinateSystem protocol
     (primitives, weights, build, values, weighted b_matrix (M,3N), b_pinv (SVD, sigma<1e-6
@@ -314,14 +317,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.05
   provenance:
-    last_slice: OPR.0.1.0.8
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-12-05T07:49:31+00:00'
     reviewed_by: audit:OPR.0.1.0.8
     summary: patched description
 - id: minimizer
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -377,14 +380,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.1.0.7
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-12-05T10:24:53+00:00'
     reviewed_by: audit:OPR.0.1.0.7
     summary: patched description, outputs
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -449,7 +452,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.1.0.7
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-12-05T10:24:53+00:00'
     reviewed_by: audit:OPR.0.1.0.7
@@ -457,7 +460,7 @@ nodes:
       edges.member_of
 - id: scanner
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -518,7 +521,7 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.2.0.2
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-12-05T16:45:34+00:00'
     reviewed_by: audit:OPR.0.2.0.2

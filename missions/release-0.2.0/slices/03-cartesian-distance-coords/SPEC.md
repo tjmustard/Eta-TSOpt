@@ -10,7 +10,7 @@ intent: "Add CartesianDistanceCoordinates, the 3N Cartesians plus one bond dista
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: coordinates
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/coords/cartesian_distance.py, src/eta_tsopt/coords/__init__.py, tests/unit/test_coords_cartesian_distance.py]
@@ -51,9 +51,9 @@ Add `CartesianDistanceCoordinates`, a coordinate system of the 3N Cartesian coor
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `coords/cartesian_distance.py` with the class, using `as_vector`, `svd_pinv`, `smallest_singular_value` and `BackTransformResult` from `coords.base`.
-- [ ] Export `CartesianDistanceCoordinates` from `coords/__init__.py`.
-- [ ] `tests/unit/test_coords_cartesian_distance.py`; then the oracle.
+- [x] `coords/cartesian_distance.py` with the class, using `as_vector`, `svd_pinv`, `smallest_singular_value` and `BackTransformResult` from `coords.base`.
+- [x] Export `CartesianDistanceCoordinates` from `coords/__init__.py`.
+- [x] `tests/unit/test_coords_cartesian_distance.py`; then the oracle.
 
 ## 4. The Negative Space (Constraints)
 
