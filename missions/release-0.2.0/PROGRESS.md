@@ -17,5 +17,5 @@
 | OPR.0.2.0.2 | 02-ridge-state-machine | audited | OPR.0.2.0.1 | 2026-12-05T16:45:55+00:00 audited |
 | OPR.0.2.0.3 | 03-cartesian-distance-coords | audited |  | 2026-12-05T17:15:22+00:00 audited |
 | OPR.0.2.0.4 | 04-scanners | audited | OPR.0.2.0.1, OPR.0.2.0.2, OPR.0.2.0.3 | 2026-12-05T17:28:42+00:00 audited |
-| OPR.0.2.0.5 | 05-acceptance | executed | OPR.0.2.0.4 | 2026-12-05T17:30:38+00:00 executed |
+| OPR.0.2.0.5 | 05-acceptance | audited | OPR.0.2.0.4 | 2026-12-05T17:33:22+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->

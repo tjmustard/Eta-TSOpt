@@ -2,7 +2,7 @@
 id: OPR.0.2.0.5
 slice: 05-acceptance
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Prove the scanner against AC1 (LEPS light vs Pt-Cl masses, A2, then P-R
 depends_on: [OPR.0.2.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [tests/unit/test_scan_acceptance.py]

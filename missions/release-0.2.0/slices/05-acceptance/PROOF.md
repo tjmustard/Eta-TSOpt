@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: AC1 P-RFO within 3e-4/7.1e-4 A of the LEPS saddle (limit 0.02), light/heavy cutoff ratio 11.5; AC2, AC3 bracket under A1 and A2; 650 unit tests pass
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

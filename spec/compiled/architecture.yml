@@ -460,7 +460,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -495,7 +495,8 @@ nodes:
     at 1.38 x radius sum minus bystander_exempt (F10). Every outcome returns a ScanResult
     with records kept, US-008 diagnostics and call-count deltas; the trajectory is
     written only when trajectory_path is given, an OSError stored as diagnostics trajectory_error.
-    The scanner only brackets; it never calls P-RFO or IRC (TJ Q5).
+    The scanner only brackets; it never calls P-RFO or IRC (TJ Q5). test_scan_acceptance.py
+    (OPR.0.2.0.5): AC1-AC3 as bracket properties (AC1 A2 + P-RFO within 0.02 A).
   inputs:
   - data_type: Molecule, InternalPrimitive
     source_id: core_contract
@@ -532,6 +533,6 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.5
   review:
-    reviewed_at: '2026-12-05T17:28:27+00:00'
-    reviewed_by: audit:OPR.0.2.0.4
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-05T17:33:05+00:00'
+    reviewed_by: audit:OPR.0.2.0.5
+    summary: patched description
