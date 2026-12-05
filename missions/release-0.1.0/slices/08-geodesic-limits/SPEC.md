@@ -2,7 +2,7 @@
 id: OPR.0.1.0.8
 slice: 08-geodesic-limits
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Make GeodesicInternals build on alkynes and cumulenes (allene, 2-butyne
 depends_on: [OPR.0.1.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: coordinates
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/coords/constants.py, src/eta_tsopt/coords/geodesic.py, src/eta_tsopt/coords/base.py, tests/unit/test_geodesic_limits.py, tests/unit/test_geodesic_primitives.py, tests/unit/test_coords_constants.py]

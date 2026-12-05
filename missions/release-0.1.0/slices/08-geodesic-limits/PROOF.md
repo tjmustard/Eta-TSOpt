@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/08-qa.md - qa PASS: allene, 2-butyne, 2xH2 at 6/8/10 A build (rank=DOF, sigma_k>=0.092, BT converges); oracle 390 passed, ruff/format/mypy 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

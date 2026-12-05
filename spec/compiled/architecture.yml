@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -76,12 +76,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
-    summary: patched description
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
+    summary: reviewed; nothing patched
 - id: licence_gate
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
@@ -120,12 +120,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
+    summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -183,12 +183,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -249,12 +249,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -270,30 +270,29 @@ nodes:
   - src/eta_tsopt/coords/base.py
   - tests/unit/test_geodesic_limits.py
   description: >-
-    Coordinate systems behind one interface. coords/base.py: CoordinateSystem (typing.Protocol:
-    primitives, weights, build, values, b_matrix (weighted, (M,3N)), b_pinv (SVD,
-    sigma < 1e-6 dropped), min_singular_value (smallest sigma > 1e-12, 0.0 if none),
-    gradient_to_internal, hessian_to_internal, step_cartesian, enforce, n_internal_dof),
-    frozen BackTransformResult(x, converged, iterations, dx_norm, residual), check_completeness(b_weighted,
-    x) raising CoordinateRankError(expected, actual), and helpers (as_vector, as_indices,
-    svd_pinv, wrap_angle, is_linear, expected_internal_dof, unit-mass rigid_modes).
-    coords/constants.py: Pyykko-Atsumi 2009 single-bond covalent radii Z 1-118 (Angstrom,
-    read-only map by symbol) and the named thresholds (2.4 / 1.30 cutoffs, Morse alpha
-    1.7, 175 deg linear limit, weights 0.5/0.5/0.25, SVD 1e-6, back-transform 1e-6
-    / 25 / 10x, enforce 1e-8 / 25, K step 1e-5, linear inertia ratio 1e-4). coords/cartesian.py:
-    CartesianCoordinates(n_atoms, project_rigid): B = I or the projector off the rigid
-    modes, K = 0, one-iteration step_cartesian, enforce refuses any index. coords/geodesic.py:
-    GeodesicInternals(symbols, active_primitives): actives first at weight 1, Morse-weighted
-    distances, connected graph (covalent graph plus Kruskal fragment-joining edges,
-    via networkx), angles or two fixed-axis linear bends above 175 deg, proper dihedrals
-    skipping >175 deg angles, deterministic order; weights and axes frozen at build;
-    rank check at build keeps the previous build on failure; analytic B for every
-    kind; hessian_to_internal (B+)^T(H_x - K)B+ with K from central differences of
-    B, symmetrised; Gauss-Newton step_cartesian with first-order fallback (never raises
-    for non-convergence); Newton enforce raising CoordinateError. All x in Angstrom,
-    (3N,), inputs never mutated. Unit tests cover constants, Cartesian, primitive
-    rules and completeness, B against FD, the curvature term, back-transform and enforce,
-    and AC2 on cyclohexene.
+    Coordinate systems behind one interface. coords/base.py: CoordinateSystem protocol
+    (primitives, weights, build, values, weighted b_matrix (M,3N), b_pinv (SVD, sigma<1e-6
+    dropped), min_singular_value, gradient_to_internal, hessian_to_internal, step_cartesian,
+    enforce, n_internal_dof), frozen BackTransformResult, check_completeness(b_weighted,
+    x) counting the rank of B_w*P with the unit-mass rigid modes projected out and
+    raising CoordinateRankError(expected, actual), and helpers (as_vector, as_indices,
+    svd_pinv, wrap_angle, is_linear, expected_internal_dof, rigid_modes). coords/constants.py:
+    Pyykko-Atsumi 2009 covalent radii Z 1-118 (Angstrom) and the named thresholds
+    (2.4/1.30 cutoffs, Morse alpha 1.7, 175 deg linear limit, weights 0.5/0.5/0.25,
+    SVD 1e-6, back-transform 1e-6/25/10x, enforce 1e-8/25, K step 1e-5, inertia ratio
+    1e-4, JOIN_WEIGHT_FLOOR = exp(-alpha*(2.4-1)) ~ 0.0925506). coords/cartesian.py:
+    CartesianCoordinates(n_atoms, project_rigid). coords/geodesic.py: GeodesicInternals(symbols,
+    active_primitives): actives first at weight 1; Morse-weighted distances, fragment-joining
+    (Kruskal) distances at max(Morse, JOIN_WEIGHT_FLOOR); angles, or two fixed-axis
+    linear bends above 175 deg; proper dihedrals skipping >175 deg angles; dihedrals
+    across each maximal linear chain (rule 5b); one out-of-plane dihedral at each
+    three-neighbour atom no rule 1/5/5b dihedral passes through (rule 5c); deterministic
+    order; weights and axes frozen at build; rank check keeps the previous build on
+    failure; analytic B; hessian_to_internal with the FD curvature term K; Gauss-Newton
+    step_cartesian with first-order fallback; Newton enforce. All x in Angstrom, (3N,).
+    Unit tests: constants, Cartesian, primitive rules, B vs FD, curvature, back-transform
+    and enforce, AC2 on cyclohexene, and the slice 08 limits (alkynes, cumulenes,
+    planar centres, far H2 pairs).
   inputs:
   - data_type: InternalPrimitive, CoordinateError/CoordinateRankError, element symbols
     source_id: core_contract
@@ -315,12 +314,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
+    summary: patched description
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -339,12 +338,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -365,6 +364,6 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-12-05T05:45:05+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
+    reviewed_at: '2026-12-05T07:49:31+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
