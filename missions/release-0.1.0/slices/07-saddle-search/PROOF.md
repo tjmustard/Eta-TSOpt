@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/07-qa.md - qa PASS: AC3 8/8 (<=9 grad calls, IRC verified) and AC5 LEPS H3 (7 grad + 2 Hess, -1596.8 cm-1, IRC verified) reproduced by the auditor; 478 unit tests, ruff, mypy pass
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

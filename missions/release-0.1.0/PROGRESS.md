@@ -19,6 +19,6 @@
 | OPR.0.1.0.4 | 04-external-calculators | audited | OPR.0.1.0.1, OPR.0.1.0.3 | 2026-12-05T03:42:17+00:00 audited |
 | OPR.0.1.0.5 | 05-coordinates | audited | OPR.0.1.0.1 | 2026-12-05T04:42:11+00:00 audited |
 | OPR.0.1.0.6 | 06-minimizer | audited | OPR.0.1.0.1, OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.8 | 2026-12-05T08:43:45+00:00 audited |
-| OPR.0.1.0.7 | 07-saddle-search | executed | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.8 | 2026-12-05T10:19:14+00:00 executed |
+| OPR.0.1.0.7 | 07-saddle-search | audited | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.8 | 2026-12-05T10:25:09+00:00 audited |
 | OPR.0.1.0.8 | 08-geodesic-limits | audited | OPR.0.1.0.5 | 2026-12-05T07:49:56+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->

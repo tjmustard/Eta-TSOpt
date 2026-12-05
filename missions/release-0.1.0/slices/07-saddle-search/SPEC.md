@@ -2,7 +2,7 @@
 id: OPR.0.1.0.7
 slice: 07-saddle-search
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Provide GeodesicPRFOOptimizer (mode-following P-RFO with trust radius, 
 depends_on: [OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/prfo.py, src/eta_tsopt/opt/irc.py, src/eta_tsopt/opt/__init__.py, src/eta_tsopt/opt/minimize.py, tests/unit/test_minimize.py, tests/unit/test_minimize_stall.py, tests/unit/test_prfo.py, tests/unit/test_irc.py, tests/unit/test_ac3_muller_brown.py, tests/unit/test_ac5_leps.py]

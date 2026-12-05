@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-05T10:19:14+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-05T10:25:09+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-12-05T10:06:41+00:00 blocked - AC5 fails: GeodesicPRFOOptimizer in GeodesicInternals stops max_hessian_refreshes after 13 steps (spec rules as written; exact Hessians do not rescue it); needs a Replan.
 - 2026-12-05T10:15:54+00:00 executing - escape_tracking: v1 Start: 28a25c2f1e9478d1aef6ef2539c239c97a71d5a0 (resume after R5)
 - 2026-12-05T10:19:14+00:00 executed
+- 2026-12-05T10:25:09+00:00 audited

@@ -125,7 +125,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -158,9 +158,10 @@ nodes:
     counters n_grad_calls, n_hess_calls, n_fd_gradient_runs and last_hessian_method;
     not thread-safe. opt/__init__.py exports Objective and ObjectiveValue, and re-exports
     GeodesicMinimizer, MinimizeResult, FMAX_PHYSICAL and FMAX_SURFACE from opt/minimize.py
-    (node minimizer). Unit tests: protocol conformance, MB and LEPS references and
-    FD derivative checks, Objective counting, validation and the list-returning eta-shaped
-    engine.
+    (node minimizer), GeodesicPRFOOptimizer from opt/prfo.py and IRCVerifier and IRCReport
+    from opt/irc.py (node saddle_search). Unit tests: protocol conformance, MB and
+    LEPS references and FD derivative checks, Objective counting, validation and the
+    list-returning eta-shaped engine.
   inputs:
   - data_type: Molecule, EvalResult, units conversions, CalculatorError hierarchy
     source_id: core_contract
@@ -184,12 +185,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.7
   review:
-    reviewed_at: '2026-12-05T08:30:13+00:00'
-    reviewed_by: audit:OPR.0.1.0.6
+    reviewed_at: '2026-12-05T10:24:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.7
     summary: patched description
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -250,8 +251,8 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.7
   review:
-    reviewed_at: '2026-12-05T08:30:13+00:00'
-    reviewed_by: audit:OPR.0.1.0.6
+    reviewed_at: '2026-12-05T10:24:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.7
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
@@ -320,7 +321,7 @@ nodes:
     summary: patched description
 - id: minimizer
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -329,24 +330,27 @@ nodes:
   description: >-
     opt/minimize.py: RFO minimisation on a Cartesian BFGS Hessian in any CoordinateSystem
     (mission 5.4/5.6; Banerjee et al. 1985). Constants FMAX_PHYSICAL (0.02 eV/A in
-    Eh/A), FMAX_SURFACE (1e-4), TRUST_RADIUS_MAX (0.15 A), STOP_REASONS. MinimizeResult:
-    frozen dataclass (converged, read-only x, molecule, energy_eh, gradient_max, n_grad_calls,
-    n_hess_calls as deltas, wall_time_sec, diagnostics). Step machinery reused by
-    the P-RFO: reduced_basis(coords, x) -> ReducedBasis (b, b_pinv, u_r, rank; SVD
-    of the weighted B matrix with singular values above SVD_CUTOFF), frozen_projector(u_r,
-    indices) (orthonormal null space of the frozen rows), rfo_min_step(h, g) (augmented-matrix
-    shift; modes with shifted curvature <= 1e-12 get no step), bfgs_update(h, d, y)
-    (skipped when |y - Hd||d| < 1e-12, y.d <= 1e-12 or d.H.d == 0), base_diagnostics(...).
-    GeodesicMinimizer(coords, *, fmax, max_steps=200, trust_radius<=0.15, frozen_primitive_indices=(),
-    initial_hessian='identity'|'exact').minimize(objective, x0): steps in U_r V_free,
-    trust radius on the linearised Cartesian step, uphill steps rejected, R halved
-    below rho 0.25 and doubled on a boundary step above 0.75, frozen primitives re-imposed
-    with coords.enforce and checked on every rebuild; never raises for CalculatorError
-    or CoordinateError (stop_reason calculator_error or coordinate_error, last point
-    with both an evaluation and a projected gradient); ValueError for a bad x0, frozen
-    index or setting. Tests: unit tests of the parts, settings, failure semantics
-    and diagnostics; US-009 surfaces (Mueller-Brown minima, LEPS to H2 + H, spring
-    water with a frozen angle, the eta-shaped list engine).
+    Eh/A), FMAX_SURFACE (1e-4), TRUST_RADIUS_MAX (0.15 A), TRUST_RADIUS_MIN (1e-10
+    A), STOP_REASONS (now with min_trust_radius). MinimizeResult: frozen dataclass
+    (converged, read-only x, molecule, energy_eh, gradient_max, n_grad_calls, n_hess_calls
+    as deltas, wall_time_sec, diagnostics). Step machinery (reduced_basis, rfo_min_step
+    and base_diagnostics are reused by the P-RFO): reduced_basis(coords, x) -> ReducedBasis
+    (b, b_pinv, u_r, rank; SVD of the weighted B matrix with singular values above
+    SVD_CUTOFF), frozen_projector(u_r, indices) (orthonormal null space of the frozen
+    rows), rfo_min_step(h, g) (augmented-matrix shift; modes with shifted curvature
+    <= 1e-12 get no step), bfgs_update(h, d, y) (skipped when |y - Hd||d| < 1e-12,
+    y.d <= 1e-12 or d.H.d == 0), base_diagnostics(...). GeodesicMinimizer(coords,
+    *, fmax, max_steps=200, trust_radius<=0.15, frozen_primitive_indices=(), initial_hessian='identity'|'exact').minimize(objective,
+    x0): steps in U_r V_free, trust radius on the linearised Cartesian step, a step
+    that raises the energy is rejected and R <- min(R, L)/2 for its Cartesian length
+    L, stopping with min_trust_radius at the last accepted point once R < TRUST_RADIUS_MIN;
+    on accepted steps R is halved below rho 0.25 and doubled on a boundary step above
+    0.75; frozen primitives re-imposed with coords.enforce and checked on every rebuild;
+    never raises for CalculatorError or CoordinateError (stop_reason calculator_error
+    or coordinate_error, last point with both an evaluation and a projected gradient);
+    ValueError for a bad x0, frozen index or setting. Tests: unit tests of the parts,
+    settings, failure semantics and diagnostics; US-009 surfaces (Mueller-Brown minima,
+    LEPS to H2 + H, spring water with a frozen angle, the eta-shaped list engine).
   inputs:
   - data_type: Objective/ObjectiveValue (energy Eh, gradient Eh/A, Hessian Eh/A^2;
       call counters, template, calculator)
@@ -357,8 +361,8 @@ nodes:
   - data_type: Molecule, HARTREE_EV, CalculatorError/CoordinateError
     source_id: core_contract
   outputs:
-  - data_type: reduced_basis/ReducedBasis, rfo_min_step, bfgs_update, base_diagnostics,
-      constants, GeodesicMinimizer and MinimizeResult (IRC relaxation)
+  - data_type: reduced_basis/ReducedBasis, rfo_min_step, base_diagnostics, FMAX_PHYSICAL,
+      TRUST_RADIUS_MAX (P-RFO); GeodesicMinimizer and MinimizeResult (IRC relaxation)
     target_id: saddle_search
   - data_type: MinimizeResult (minimised geometry, energy, diagnostics)
     external: minimizer_users
@@ -375,13 +379,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.7
   review:
-    reviewed_at: '2026-12-05T08:30:13+00:00'
-    reviewed_by: audit:OPR.0.1.0.6
-    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-12-05T10:24:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.7
+    summary: patched description, outputs
 - id: saddle_search
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -391,13 +394,54 @@ nodes:
   - tests/unit/test_irc.py
   - tests/unit/test_ac3_muller_brown.py
   - tests/unit/test_ac5_leps.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Saddle search and its end-point check (mission 5.5-5.7). prfo.py: bofill_update(h,
+    d, y) (SR1/PSB mix by phi = (xi.d)^2/(|xi|^2|d|^2), xi = y - Hd; no-op when |xi||d|
+    < 1e-12). GeodesicPRFOOptimizer(coords, *, trust_radius=TRUST_RADIUS_MAX (0, 0.15],
+    fmax=FMAX_PHYSICAL, max_steps=100, max_hessian_refreshes=3, initial_mode=None).optimize(objective,
+    x0) -> TSResult: one exact Hessian at the start, then Bofill updates; partitioned
+    RFO uphill along the followed mode and rfo_min_step along the rest in the reduced
+    basis U_r; follows the mode of largest overlap with the last (initial_mode, else
+    the lowest); step capped at R; R halved for rho < 0.25 or > 1.75 and doubled (to
+    0.15) for 0.75 <= rho <= 1.25. Exact-Hessian refresh when R < 1e-3 or after 3
+    steps without exactly one eigenvalue < -1e-6 (R reset to 0.15). Index guard: a
+    step from a point with exactly one negative eigenvalue to one without is rejected,
+    the search returns there, takes an exact Hessian (a refresh) and sets R <- min(R,
+    L)/2. Stops converged, max_steps or max_hessian_refreshes; CalculatorError/CoordinateError
+    never raise (calculator_error/coordinate_error at the last good point). TSResult
+    method_used='prfo', tier_used='none', irc_verified=False, counter deltas; diagnostics
+    add n_rejected, mode_overlap, followed_eigenvalue, n_negative_eigenvalues, min_singular_value.
+    irc.py: CM1_PER_SQRT_EH_ANG2_AMU (CODATA 2018), rigid_mode_basis(x, masses, rigid_modes
+    'auto'|'none'), kabsch_rmsd(a, b), frozen IRCReport, IRCVerifier(minimizer_factory,
+    *, mode 'frequencies'|'eigenvalues', masses=None (RDKit most common isotope),
+    rigid_modes='auto', displacement=0.15, imag_cutoff_cm1=-50, eig_cutoff=-1e-3,
+    distinct_tol=0.1).verify(objective, x_ts) -> IRCReport: one exact Hessian, exactly
+    one mode below the cutoff, both sides relaxed with GeodesicMinimizer, ends distinct
+    and below the saddle; static attach(result, report) -> TSResult copy. Tests: P-RFO,
+    IRC, minimiser stall, AC3 Mueller-Brown, AC5 LEPS.
+  inputs:
+  - data_type: Objective (energy Eh, gradient Eh/A, Hessian Eh/A^2; call counters,
+      template)
+    source_id: calculators_core
+  - data_type: CoordinateSystem (build, hessian_to_internal, step_cartesian, weights,
+      min_singular_value)
+    source_id: coordinates
+  - data_type: reduced_basis, rfo_min_step, base_diagnostics, FMAX_PHYSICAL, TRUST_RADIUS_MAX,
+      GeodesicMinimizer, MinimizeResult
+    source_id: minimizer
+  - data_type: TSResult, CalculatorError/CoordinateError
+    source_id: core_contract
+  - data_type: RDKit periodic table (most common isotope masses)
+    external: rdkit
+  outputs:
+  - data_type: TSResult (saddle geometry, energy, imaginary frequency, irc_verified,
+      diagnostics)
+    external: saddle_search_users
   edges:
     depends_on:
     - calculators_core
     - coordinates
+    - core_contract
     - minimizer
     implements: []
     member_of:
@@ -407,6 +451,7 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.7
   review:
-    reviewed_at: '2026-12-05T08:30:13+00:00'
-    reviewed_by: audit:OPR.0.1.0.6
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T10:24:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.7
+    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
+      edges.member_of
