@@ -1,4 +1,4 @@
-"""Bracketed bisection scans: the step cutoff, the records and the trajectory file."""
+"""Bracketed bisection scans: step cutoff, records, trajectory file and ridge scan."""
 
 from eta_tsopt.scan.cutoff import (
     CUTOFF_K_ANG_DA,
@@ -14,14 +14,18 @@ from eta_tsopt.scan.records import (
     ScanResult,
     read_trajectory,
 )
+from eta_tsopt.scan.ridge import RidgeScan, Stop, Trial
 
 __all__ = [
     "CUTOFF_K_ANG_DA",
     "MASSES_SOURCE_ARGUMENT",
     "MASSES_SOURCE_RDKIT",
     "SCAN_STOP_REASONS",
+    "RidgeScan",
     "ScanRecord",
     "ScanResult",
+    "Stop",
+    "Trial",
     "compute_step_cutoff",
     "default_masses",
     "mass_atoms",

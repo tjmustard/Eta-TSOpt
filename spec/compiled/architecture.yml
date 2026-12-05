@@ -457,7 +457,7 @@ nodes:
       edges.member_of
 - id: scanner
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -465,6 +465,8 @@ nodes:
   - src/eta_tsopt/scan/records.py
   - tests/unit/test_scan_cutoff.py
   - tests/unit/test_scan_records.py
+  - src/eta_tsopt/scan/ridge.py
+  - tests/unit/test_scan_ridge.py
   description: >-
     Bracketed bisection scan package (eta_tsopt.scan). Built so far by OPR.0.2.0.1:
     cutoff.py holds the mass-aware step cutoff (CUTOFF_K_ANG_DA = 2.4 Å·Da, TJ Q1
@@ -505,7 +507,7 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.2.0.1
+    last_slice: OPR.0.2.0.2
   review:
     reviewed_at: '2026-12-05T16:17:22+00:00'
     reviewed_by: audit:OPR.0.2.0.1

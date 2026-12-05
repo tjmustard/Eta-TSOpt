@@ -10,7 +10,7 @@ intent: "Implement RidgeScan, the pure two-phase valley_climb/peak_bracket state
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/ridge.py, src/eta_tsopt/scan/__init__.py, tests/unit/test_scan_ridge.py]
@@ -67,9 +67,9 @@ Implement `RidgeScan`, the pure two-phase state machine (`valley_climb` then `pe
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `scan/ridge.py`: `Trial`, `Stop`, `RidgeScan` (pure Python, no numpy needed).
-- [ ] Export `RidgeScan`, `Trial`, `Stop` from `scan/__init__.py`.
-- [ ] `tests/unit/test_scan_ridge.py` with every US-006 and US-007 case and the US-002/US-003 errors; then the oracle.
+- [x] `scan/ridge.py`: `Trial`, `Stop`, `RidgeScan` (pure Python, no numpy needed).
+- [x] Export `RidgeScan`, `Trial`, `Stop` from `scan/__init__.py`.
+- [x] `tests/unit/test_scan_ridge.py` with every US-006 and US-007 case and the US-002/US-003 errors; then the oracle.
 
 ## 4. The Negative Space (Constraints)
 
