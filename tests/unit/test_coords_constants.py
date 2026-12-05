@@ -1,5 +1,7 @@
 """US-003: the covalent radii and the named thresholds."""
 
+import math
+
 import pytest
 
 from eta_tsopt.coords import constants
@@ -58,3 +60,11 @@ def test_every_element_has_a_radius():
 def test_threshold(name, value):
     """The thresholds of US-003."""
     assert getattr(constants, name) == value
+
+
+def test_join_weight_floor():
+    """The floor is the Morse weight of a distance at its own cut-off."""
+    assert constants.JOIN_WEIGHT_FLOOR == pytest.approx(0.0925506, abs=1e-7)
+    assert constants.JOIN_WEIGHT_FLOOR == math.exp(
+        -constants.MORSE_ALPHA * (constants.DISTANCE_CUTOFF_FACTOR - 1.0)
+    )

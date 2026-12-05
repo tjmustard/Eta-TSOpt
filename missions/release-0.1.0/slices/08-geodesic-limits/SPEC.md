@@ -10,7 +10,7 @@ intent: "Make GeodesicInternals build on alkynes and cumulenes (allene, 2-butyne
 depends_on: [OPR.0.1.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: coordinates
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/coords/constants.py, src/eta_tsopt/coords/geodesic.py, src/eta_tsopt/coords/base.py, tests/unit/test_geodesic_limits.py, tests/unit/test_geodesic_primitives.py, tests/unit/test_coords_constants.py]
@@ -108,10 +108,10 @@ Rules 1–6 and every other behaviour of slice 05 hold unless a requirement here
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `coords/constants.py`: `JOIN_WEIGHT_FLOOR` and its docstring.
-- [ ] `coords/geodesic.py`: in `_generate`, apply the floor to the joining pairs, then add rule 5b (chain finder and chain dihedrals) and rule 5c (out-of-plane), in that order, after rule 5. Update the module docstring.
-- [ ] `coords/base.py`: project the rigid modes out in `check_completeness`, and update its docstring.
-- [ ] Update the two slice-05 tests the new behaviour changes (below), then write `tests/unit/test_geodesic_limits.py` and run the oracle.
+- [x] `coords/constants.py`: `JOIN_WEIGHT_FLOOR` and its docstring.
+- [x] `coords/geodesic.py`: in `_generate`, apply the floor to the joining pairs, then add rule 5b (chain finder and chain dihedrals) and rule 5c (out-of-plane), in that order, after rule 5. Update the module docstring.
+- [x] `coords/base.py`: project the rigid modes out in `check_completeness`, and update its docstring.
+- [x] Update the two slice-05 tests the new behaviour changes (below), then write `tests/unit/test_geodesic_limits.py` and run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

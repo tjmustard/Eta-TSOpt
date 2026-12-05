@@ -24,6 +24,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.5) networkx ships no type stubs; coords/geodesic.py imports it with a type-ignore comment rather than adding a types-networkx dependency. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.2) A test that loads a tools/ script by file path must put the module in sys.modules before exec_module, or its dataclasses fail to build anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.2) The gate resolves rdkit from its License field and scipy from the bare BSD classifier, so both depend on the names and classifiers tables staying exact anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.8) Back-transform iteration counts depend on the random displacement: a prototype that shares one rng across cases gives butatriene 4, a fresh default_rng(20261205) per case gives 3. anchors: none
 
 ## Lore capture
 

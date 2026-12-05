@@ -192,15 +192,22 @@ def rigid_modes(x: NDArray[np.float64]) -> NDArray[np.float64]:
 def check_completeness(b_weighted: ArrayLike, x: ArrayLike) -> None:
     """Check that a weighted B matrix spans every internal degree of freedom of ``x``.
 
+    The rank is counted after projecting the rigid-body modes out of the Cartesian space, so rows
+    that leak into rigid rotations (linear bends) cannot stand in for a missing internal coordinate.
+
     Args:
         b_weighted: Weighted B matrix, shape ``(M, 3N)``.
         x: Coordinates in Angstrom, shape ``(3N,)``.
 
     Raises:
-        CoordinateRankError: If the rank (singular values above 1e-6) is below the expected one.
+        CoordinateRankError: If the projected rank (singular values above 1e-6) is below the
+            expected one.
     """
     matrix = np.array(b_weighted, dtype=np.float64)
-    expected = expected_internal_dof(np.array(x, dtype=np.float64).ravel())
-    actual = int(np.sum(np.linalg.svd(matrix, compute_uv=False) > SVD_CUTOFF))
+    flat = np.array(x, dtype=np.float64).ravel()
+    expected = expected_internal_dof(flat)
+    modes = rigid_modes(flat)
+    internal = matrix - (matrix @ modes) @ modes.T
+    actual = int(np.sum(np.linalg.svd(internal, compute_uv=False) > SVD_CUTOFF))
     if actual < expected:
         raise CoordinateRankError(expected, actual)

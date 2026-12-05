@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -74,14 +74,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.01
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: patched description
 - id: licence_gate
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
@@ -118,14 +118,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.02
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: patched description, inputs, outputs
 - id: calculators_core
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -181,14 +181,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.03
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -247,14 +247,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.04
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -265,6 +265,10 @@ nodes:
   - tests/unit/test_geodesic_hessian.py
   - tests/unit/test_geodesic_backtransform.py
   - tests/unit/test_coords_ac2.py
+  - src/eta_tsopt/coords/constants.py
+  - src/eta_tsopt/coords/geodesic.py
+  - src/eta_tsopt/coords/base.py
+  - tests/unit/test_geodesic_limits.py
   description: >-
     Coordinate systems behind one interface. coords/base.py: CoordinateSystem (typing.Protocol:
     primitives, weights, build, values, b_matrix (weighted, (M,3N)), b_pinv (SVD,
@@ -309,14 +313,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.05
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -333,14 +337,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -359,7 +363,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.8
   review:
     reviewed_at: '2026-12-05T05:45:05+00:00'
     reviewed_by: audit:OPR.0.1.0.2

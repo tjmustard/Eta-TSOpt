@@ -4,6 +4,7 @@ The radii are the single-bond covalent radii of P. Pyykkö and M. Atsumi, "Molec
 Covalent Radii for Elements 1-118", Chem. Eur. J. 2009, 15, 186-197, in Angstrom.
 """
 
+import math
 from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final
@@ -40,6 +41,9 @@ COVALENT_FACTOR: Final = 1.30
 
 MORSE_ALPHA: Final = 1.7
 """Decay of the Morse weight of a distance primitive."""
+
+JOIN_WEIGHT_FLOOR: Final = math.exp(-MORSE_ALPHA * (DISTANCE_CUTOFF_FACTOR - 1.0))
+"""Smallest weight of a fragment-joining distance: the Morse weight at the distance cut-off."""
 
 LINEAR_ANGLE_DEG: Final = 175.0
 """An angle above this is replaced by two linear bends."""

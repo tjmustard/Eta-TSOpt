@@ -115,7 +115,9 @@ def test_separated_fragments_get_one_joining_distance():
     assert len(of_kind(system, "angle")) == 2
     assert [p.atoms for p in of_kind(system, "dihedral")] == [(1, 0, 2, 3)]
     r_cov = 0.64
-    assert of_kind(system, "bond")[1].weight == pytest.approx(np.exp(-1.7 * (5.0 - r_cov) / r_cov))
+    assert of_kind(system, "bond")[1].weight == pytest.approx(
+        max(np.exp(-1.7 * (5.0 - r_cov) / r_cov), constants.JOIN_WEIGHT_FLOOR)
+    )
 
 
 def test_distance_rule_and_weights():
@@ -248,12 +250,13 @@ def test_check_completeness_reports_expected_and_actual():
     assert (error.value.expected, error.value.actual) == (3, 2)
 
 
-def test_a_failed_build_keeps_the_previous_one():
+def test_a_failed_build_keeps_the_previous_one(monkeypatch):
     """Fragments too far apart are rank deficient, and the old primitives survive."""
     system, x = built("two_h2")
     primitives = system.primitives
     apart = x.copy()
     apart[7::3] += 20.0
+    monkeypatch.setattr(constants, "JOIN_WEIGHT_FLOOR", 0.0)
     with pytest.raises(CoordinateRankError):
         system.build(apart)
     assert system.primitives == primitives

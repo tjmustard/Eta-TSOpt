@@ -20,5 +20,5 @@
 | OPR.0.1.0.5 | 05-coordinates | audited | OPR.0.1.0.1 | 2026-12-05T04:42:11+00:00 audited |
 | OPR.0.1.0.6 | 06-minimizer | compiled | OPR.0.1.0.1, OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.8 | 2026-12-05T03:30:53+00:00 compiled |
 | OPR.0.1.0.7 | 07-saddle-search | compiled | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.8 | 2026-12-05T03:30:58+00:00 compiled |
-| OPR.0.1.0.8 | 08-geodesic-limits | compiled | OPR.0.1.0.5 | 2026-12-05T05:03:09+00:00 compiled |
+| OPR.0.1.0.8 | 08-geodesic-limits | executed | OPR.0.1.0.5 | 2026-12-05T07:23:35+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->

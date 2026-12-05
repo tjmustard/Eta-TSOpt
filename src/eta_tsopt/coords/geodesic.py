@@ -1,6 +1,9 @@
 """Morse-weighted geodesic internal coordinates (mission 5.3 and 5.4).
 
-Distances, valence angles, linear bends and proper dihedrals over a connected molecular graph.
+Distances, valence angles, linear bends and dihedrals over a connected molecular graph. Besides the
+proper dihedrals, there are dihedrals across each linear chain (alkynes, cumulenes) and one
+out-of-plane dihedral at a three-neighbour atom that no other dihedral passes through. A distance
+that joins two fragments keeps at least ``JOIN_WEIGHT_FLOOR``, so far fragments stay in rank.
 Primitives, weights and linear-bend axes are fixed by ``build`` and held until the next one, so the
 weighted B matrix is exactly ``W B_raw``.
 """
@@ -133,6 +136,57 @@ def _distance_weight(r_ij: float, r_cov: float) -> float:
     return max(weight, sys.float_info.min)
 
 
+def _dihedral(atoms: tuple[int, int, int, int]) -> InternalPrimitive:
+    return InternalPrimitive(kind="dihedral", atoms=atoms, weight=constants.DIHEDRAL_WEIGHT)
+
+
+def _linear_chains(r: Vector, neighbours: Sequence[Sequence[int]]) -> list[list[int]]:
+    """Return the maximal paths of three or more atoms whose interior angles are all linear.
+
+    Each chain appears once, oriented from its lower-index end.
+    """
+    linear = np.radians(constants.LINEAR_ANGLE_DEG)
+    chains: dict[tuple[int, int], list[int]] = {}
+    for start in range(len(r)):
+        for second in neighbours[start]:
+            # A chain does not start at an atom it merely passes through.
+            if any(_angle(r, i, start, second) > linear for i in neighbours[start] if i != second):
+                continue
+            path = [start, second]
+            while True:
+                follow = [
+                    d
+                    for d in neighbours[path[-1]]
+                    if d not in path and _angle(r, path[-2], path[-1], d) > linear
+                ]
+                if not follow:
+                    break
+                path.append(follow[0])
+            if len(path) < 3:
+                continue
+            if path[0] > path[-1]:
+                path.reverse()
+            chains.setdefault((path[0], path[-1]), path)
+    return list(chains.values())
+
+
+def _chain_dihedrals(r: Vector, neighbours: Sequence[Sequence[int]]) -> list[tuple[int, ...]]:
+    """Return the dihedrals i-a-b-m across each linear chain a...b, sorted by (a, b, i, m)."""
+    linear = np.radians(constants.LINEAR_ANGLE_DEG)
+    found = [
+        (i, chain[0], chain[-1], m)
+        for chain in _linear_chains(r, neighbours)
+        for i in neighbours[chain[0]]
+        for m in neighbours[chain[-1]]
+        if i not in chain
+        and m not in chain
+        and i != m
+        and _angle(r, i, chain[0], chain[-1]) <= linear
+        and _angle(r, chain[0], chain[-1], m) <= linear
+    ]
+    return sorted(found, key=lambda d: (d[1], d[2], d[0], d[3]))
+
+
 class GeodesicInternals:
     """Redundant, Morse-weighted internal coordinates over a connected molecular graph."""
 
@@ -232,10 +286,12 @@ class GeodesicInternals:
                 joining.append((i, j))
 
         bonds = {p for p in pairs if distance[p] <= constants.DISTANCE_CUTOFF_FACTOR * r_cov[p]}
-        generated = [
-            InternalPrimitive(kind="bond", atoms=p, weight=_distance_weight(distance[p], r_cov[p]))
-            for p in sorted(bonds.union(joining))
-        ]
+        generated = []
+        for p in sorted(bonds.union(joining)):
+            weight = _distance_weight(distance[p], r_cov[p])
+            if p in joining:
+                weight = max(weight, constants.JOIN_WEIGHT_FLOOR)
+            generated.append(InternalPrimitive(kind="bond", atoms=p, weight=weight))
 
         linear = np.radians(constants.LINEAR_ANGLE_DEG)
         neighbours = [sorted(graph.neighbors(i)) for i in range(n_atoms)]
@@ -265,13 +321,31 @@ class GeodesicInternals:
                         continue
                     if _angle(r, i, j, k) > linear or _angle(r, j, k, m) > linear:
                         continue
-                    generated.append(
-                        InternalPrimitive(
-                            kind="dihedral",
-                            atoms=(i, j, k, m),
-                            weight=constants.DIHEDRAL_WEIGHT,
-                        )
-                    )
+                    generated.append(_dihedral((i, j, k, m)))
+
+        # Dihedrals across linear chains, which the rule above cannot reach.
+        present = {_canonical(p) for p in (*self._active, *generated)}
+        for i, a, b, m in _chain_dihedrals(r, neighbours):
+            primitive = _dihedral((i, a, b, m))
+            if _canonical(primitive) not in present:
+                present.add(_canonical(primitive))
+                generated.append(primitive)
+
+        # One out-of-plane dihedral where no dihedral passes through a three-neighbour atom.
+        inner = {
+            atom
+            for p in (*self._active, *generated)
+            if p.kind == "dihedral"
+            for atom in p.atoms[1:3]
+        }
+        for j in range(n_atoms):
+            if len(neighbours[j]) != 3 or j in inner:
+                continue
+            n1, n2, n3 = neighbours[j]
+            for a, b, c in ((n1, n2, n3), (n2, n3, n1), (n3, n1, n2)):
+                if _angle(r, a, b, j) <= linear and _angle(r, b, j, c) <= linear:
+                    generated.append(_dihedral((a, b, j, c)))
+                    break
 
         held = {_canonical(p) for p in self._active}
         return list(self._active) + [p for p in generated if _canonical(p) not in held]
