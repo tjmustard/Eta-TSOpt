@@ -10,7 +10,7 @@ intent: "Build BracketedBisectionScanner (A2) and CartesianSingleCoordScanner (A
 depends_on: [OPR.0.2.0.1, OPR.0.2.0.2, OPR.0.2.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/bisection.py, src/eta_tsopt/scan/__init__.py, tests/unit/test_bisection_scanner.py]
@@ -74,9 +74,9 @@ Build `BracketedBisectionScanner` (A2: 1..N active geodesic primitives along a c
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `scan/bisection.py`: `FMAX_SCAN`, a shared private base (setup, the point procedure, the loop, the result) and the two public classes that differ only in the coordinate system and the call signature.
-- [ ] Exports in `scan/__init__.py`.
-- [ ] `tests/unit/test_bisection_scanner.py`; then the oracle.
+- [x] `scan/bisection.py`: `FMAX_SCAN`, a shared private base (setup, the point procedure, the loop, the result) and the two public classes that differ only in the coordinate system and the call signature.
+- [x] Exports in `scan/__init__.py`.
+- [x] `tests/unit/test_bisection_scanner.py`; then the oracle.
 
 ## 4. The Negative Space (Constraints)
 

@@ -1,5 +1,10 @@
-"""Bracketed bisection scans: step cutoff, records, trajectory file and ridge scan."""
+"""Bracketed bisection scans: step cutoff, records, trajectory file, ridge scan and scanners."""
 
+from eta_tsopt.scan.bisection import (
+    FMAX_SCAN,
+    BracketedBisectionScanner,
+    CartesianSingleCoordScanner,
+)
 from eta_tsopt.scan.cutoff import (
     CUTOFF_K_ANG_DA,
     MASSES_SOURCE_ARGUMENT,
@@ -18,9 +23,12 @@ from eta_tsopt.scan.ridge import RidgeScan, Stop, Trial
 
 __all__ = [
     "CUTOFF_K_ANG_DA",
+    "FMAX_SCAN",
     "MASSES_SOURCE_ARGUMENT",
     "MASSES_SOURCE_RDKIT",
     "SCAN_STOP_REASONS",
+    "BracketedBisectionScanner",
+    "CartesianSingleCoordScanner",
     "RidgeScan",
     "ScanRecord",
     "ScanResult",
