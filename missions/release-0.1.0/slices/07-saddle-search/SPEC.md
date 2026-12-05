@@ -10,7 +10,7 @@ intent: "Provide GeodesicPRFOOptimizer (mode-following P-RFO with trust radius, 
 depends_on: [OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/prfo.py, src/eta_tsopt/opt/irc.py, src/eta_tsopt/opt/__init__.py, src/eta_tsopt/opt/minimize.py, tests/unit/test_minimize.py, tests/unit/test_minimize_stall.py, tests/unit/test_prfo.py, tests/unit/test_irc.py, tests/unit/test_ac3_muller_brown.py, tests/unit/test_ac5_leps.py]
@@ -182,12 +182,12 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `opt/prfo.py`: `bofill_update`, and `GeodesicPRFOOptimizer` (US-001 to US-005), reusing slice 06's `reduced_basis`, constants and `diagnostics` helper.
-- [ ] `opt/irc.py`: `CM1_PER_SQRT_EH_ANG2_AMU`, `rigid_mode_basis`, `kabsch_rmsd`, `IRCReport`, and `IRCVerifier` with `verify` and `attach`.
-- [ ] `opt/__init__.py`: export `GeodesicPRFOOptimizer`, `IRCVerifier`, `IRCReport`.
-- [ ] `opt/minimize.py`: US-010 (`TRUST_RADIUS_MIN`, the extended `STOP_REASONS`, the rejected-step trust update and the floor). Build it first: `IRCVerifier` relaxes with this minimiser.
-- [ ] `opt/prfo.py`: US-011, the index guard (replan R5), on top of the US-001 code already in the tree.
-- [ ] Write the tests in the Proof contract, then run the oracle.
+- [x] `opt/prfo.py`: `bofill_update`, and `GeodesicPRFOOptimizer` (US-001 to US-005), reusing slice 06's `reduced_basis`, constants and `diagnostics` helper.
+- [x] `opt/irc.py`: `CM1_PER_SQRT_EH_ANG2_AMU`, `rigid_mode_basis`, `kabsch_rmsd`, `IRCReport`, and `IRCVerifier` with `verify` and `attach`.
+- [x] `opt/__init__.py`: export `GeodesicPRFOOptimizer`, `IRCVerifier`, `IRCReport`.
+- [x] `opt/minimize.py`: US-010 (`TRUST_RADIUS_MIN`, the extended `STOP_REASONS`, the rejected-step trust update and the floor). Build it first: `IRCVerifier` relaxes with this minimiser.
+- [x] `opt/prfo.py`: US-011, the index guard (replan R5), on top of the US-001 code already in the tree.
+- [x] Write the tests in the Proof contract, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

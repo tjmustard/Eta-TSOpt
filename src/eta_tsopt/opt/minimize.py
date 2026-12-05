@@ -36,10 +36,14 @@ FMAX_SURFACE: Final = 1e-4
 TRUST_RADIUS_MAX: Final = 0.15
 """Largest trust radius on the linearised Cartesian step, Angstrom."""
 
+TRUST_RADIUS_MIN: Final = 1e-10
+"""A rejected step that takes the trust radius below this stops the minimiser, Angstrom."""
+
 STOP_REASONS: Final = (
     "converged",
     "max_steps",
     "max_hessian_refreshes",
+    "min_trust_radius",
     "calculator_error",
     "coordinate_error",
 )
@@ -258,6 +262,11 @@ class GeodesicMinimizer:
         the stop reason, and the last point at which both the evaluation and the coordinates
         succeeded.
 
+        A step that raises the energy is rejected, and the trust radius is halved from the smaller
+        of itself and that step's length, so the next trial is a different point. When this takes
+        the radius below ``TRUST_RADIUS_MIN`` the run stops with ``min_trust_radius`` at the last
+        accepted point.
+
         Args:
             objective: The calculator bound to its molecule.
             x0: Starting coordinates in Angstrom, shape ``(3N,)``; never modified.
@@ -327,13 +336,21 @@ class GeodesicMinimizer:
                 n_steps += 1
                 change = new.energy_eh - energy
                 ratio = change / predicted if abs(predicted) > _TINY else 1.0
-                if ratio < 0.25:
+                if change > 0.0:
+                    # Rejected: the same x, g and H give the same direction, so the radius has
+                    # to drop below this step's length or the same point is evaluated again.
+                    radius = min(radius, length) / 2.0
+                elif ratio < 0.25:
                     radius /= 2.0
                 elif ratio > 0.75 and length >= 0.99 * radius:
                     radius = min(2.0 * radius, TRUST_RADIUS_MAX)
 
                 if change > 0.0:
                     n_rejected += 1
+                    # Further halving would end below the floating-point resolution of x.
+                    if radius < TRUST_RADIUS_MIN:
+                        stop_reason = "min_trust_radius"
+                        break
                     continue
                 hessian = bfgs_update(hessian, x_new - x, new.gradient_eh_per_ang - gradient)
                 x, energy, gradient = x_new, new.energy_eh, new.gradient_eh_per_ang

@@ -125,7 +125,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -182,14 +182,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.03
   provenance:
-    last_slice: OPR.0.1.0.6
+    last_slice: OPR.0.1.0.7
   review:
     reviewed_at: '2026-12-05T08:30:13+00:00'
     reviewed_by: audit:OPR.0.1.0.6
     summary: patched description
 - id: external_calculators
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -248,7 +248,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.04
   provenance:
-    last_slice: OPR.0.1.0.6
+    last_slice: OPR.0.1.0.7
   review:
     reviewed_at: '2026-12-05T08:30:13+00:00'
     reviewed_by: audit:OPR.0.1.0.6
@@ -320,7 +320,7 @@ nodes:
     summary: patched description
 - id: minimizer
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -373,7 +373,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.1.0.6
+    last_slice: OPR.0.1.0.7
   review:
     reviewed_at: '2026-12-05T08:30:13+00:00'
     reviewed_by: audit:OPR.0.1.0.6
@@ -381,11 +381,16 @@ nodes:
       edges.member_of
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
   - src/eta_tsopt/opt/irc.py
+  - tests/unit/test_minimize_stall.py
+  - tests/unit/test_prfo.py
+  - tests/unit/test_irc.py
+  - tests/unit/test_ac3_muller_brown.py
+  - tests/unit/test_ac5_leps.py
   description: ''
   inputs: []
   outputs: []
@@ -400,7 +405,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.1.0.6
+    last_slice: OPR.0.1.0.7
   review:
     reviewed_at: '2026-12-05T08:30:13+00:00'
     reviewed_by: audit:OPR.0.1.0.6

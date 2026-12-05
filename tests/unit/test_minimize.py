@@ -114,9 +114,11 @@ def test_constants():
         "converged",
         "max_steps",
         "max_hessian_refreshes",
+        "min_trust_radius",
         "calculator_error",
         "coordinate_error",
     )
+    assert minimize.TRUST_RADIUS_MIN == 1e-10
 
 
 def test_result_is_frozen_and_x_is_read_only():
