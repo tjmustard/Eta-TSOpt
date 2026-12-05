@@ -10,7 +10,7 @@ intent: "Build BracketedBisectionScanner (A2) and CartesianSingleCoordScanner (A
 depends_on: [OPR.0.2.0.1, OPR.0.2.0.2, OPR.0.2.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/bisection.py, src/eta_tsopt/scan/__init__.py, tests/unit/test_bisection_scanner.py]
@@ -30,7 +30,7 @@ Build `BracketedBisectionScanner` (A2: 1..N active geodesic primitives along a c
 
 ## 1. The Confidence Mandate
 
-**Score: 9/10.** The point procedure, the watchdog order and the failure mapping are fixed by mission §5.1 and §5.4 (red-team F6, F10, F12, F18), and resolve's throwaway prototype ran the same procedure on LEPS H3 and on the C–C–H test surface under both A1 and A2 (`~/.hacf/ts-hacf/drafts/release-0.2.0/proto/`). The point below 10: the error paths (calculator, coordinate and relaxation failures) were not prototyped; they are tested here with fakes. Replan R1 (pre-build) added the non-finite-energy guard in US-005 step 4; it is a stop on an existing reason with a fake-driven test and does not move the score. Questions to reach 10: none.
+**Score: 9/10.** The point procedure, the watchdog order and the failure mapping are fixed by mission §5.1 and §5.4 (red-team F6, F10, F12, F18), and resolve's throwaway prototype ran the same procedure on LEPS H3 and on the C–C–H test surface under both A1 and A2 (`~/.hacf/ts-hacf/drafts/release-0.2.0/proto/`). The point below 10: the error paths (calculator, coordinate and relaxation failures) were not prototyped; they are tested here with fakes. Replan R1 (pre-build) added the non-finite-energy guard in US-005 step 4; it is a stop on an existing reason with a fake-driven test and does not move the score. Replan R2 (after the build halted on the proof item for an explicit `initial_step=0.1`) made US-002's cutoff comparison rounding-safe; it changes one predicate and adds one proof case, and does not move the score. Questions to reach 10: none.
 
 ## Mini-requirements
 
@@ -45,7 +45,7 @@ Build `BracketedBisectionScanner` (A2: 1..N active geodesic primitives along a c
    - `masses` is given and is not N finite values > 0;
    - `motif_max_bound` has a key that is not an active bond (keys are `(min(i, j), max(i, j))`) or a value not finite and > 0;
    - a `bystander_exempt` pair is not two distinct in-range atoms;
-   - the step cutoff is ≥ an explicit `initial_step` (red-team F1).
+   - an explicit `initial_step` is at or below the step cutoff, equality counted within rounding (red-team F1; replan R2): reject when `initial_step <= step_cutoff or math.isclose(initial_step, step_cutoff, rel_tol=1e-12, abs_tol=0.0)`. Why: TJ's C–C cutoff is 0.10 (Q1), but `compute_step_cutoff([24.0])` returns `2.4 / 24.0 = 0.09999999999999999`; the 1e-17 is a float artifact, not a different cutoff. This is the only place slice 04 compares a step with the cutoff; the contraction stops (`step <= step_cutoff`) are `RidgeScan`'s (slice 02, audited, unchanged), so an explicit `initial_step=0.2` with C–C masses takes one more contraction than the default `2 · step_cutoff` does (0.2 → 0.1 is above 0.09999999999999999). That is a finer bracket, still within TJ's cutoff, and is accepted (R2).
    The direction is normalised.
 3. US-003 the A1 call: `CartesianSingleCoordScanner.scan(objective, x0, bond: tuple[int, int], *, masses=None, k_eff=None, motif_max_bound=None, bystander_exempt=(), trajectory_path=None) -> ScanResult`: the A2 procedure with `active_primitives = (InternalPrimitive(kind="bond", atoms=bond, weight=1.0),)`, `direction = (1.0,)`, and the relaxation on `CartesianDistanceCoordinates(N, i, j)` (slice 03). The same `ValueError`s apply. **No `GeodesicInternals` is constructed anywhere in an A1 scan** (TJ Q7).
 4. US-004 setup (both scanners):
@@ -93,7 +93,7 @@ Build `BracketedBisectionScanner` (A2: 1..N active geodesic primitives along a c
 
 - [ ] `tests/unit/test_bisection_scanner.py`, on test-local surfaces (the C, C, H surface of mission §5.8 with the AC3 Morse f, and fakes):
   - every US-002 `ValueError` case, and that none of them calls the calculator (counter still 0);
-  - default `initial_step` = 0.2 for C–C default masses and 0.24 for `masses=(1.0, 1.0, 1.0)`; an explicit `initial_step=0.1` with C–C default masses raises `ValueError` (cutoff 0.100);
+  - default `initial_step` = 0.2 for C–C default masses and 0.24 for `masses=(1.0, 1.0, 1.0)`; an explicit `initial_step=0.1` with C–C default masses raises `ValueError` (cutoff 0.100); an explicit `initial_step=0.0999` with C–C default masses also raises `ValueError` (replan R2);
   - **wall order (F12):** on the AC3 Morse from R₀ = 1.70 (A2), the wall record at s = 0.8 has `energy_eh` NaN, `relax_converged` False, `coords` equal to the anchor record's coords, and the calculator call count did not change across it;
   - **crossing (F5):** on the same Morse surface from R₀ = 2.40 (above the 2.325 Å threshold at the start), the first trial lengthens the bond to 2.60 and is not a wall (it is relaxed and recorded `uphill`);
   - **`motif_max_bound`:** `{(0, 1): 2.0}` on the Morse from 1.70 turns the 2.1 trial into a wall;
