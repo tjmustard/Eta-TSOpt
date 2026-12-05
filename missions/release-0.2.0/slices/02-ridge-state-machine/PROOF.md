@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: US-006 A-H and US-007 exact on scripted profiles; tests/unit 551 passed, ruff/format/mypy exit 0 at f6e605a
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

@@ -2,7 +2,7 @@
 id: OPR.0.2.0.2
 slice: 02-ridge-state-machine
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Implement RidgeScan, the pure two-phase valley_climb/peak_bracket state
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/ridge.py, src/eta_tsopt/scan/__init__.py, tests/unit/test_scan_ridge.py]
