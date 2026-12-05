@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.2.0.1 | 01-cutoff-records | executed |  | 2026-12-05T16:15:16+00:00 executed |
+| OPR.0.2.0.1 | 01-cutoff-records | audited |  | 2026-12-05T16:17:38+00:00 audited |
 | OPR.0.2.0.2 | 02-ridge-state-machine | compiled | OPR.0.2.0.1 | 2026-12-05T15:42:32+00:00 compiled |
 | OPR.0.2.0.3 | 03-cartesian-distance-coords | compiled |  | 2026-12-05T15:42:32+00:00 compiled |
 | OPR.0.2.0.4 | 04-scanners | compiled | OPR.0.2.0.1, OPR.0.2.0.2, OPR.0.2.0.3 | 2026-12-05T15:42:32+00:00 compiled |

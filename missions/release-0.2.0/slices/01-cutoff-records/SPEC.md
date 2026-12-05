@@ -2,7 +2,7 @@
 id: OPR.0.2.0.1
 slice: 01-cutoff-records
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Create the eta_tsopt.scan package with the mass-aware step cutoff, the 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/__init__.py, src/eta_tsopt/scan/cutoff.py, src/eta_tsopt/scan/records.py, tests/unit/test_scan_cutoff.py, tests/unit/test_scan_records.py]

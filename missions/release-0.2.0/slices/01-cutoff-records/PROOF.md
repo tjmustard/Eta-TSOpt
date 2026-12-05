@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: auditor oracle at 6b45f4a: pytest tests/unit 512 passed, ruff check/format 0, mypy 0; trajectory round trip bit-exact
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
