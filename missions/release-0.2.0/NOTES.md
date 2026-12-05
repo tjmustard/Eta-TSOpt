@@ -16,6 +16,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.2.0.1) Pt-Cl cutoff 2.4/230.45 is 0.010414406595790845; the 0.0104145 quoted in mission 5.3 and the slice proof is off in the 7th decimal (no assertion depends on it). anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.2.0.2) RidgeScan: as US-004 is written, a NaN energy in valley_climb is downhill and so becomes the anchor (anchor_energy nan, the next point cannot be uphill); 04-scanners should not hand a NaN to observe_point as a normal point. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.2.0.4) compute_step_cutoff([24.0]) is 0.09999999999999999, not 0.1: an explicit initial_step=0.1 passes the "cutoff >= initial_step" check, and an explicit 0.2 needs one extra halving to reach step <= cutoff (the default 2*cutoff does not). anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.2.0.5) US-002 'no step smaller than initial_step before the first uphill' is asserted from record 1: record 0 is the start and has step_size 0.0 by definition. anchors: none
 
 ## Lore capture
 

@@ -10,7 +10,7 @@ intent: "Prove the scanner against AC1 (LEPS light vs Pt-Cl masses, A2, then P-R
 depends_on: [OPR.0.2.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [tests/unit/test_scan_acceptance.py]
@@ -50,9 +50,9 @@ Prove the scanner against the handoff's three acceptance criteria as TJ re-worde
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `tests/unit/test_scan_acceptance.py`: the surface class, AC1 (parametrised light/heavy), AC2 and AC3 (parametrised over the two scanners), US-004.
-- [ ] Print one summary line per scan (stop reason, best, bracket, cutoff, final step, n records, n_grad_calls) for the audit to quote.
-- [ ] Run the oracle.
+- [x] `tests/unit/test_scan_acceptance.py`: the surface class, AC1 (parametrised light/heavy), AC2 and AC3 (parametrised over the two scanners), US-004.
+- [x] Print one summary line per scan (stop reason, best, bracket, cutoff, final step, n records, n_grad_calls) for the audit to quote.
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
