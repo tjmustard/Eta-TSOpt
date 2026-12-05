@@ -16,8 +16,8 @@
 2. Execute `v0.2.0`: Implement clean-room two-phase bracketed bisection scanner (`A1` Cartesian/Z-matrix and `A2` Geodesic) with mass/curvature step floors and topology watchdogs.
 3. Execute `v0.3.0`: Implement parallel rigid (`A3`) and relaxed (`A4`) 2N subspace Hessian probes with spectator RMSD rotamer-slip checks.
 4. Execute `v0.4.0`: Implement blind geodesic Lanczos-RFO (`B0`) and IDPP + Climbing-Image NEB (`B1`).
-5. Execute `v0.5.0` - `v0.7.0`: Build motif prior table (`A6a`/`A6b`), 3D conserved-core projector (`Tier 1`), initial router (`A5`), and expand the organometallic/organic TS library.
-6. Execute `v0.8.0` - `v0.9.9`: Curate 40 IRC-verified TSs on xTB and UMA, run point-release benchmarks `v0.9.1` through `v0.9.8`, and draft the ChemRxiv paper (`v0.9.9`).
+5. Execute `v0.5.0` - `v0.7.0`: Build motif prior table (`A6a`/`A6b`), 3D conserved-core projector (`Tier 1`), initial router (`A5`), and expand the organometallic/organic TS library. Dataset leads for the expansion are in `research/open-ts-datasets.md`; they are unverified, and each dataset's licence is checked before use.
+6. Execute `v0.8.0` - `v0.9.9`: Curate 40 IRC-verified TSs on xTB and UMA, run point-release benchmarks `v0.9.1` through `v0.9.8`, and draft the ChemRxiv paper (`v0.9.9`). Candidate sources for the 40-reaction curation are in `research/open-ts-datasets.md`; they are unverified leads, and each dataset's licence is checked before use.
 7. Execute `v1.0.0`: Ship optimal data-driven method selector and finalize `Eta-RxnCat` integration.
 
 ## Known Constraints & Open Questions
@@ -35,3 +35,4 @@
 
 ## Change Log
 * **2026-12-04:** Created Master Handoff and complete v0.1.0 - v1.0.0 specification suite for HACF software factory execution.
+* **2026-12-05:** Added `research/open-ts-datasets.md` (TJ's open TS dataset directory, unverified leads) and cited it from steps 5 and 6.
