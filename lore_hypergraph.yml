@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 13
+  ADR: 14
   STORY: 0
   CANON: 0
 nodes:
@@ -522,3 +522,46 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.6
+- id: ADR-0014
+  type: decision
+  title: 'Geodesic limits: linear-chain and out-of-plane dihedrals, a joining-weight
+    floor, and a rigid-mode-projected rank check'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0014-geodesic-limits-linear-chain-and-out-of-plane-dihedrals-a-jo.md
+  content_sha256: fcbf6ff7fb2f7545319f56f19317866f4cc95f80e197dbf508e3358530fe1f7a
+  anchors:
+    components:
+    - coordinates
+    files:
+    - src/eta_tsopt/coords/geodesic.py
+    - src/eta_tsopt/coords/base.py
+    - src/eta_tsopt/coords/constants.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/unit/test_geodesic_limits.py
+  relates_to:
+  - ADR-0005
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T05:03:58+00:00'
+    source: OPR.0.1.0.8
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T05:03:58+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.8

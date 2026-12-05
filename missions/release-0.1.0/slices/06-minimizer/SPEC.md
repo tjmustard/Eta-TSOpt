@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
 intent: "Provide GeodesicMinimizer, an RFO minimiser on a Cartesian BFGS Hessian that runs on any CoordinateSystem, holds frozen primitives exactly, never raises on optimisation failure, and supplies the reduced-basis step machinery the P-RFO reuses."
-depends_on: [OPR.0.1.0.1, OPR.0.1.0.3, OPR.0.1.0.5]
+depends_on: [OPR.0.1.0.1, OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -178,3 +178,4 @@ N/A (non-visual slice).
 - OPR.0.1.0.1 (01-core-contract)
 - OPR.0.1.0.3 (03-calculator-protocol)
 - OPR.0.1.0.5 (05-coordinates)
+- OPR.0.1.0.8 (08-geodesic-limits; replan R3: the coordinates this slice runs on)

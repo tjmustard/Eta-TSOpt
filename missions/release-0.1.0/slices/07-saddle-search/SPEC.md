@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
 intent: "Provide GeodesicPRFOOptimizer (mode-following P-RFO with trust radius, Bofill and bounded exact-Hessian refreshes) and IRCVerifier (imaginary-mode check, two-sided relaxation, distinctness), passing TJ's AC3 on Muller-Brown and AC5 on LEPS H3."
-depends_on: [OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6]
+depends_on: [OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -228,3 +228,4 @@ N/A (non-visual slice).
 - OPR.0.1.0.3 (03-calculator-protocol)
 - OPR.0.1.0.5 (05-coordinates)
 - OPR.0.1.0.6 (06-minimizer)
+- OPR.0.1.0.8 (08-geodesic-limits; replan R3: the coordinates this slice runs on)

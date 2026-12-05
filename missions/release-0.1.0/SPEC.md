@@ -94,8 +94,8 @@ and each is answered in the row named.
 
 | F | Sev | Outcome | Decision (detail in §5) |
 |---|---|---|---|
-| F1 | high | resolved | Angles and dihedrals are built over the **connected graph** (covalent graph plus fragment-joining edges), so H₃ has the A–B–C angle. Any angle > 175° is replaced by two **linear-bend** coordinates. Dihedrals whose angles are > 175° are dropped. AC5's test records the smallest weighted singular value of B at every step and asserts ≥ 1e-3 (§5.3). |
-| F2 | high | resolved | Completeness invariant: at every primitive build, rank(weighted B, σ > 1e-6) must equal the expected internal DOF (3N−6, 3N−5 if linear, 1 for N = 2, 0 for N = 1). Disconnected fragments are joined by their shortest inter-fragment pair, whatever the cut-off. If the rank still falls short, `CoordinateRankError` is raised; nothing stalls silently. AC5's start geometry is fixed (§8). |
+| F1 | high | resolved | Angles and dihedrals are built over the **connected graph** (covalent graph plus fragment-joining edges), so H₃ has the A–B–C angle. Any angle > 175° is replaced by two **linear-bend** coordinates. Dihedrals whose angles are > 175° are dropped (R3: and replaced by linear-chain dihedrals between the chain's ends, plus one out-of-plane dihedral at a three-neighbour atom no dihedral covers). AC5's test records the smallest weighted singular value of B at every step and asserts ≥ 1e-3 (§5.3). |
+| F2 | high | resolved | Completeness invariant: at every primitive build, rank(weighted B, σ > 1e-6) must equal the expected internal DOF (3N−6, 3N−5 if linear, 1 for N = 2, 0 for N = 1). Disconnected fragments are joined by their shortest inter-fragment pair, whatever the cut-off (R3: its weight is floored at `JOIN_WEIGHT_FLOOR`, and the rank is counted with the rigid modes projected out). If the rank still falls short, `CoordinateRankError` is raised; nothing stalls silently. AC5's start geometry is fixed (§8). |
 | F3 | high | resolved + TJ (P3a) | Back-transform stop rule: ‖Δx‖₂ < 1e-6 Å within 25 iterations. At the cap it returns the first-order step, flagged `converged=False`. `step_cartesian` takes a `mask` of the primitives in the residual. AC2 is TJ's reading A (§8). |
 | F4 | high | resolved | Thresholds, step caps, Hessian-refresh cap and stop reasons are in §5.6. Failure returns `converged=False` with `diagnostics["stop_reason"]`; it never raises. |
 | F5 | high | resolved by TJ (P3b) | AC3 start set: the four ±0.15 axis offsets of each saddle, 8 starts (§8). |
@@ -131,6 +131,7 @@ adapter is deferred to v1.0.0 by TJ's own answer (P1 A), not by this stage.
 |---|---|---|---|---|
 | R1 | 2026-12-05 | OPR.0.1.0.3 (03-calculator-protocol) | §5.2.1 and slice 03's US-005 now give the MB minima to 6 decimals: (−0.558224, 1.441726), (0.623499, 0.028038), (−0.050011, 0.466694). US-005's stationarity sentence now reads "|∇V| < 1e-2 at the tabulated coordinates", and the root-within-1e-3 check stays. | The builder's halt (lead's row `qitem-20261205025959-9c253113`): at 4 decimals the minima are about 4e-5 from their roots, and with curvatures of about 1e3 that gives \|∇V\| = 0.142, 0.113 and 0.011, so the sentence was false. At 6 decimals, resolve measured \|∇V\| ≤ 1.5e-3 at the minima (and ≤ 2.4e-3 at the 5-decimal saddles). Option B (widening the bound to 0.2) would test nothing. The saddles, AC3's starts and the IRC rule are unchanged: AC3 needs only "two different MB minima", which the more precise points serve better. Mechanical, not TJ's. |
 | R2 | 2026-12-05 | OPR.0.1.0.2 (02-licence-gate), compiled under it | §5.9's "pinned exemptions: none in v0.1.0" becomes one exemption: `pathspec==1.1.1`, profile `dev`, licence MPL-2.0, pulled in by mypy. | Found while compiling slice 02: mypy 2.4.1 depends on `pathspec`, whose only licence metadata is the MPL-2.0 classifier, so the `dev` gate could not pass as written. The licence is TJ's: he answered "One pinned dev-only exemption (Rec)" (row `qitem-20261205032148-a6f01a9e`). `base` and the wheel stay copyleft-free, and §6's allow-list rule stands: the exemption is the gate's own pinned mechanism, not a new dependency. |
+| R3 | 2026-12-05 | OPR.0.1.0.5 (05-coordinates, audited, unchanged); new slice OPR.0.1.0.8 (08-geodesic-limits), which 06 and 07 now depend on | §5.3 gains three primitive rules and an honest rank check: **3** the fragment-joining distance's weight is max(Morse, `JOIN_WEIGHT_FLOOR` = exp(−1.7·1.4) ≈ 0.0926, a rule-2 distance's weight at its own cut-off); **5b** dihedrals i–a₀–a_p–l across each maximal linear chain a₀…a_p; **5c** one out-of-plane dihedral at each three-neighbour atom that no dihedral has as an inner atom; **6** the rank is counted on B·P, the rigid modes projected out. Slice 05's spec stays as audited; slice 08 changes its code and two of its tests (named in slice 08). | TJ, verbatim: **"B: fix both now"** (advisor row `qitem-20261205045550-283c9e0c`, answering `qitem-20261205044307-9c02af65fa76957c`; not the recommended option). Slice 05's audit (PASS at `0688aba`, `05-coordinates/proof/05-qa.md` item 2) found allene (15 vs 12) and 2-butyne (24 vs 23) rank deficient, and two H₂ deficient from 6 Å (6 vs 5). The prototype (§5.11) builds all of them, plus ketene, butatriene, 2,4-hexadiyne, 1,3-dimethylallene, and two H₂ to 20 Å, with AC2 unchanged. **Beyond TJ's words:** formaldehyde also fails the audited code (6 vs 5). The planar-centre rule that ketene needs fixes it too, so slice 08 tests it, and the lead is told it was found here. A Cartesian-fallback design was rejected because its rows are not invariant to rigid motion. |
 
 ## 3. Scope
 
@@ -192,7 +193,7 @@ eta_tsopt/
   units.py, elements.py, errors.py, types.py      # core contract (slice 01)
   calculators/base.py, analytical.py               # protocol + MB/LEPS (slice 03)
   calculators/xtb_cli.py, uma_runtime.py           # external (slice 04)
-  coords/constants.py, base.py, cartesian.py, geodesic.py   # (slice 05)
+  coords/constants.py, base.py, cartesian.py, geodesic.py   # (slice 05; R3 rules: slice 08)
   opt/objective.py                                 # counting wrapper (slice 03)
   opt/minimize.py                                  # (slice 06)
   opt/prfo.py, irc.py                              # (slice 07)
@@ -350,7 +351,8 @@ complement of the rigid modes when `project_rigid`); `step_cartesian` is exact i
 3. **Connected graph** = the covalent graph (r_ij ≤ 1.30·r_cov) plus fragment-joining edges: while
    the graph has more than one component, add the shortest pair between two different components
    (Kruskal order). A joining pair is also added as a distance primitive (Morse weight) if rule 2
-   missed it.
+   missed it. **R3:** a joining pair's weight is max(Morse weight, `JOIN_WEIGHT_FLOOR`), with
+   `JOIN_WEIGHT_FLOOR` = exp(−1.7·(2.4 − 1)) ≈ 0.0926, so fragments any distance apart stay in rank.
 4. Valence angles (weight 0.5) over the connected graph. An angle with θ > 175° is replaced by **two
    linear-bend coordinates** (weight 0.5 each). For atoms i–j–k, ê_ik = unit(x_k − x_i). û is the
    Cartesian unit axis with the smallest |·ê_ik|, orthogonalised to ê_ik and normalised, chosen at
@@ -358,7 +360,15 @@ complement of the rigid modes when `project_rigid`); `step_cartesian` is exact i
    ê_ji = unit(x_i − x_j).
 5. Proper dihedrals (weight 0.25) over the connected graph, skipping any whose i–j–k or j–k–l angle
    is > 175°. Dihedral differences are wrapped to [−π, π].
-6. **Completeness invariant:** rank(weighted B, σ > 1e-6) must equal the expected internal DOF:
+   - **5b (R3), linear chains:** for each maximal linear chain a₀–…–a_p (p ≥ 2, every interior angle
+     > 175°), add dihedrals i–a₀–a_p–l over the chain's outside neighbours i of a₀ and l of a_p, with
+     the two end angles ≤ 175°. They restore the twist and the end wags (allene, 2-butyne).
+   - **5c (R3), planar centres:** each atom with exactly three neighbours that is an inner atom of no
+     dihedral gets one out-of-plane dihedral (a, b, j, c) over its neighbours (ketene, formaldehyde).
+   - Both are `kind="dihedral"`, weight 0.25. Slice 08 has the exact construction and order.
+6. **Completeness invariant:** rank(weighted B, σ > 1e-6) must equal the expected internal DOF
+   (R3: counted on B·P, with P the projector off the unit-mass rigid modes, because linear-bend rows
+   leak into rotations):
    3N−6; 3N−5 if linear (smallest principal moment of inertia < 1e-4 × the largest, unit masses);
    1 for N = 2; 0 for N = 1. A shortfall raises `CoordinateRankError(expected, actual)`.
 
@@ -496,6 +506,15 @@ calculator before validation. The optimizers catch `CalculatorError`/`Coordinate
   ring-angle change. That is why AC2's mask is part of the criterion.
 - **LEPS, Cartesian P-RFO** from (r_AB 0.80, r_BC 1.10, 150°): converged in 11 gradient calls to
   r = 0.915/0.915 Å, 179.7°.
+- **R3, geodesic limits** (`~/.hacf/ts-hacf/drafts/release-0.1.0/r3/proto_r3.py`, against the audited
+  slice 05 code; RDKit seed 61453 + MMFF). On the audited rules: allene raised (15 vs 12), 2-butyne
+  (24 vs 23), ketene (9 vs 8), butatriene (18 vs 17), 2,4-hexadiyne (30 vs 29), 1,3-dimethylallene (33 vs
+  32) and formaldehyde (6 vs 5). Two H₂ built at 5.0 and 5.5 Å (σ_min 9.4e-6, 2.5e-6) and raised at
+  6, 7, 8, 10, 15 and 20 Å (6 vs 5). With rules 3, 5b, 5c and the projected rank, every one of them
+  builds, with projected rank = expected and σ_k(B·P) between 0.092 (two H₂ at every separation) and
+  0.835. A 0.01 Å consistent back-transform converged in 3–4 iterations on each, and a ±0.5 Å joining
+  step at 6, 8 and 10 Å converged in 3. B matched FD to ≤ 5e-10. The geometries that already built
+  gained no primitive, and AC2 is unchanged (+0.300000 Å, 0.0000°, 3 iterations).
 
 ### 5.12 Handoff text vs eta (followed eta, per TJ's standing rule)
 
@@ -517,6 +536,8 @@ calculator before validation. The optimizers catch `CalculatorError`/`Coordinate
 3. `03-calculator-protocol`: protocol, `Objective`, MB, LEPS.
 4. `04-external-calculators`: xTB and UMA ports and smoke tests.
 5. `05-coordinates`: interface, Cartesian, geodesic, AC2.
+5b. `08-geodesic-limits` (R3, built after 05 and before 06): linear-chain and out-of-plane dihedrals,
+   the joining-weight floor, the projected rank; allene, 2-butyne and two H₂ at 6, 8 and 10 Å.
 6. `06-minimizer`: `GeodesicMinimizer` with frozen primitives.
 7. `07-saddle-search`: P-RFO, IRC, AC3, AC5.
 
@@ -594,6 +615,7 @@ declared: `fairchem-core` and `torch` (FAIR Chemistry Licence weights), and the 
 | OPR.0.1.0.5 | slices/05-coordinates | Provide one coordinate-system interface with Cartesian and Morse-weighted geodesic-internal implementations (connected-graph primitives, linear bends, completeness invariant, analytic B, curvature term, bounded back-transform) that passes AC2 on cyclohexene. |
 | OPR.0.1.0.6 | slices/06-minimizer | Provide GeodesicMinimizer, an RFO minimiser on a Cartesian BFGS Hessian that runs on any CoordinateSystem, holds frozen primitives exactly, never raises on optimisation failure, and supplies the reduced-basis step machinery the P-RFO reuses. |
 | OPR.0.1.0.7 | slices/07-saddle-search | Provide GeodesicPRFOOptimizer (mode-following P-RFO with trust radius, Bofill and bounded exact-Hessian refreshes) and IRCVerifier (imaginary-mode check, two-sided relaxation, distinctness), passing TJ's AC3 on Muller-Brown and AC5 on LEPS H3. |
+| OPR.0.1.0.8 | slices/08-geodesic-limits | Make GeodesicInternals build on alkynes and cumulenes (allene, 2-butyne) and on fragments at any separation (two H2 at 6, 8 and 10 A) with linear-chain dihedrals, out-of-plane dihedrals, a joining-weight floor and a rigid-mode-projected rank check, each limit proven gone by tests. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
