@@ -51,9 +51,9 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13.
 uv sync
 ```
 
-TS has no `uma` extra. To use `UMARuntimeCalculator`, install `fairchem-core` yourself. The xtb
-binary is an external program (LGPL-3.0) that TS never ships: put `xtb` on `PATH`, or name it with
-`binary=` or the `ETA_TSOPT_XTB` environment variable.
+Eta-TSOpt has no `uma` extra. To use `UMARuntimeCalculator`, install `fairchem-core` yourself.
+The xtb binary is an external program (LGPL-3.0) that Eta-TSOpt never ships: put `xtb` on `PATH`, or
+name it with `binary=` or the `ETA_TSOPT_XTB` environment variable.
 
 ## Quick start
 
@@ -108,7 +108,7 @@ None yet. v0.1.0 is not released.
 
 ## Credits
 
-- **Eta-RxnCat.** TS is part of the same Eta family. The molecular contract, the result field names and the
+- **Eta-RxnCat.** Eta-TSOpt is part of the same Eta family. The molecular contract, the result field names and the
   UMA call path are ported from Eta-RxnCat's MIT code at commit `3b6d17b`, with attribution in each
   ported module's header.
 
