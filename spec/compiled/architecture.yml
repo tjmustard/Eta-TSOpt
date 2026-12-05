@@ -460,6 +460,11 @@ nodes:
   status: dirty
   files:
   - src/eta_tsopt/scan/*
+  - src/eta_tsopt/scan/__init__.py
+  - src/eta_tsopt/scan/cutoff.py
+  - src/eta_tsopt/scan/records.py
+  - tests/unit/test_scan_cutoff.py
+  - tests/unit/test_scan_records.py
   description: ''
   inputs: []
   outputs: []
@@ -472,3 +477,5 @@ nodes:
     implements: []
     member_of:
     - eta_tsopt
+  provenance:
+    last_slice: OPR.0.2.0.1

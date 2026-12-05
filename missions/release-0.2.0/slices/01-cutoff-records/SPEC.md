@@ -10,7 +10,7 @@ intent: "Create the eta_tsopt.scan package with the mass-aware step cutoff, the 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: scanner
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/scan/__init__.py, src/eta_tsopt/scan/cutoff.py, src/eta_tsopt/scan/records.py, tests/unit/test_scan_cutoff.py, tests/unit/test_scan_records.py]
@@ -57,10 +57,10 @@ Create the `eta_tsopt.scan` package with the mass-aware step cutoff (`compute_st
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `scan/cutoff.py`: constants, `compute_step_cutoff`, `mass_atoms`, `default_masses`.
-- [ ] `scan/records.py`: the three tuples, `ScanRecord`, `ScanResult`, `bracket_of`, the writer and `read_trajectory`.
-- [ ] `scan/__init__.py`: the exports.
-- [ ] The tests below; then the oracle.
+- [x] `scan/cutoff.py`: constants, `compute_step_cutoff`, `mass_atoms`, `default_masses`.
+- [x] `scan/records.py`: the three tuples, `ScanRecord`, `ScanResult`, `bracket_of`, the writer and `read_trajectory`.
+- [x] `scan/__init__.py`: the exports.
+- [x] The tests below; then the oracle.
 
 ## 4. The Negative Space (Constraints)
 

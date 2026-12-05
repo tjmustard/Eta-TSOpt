@@ -12,6 +12,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-12-05 - mission scaffolded.
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.2.0.1) Trajectory comment line has the key direction twice (run vector, then record +1/-1), as US-003 orders it; read_trajectory parses by position, and a plain key=value dict parser would lose the run vector. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.2.0.1) Pt-Cl cutoff 2.4/230.45 is 0.010414406595790845; the 0.0104145 quoted in mission 5.3 and the slice proof is off in the 7th decimal (no assertion depends on it). anchors: none
 
 ## Lore capture
 
