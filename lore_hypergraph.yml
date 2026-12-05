@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 14
+  ADR: 15
   STORY: 0
   CANON: 0
 nodes:
@@ -565,3 +565,46 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.8
+- id: ADR-0015
+  type: decision
+  title: 'Minimiser rejected steps: halve R below the step''s length, stop at a 1e-10
+    Å floor (min_trust_radius)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0015-minimiser-rejected-steps-halve-r-below-the-step-s-length-sto.md
+  content_sha256: e57891b5ba36a40dd6d98cc05c67d4575f43aadda0a40906e339c3013ecbd6ec
+  anchors:
+    components:
+    - minimizer
+    files:
+    - src/eta_tsopt/opt/minimize.py
+    - tests/unit/test_minimize.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/unit/test_minimize_stall.py
+  relates_to:
+  - ADR-0008
+  - ADR-0013
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T09:35:06+00:00'
+    source: OPR.0.1.0.7
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T09:35:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.7

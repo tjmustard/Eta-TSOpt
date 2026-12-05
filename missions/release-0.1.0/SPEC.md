@@ -132,6 +132,7 @@ adapter is deferred to v1.0.0 by TJ's own answer (P1 A), not by this stage.
 | R1 | 2026-12-05 | OPR.0.1.0.3 (03-calculator-protocol) | §5.2.1 and slice 03's US-005 now give the MB minima to 6 decimals: (−0.558224, 1.441726), (0.623499, 0.028038), (−0.050011, 0.466694). US-005's stationarity sentence now reads "|∇V| < 1e-2 at the tabulated coordinates", and the root-within-1e-3 check stays. | The builder's halt (lead's row `qitem-20261205025959-9c253113`): at 4 decimals the minima are about 4e-5 from their roots, and with curvatures of about 1e3 that gives \|∇V\| = 0.142, 0.113 and 0.011, so the sentence was false. At 6 decimals, resolve measured \|∇V\| ≤ 1.5e-3 at the minima (and ≤ 2.4e-3 at the 5-decimal saddles). Option B (widening the bound to 0.2) would test nothing. The saddles, AC3's starts and the IRC rule are unchanged: AC3 needs only "two different MB minima", which the more precise points serve better. Mechanical, not TJ's. |
 | R2 | 2026-12-05 | OPR.0.1.0.2 (02-licence-gate), compiled under it | §5.9's "pinned exemptions: none in v0.1.0" becomes one exemption: `pathspec==1.1.1`, profile `dev`, licence MPL-2.0, pulled in by mypy. | Found while compiling slice 02: mypy 2.4.1 depends on `pathspec`, whose only licence metadata is the MPL-2.0 classifier, so the `dev` gate could not pass as written. The licence is TJ's: he answered "One pinned dev-only exemption (Rec)" (row `qitem-20261205032148-a6f01a9e`). `base` and the wheel stay copyleft-free, and §6's allow-list rule stands: the exemption is the gate's own pinned mechanism, not a new dependency. |
 | R3 | 2026-12-05 | OPR.0.1.0.5 (05-coordinates, audited, unchanged); new slice OPR.0.1.0.8 (08-geodesic-limits), which 06 and 07 now depend on | §5.3 gains three primitive rules and an honest rank check: **3** the fragment-joining distance's weight is max(Morse, `JOIN_WEIGHT_FLOOR` = exp(−1.7·1.4) ≈ 0.0926, a rule-2 distance's weight at its own cut-off); **5b** dihedrals i–a₀–a_p–l across each maximal linear chain a₀…a_p; **5c** one out-of-plane dihedral at each three-neighbour atom that no dihedral has as an inner atom; **6** the rank is counted on B·P, the rigid modes projected out. Slice 05's spec stays as audited; slice 08 changes its code and two of its tests (named in slice 08). | TJ, verbatim: **"B: fix both now"** (advisor row `qitem-20261205045550-283c9e0c`, answering `qitem-20261205044307-9c02af65fa76957c`; not the recommended option). Slice 05's audit (PASS at `0688aba`, `05-coordinates/proof/05-qa.md` item 2) found allene (15 vs 12) and 2-butyne (24 vs 23) rank deficient, and two H₂ deficient from 6 Å (6 vs 5). The prototype (§5.11) builds all of them, plus ketene, butatriene, 2,4-hexadiyne, 1,3-dimethylallene, and two H₂ to 20 Å, with AC2 unchanged. **Beyond TJ's words:** formaldehyde also fails the audited code (6 vs 5). The planar-centre rule that ketene needs fixes it too, so slice 08 tests it, and the lead is told it was found here. A Cartesian-fallback design was rejected because its rows are not invariant to rigid motion. |
+| R4 | 2026-12-05 | OPR.0.1.0.6 (06-minimizer, audited, unchanged); OPR.0.1.0.7 (07-saddle-search) gains US-010 | §5.6's minimiser gains the rejected-step rule: on a rejected step (ΔE > 0), R ← min(R, ‖Δx_lin‖₂)/2, whatever ρ is. When a rejection takes R below `TRUST_RADIUS_MIN` = 1e-10 Å, the run stops with a new stop reason, `min_trust_radius` (`converged=False`). Slice 07 carries the `minimize.py` change (US-010), the one `STOP_REASONS` assertion in slice 06's `test_constants`, and a new `test_minimize_stall.py`. Its `depends_on` is unchanged. | Slice 06's audit (PASS, `06-minimizer/proof/06-qa.md`, spec-level note; lead's row `qitem-20261205084611-8492cc05`) ruled US-005 steps 6–8 a low-severity spec defect. A rejected step keeps x, g and H, so the identical step is re-evaluated (a real calculator call) until R/2 falls below it, or for ever when \|ΔE_pred\| ≤ 1e-12. It matters for slice 07 because `IRCVerifier` relaxes with this minimiser on noisy xTB and UMA. In resolve's prototype on the six US-009 MB starts with 1e-6 energy noise, the audited code repeated 528 evaluations and the auditor's halving rule alone still repeated 407 (R fell to about 1e-17, below the resolution of x). With the floor, there were 0 repeats, the noisy runs stopped in 19–36 steps instead of 200, and the clean results and step counts were unchanged (slice 07 §1). **Folded into 07** (the lead's preference) rather than a new slice: the change is two constants and three lines, and a separate slice costs a build-and-audit cycle before tonight's push. **Beyond the audit's suggestion:** the floor and the new stop reason, because without them the repeats remain. Mechanical, not TJ's. |
 
 ## 3. Scope
 
@@ -426,7 +427,8 @@ max_hessian_refreshes=3, initial_mode=None)`, `optimize(objective, x0) -> TSResu
 - Caps: P-RFO `max_steps=100`, `max_hessian_refreshes=3`. Minimizer `max_steps=200`. Each IRC
   relaxation `max_steps=200`.
 - **Failure never raises.** It returns `converged=False` with `diagnostics["stop_reason"]` ∈
-  {`converged`, `max_steps`, `max_hessian_refreshes`, `calculator_error`, `coordinate_error`},
+  {`converged`, `max_steps`, `max_hessian_refreshes`, `min_trust_radius` (minimiser only, R4),
+  `calculator_error`, `coordinate_error`},
   plus `diagnostics["error"]` (message) for the last two. Only `CalculatorError` and
   `CoordinateError` are caught. Any other exception is a bug and propagates.
 - **Minimizer** (`GeodesicMinimizer(coords, *, fmax, max_steps=200, trust_radius=0.15,
@@ -434,7 +436,9 @@ max_hessian_refreshes=3, initial_mode=None)`, `optimize(objective, x0) -> TSResu
   (§5.4). The initial Hessian is the builder's choice, recorded in
   `diagnostics["initial_hessian"]`. The frozen primitives' components are projected out of g_q, and
   their targets (the values at x0) are re-imposed with `enforce` after every step. Convergence is
-  max |projected Cartesian gradient| ≤ `fmax`.
+  max |projected Cartesian gradient| ≤ `fmax`. **Rejected steps (R4):** a step with ΔE > 0 is
+  rejected and sets R ← min(R, ‖Δx_lin‖₂)/2, so the next step is never the same point. When a
+  rejection takes R below `TRUST_RADIUS_MIN` = 1e-10 Å, the run stops with `min_trust_radius`.
 - **`diagnostics` minimum keys** (every optimizer): `stop_reason`, `n_steps`, `fmax`, `max_steps`,
   `trust_radius_initial`, `trust_radius_final`, `n_hessian_refreshes`, `n_fd_gradient_runs`,
   `hessian_method`, `coordinate_system`, `backtransform_fallbacks`, `calculator` (class name),
@@ -539,7 +543,7 @@ calculator before validation. The optimizers catch `CalculatorError`/`Coordinate
 5b. `08-geodesic-limits` (R3, built after 05 and before 06): linear-chain and out-of-plane dihedrals,
    the joining-weight floor, the projected rank; allene, 2-butyne and two H₂ at 6, 8 and 10 Å.
 6. `06-minimizer`: `GeodesicMinimizer` with frozen primitives.
-7. `07-saddle-search`: P-RFO, IRC, AC3, AC5.
+7. `07-saddle-search`: P-RFO, IRC, AC3, AC5, and (R4, US-010) the minimiser's rejected-step rule.
 
 ### 5.14 Dependencies
 

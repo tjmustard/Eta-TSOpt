@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: saddle_search
 parent: eta_tsopt
-hacf_touches: [src/eta_tsopt/opt/prfo.py, src/eta_tsopt/opt/irc.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_prfo.py, tests/unit/test_irc.py, tests/unit/test_ac3_muller_brown.py, tests/unit/test_ac5_leps.py]
+hacf_touches: [src/eta_tsopt/opt/prfo.py, src/eta_tsopt/opt/irc.py, src/eta_tsopt/opt/__init__.py, src/eta_tsopt/opt/minimize.py, tests/unit/test_minimize.py, tests/unit/test_minimize_stall.py, tests/unit/test_prfo.py, tests/unit/test_irc.py, tests/unit/test_ac3_muller_brown.py, tests/unit/test_ac5_leps.py]
 hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
 lore_refs: []
 hacf_legacy_source: null
@@ -26,7 +26,9 @@ hacf_legacy_order: null
 
 Provide `GeodesicPRFOOptimizer` and `IRCVerifier`. The optimizer is a mode-following P-RFO with a trust radius, Bofill updates and bounded exact-Hessian refreshes. The verifier checks the imaginary mode, relaxes both downhill sides and judges them distinct. Together they pass TJ's AC3 (Müller-Brown, Cartesian) and AC5 (LEPS H₃, geodesic).
 
-**Ledger node:** `saddle_search` (Module, parent `eta_tsopt`; depends on `calculators_core`, `coordinates`, `minimizer`). Its files: `src/eta_tsopt/opt/prfo.py` and `src/eta_tsopt/opt/irc.py`. This slice also exports the new names from `src/eta_tsopt/opt/__init__.py`.
+**Replan R4** (mission §2.4) adds US-010: a fix to slice 06's `GeodesicMinimizer`, which `IRCVerifier` uses to relax both sides. As audited, a rejected step leaves x, g and H unchanged, so the minimiser can re-evaluate the identical step, each time with a real calculator call. US-010 makes every rejection shrink the trust radius below the rejected step's own length, and stops the run once R falls below a floor.
+
+**Ledger node:** `saddle_search` (Module, parent `eta_tsopt`; depends on `calculators_core`, `coordinates`, `minimizer`). Its files: `src/eta_tsopt/opt/prfo.py` and `src/eta_tsopt/opt/irc.py`. This slice also exports the new names from `src/eta_tsopt/opt/__init__.py`. US-010 changes `src/eta_tsopt/opt/minimize.py` (node `minimizer`), one assertion in its `tests/unit/test_minimize.py`, and adds `tests/unit/test_minimize_stall.py`.
 
 ## 1. The Confidence Mandate
 
@@ -39,6 +41,12 @@ The algorithm is mission §5.5 (P-RFO), §5.6 (caps, failure semantics) and §5.
 Resolve ran this slice's exact P-RFO and IRC rules in a throwaway Cartesian prototype on 2026-12-05 (not shipped), built on the audited slice 03 calculators:
 - **AC3.** All 8 starts converged to their own saddle (within 4e-6) in 4, 5, 5, 6, 6, 7, 9 and 9 gradient calls plus 1 Hessian call. Each passed the eigenvalue IRC, with endpoints within 5e-7 of two different tabulated minima.
 - **AC5, in Cartesian with rigid projection.** It converged in 12 gradient calls to r = 0.9152/0.9163 Å at 179.87°, with mode overlaps 0.94–1.00. The frequency IRC found one mode at −1583 cm⁻¹ and relaxed to H₂ + H on opposite sides (r = 0.7418 Å, the other pair 2.38 Å).
+
+**US-010 (R4).** Resolve ran the US-010 rule on a throwaway copy of the audited slice 06 code on 2026-12-05 (`~/.hacf/ts-hacf/drafts/release-0.1.0/r4/`, not shipped). It used the six US-009 Müller-Brown starts (each tabulated minimum offset by (+0.10, +0.10, 0) and by (−0.10, −0.05, 0)). A repeat is an evaluation at an x bitwise equal to one already evaluated in the run.
+- **Clean.** As audited and with US-010, all six converge within 4.0e-7 of their minimum, with the same step counts: 17, 9, 7, 8, 8 and 7 (9, 2, 0, 1, 0 and 1 rejected). The 16 displacements off the two saddles converge in 7–13 steps (worst 4.3e-7 from a minimum) with 0 repeats; as audited, they gave 1 repeat.
+- **With a deterministic energy noise of 1e-6·sin(1e6·x + 7.3e5·y + 0.5).** As audited, three starts converge, and three run to `max_steps` (200 steps, 192–195 rejected, R down to 2.8e-10), with 528 repeats in total. With the auditor's halving rule alone (R ← min(R, ‖Δx_lin‖₂)/2, no floor), there were still 407 repeats: R collapsed to about 1e-17, below the floating-point resolution of x, so x + Δx = x. With US-010 (halving plus the floor), there were **0 repeats**. The same three converge identically, and the other three stop with `min_trust_radius` after 36, 23 and 19 steps.
+- **With a gradient bias of 1e-2 on x.** As audited: 532 repeats. With US-010: **0 repeats**, and stops after 33, 22 and 19 steps.
+- **Slice 06's own tests.** On the US-010 code, `tests/unit/test_minimize.py` and `test_minimize_surfaces.py` give 32 passed and 1 failed. The failure is `test_constants`, whose exact `STOP_REASONS` tuple US-010 extends.
 
 The point below 10 is the mission's own risk (§7): AC5 runs on `GeodesicInternals`, through the angle → linear-bend switch, and that was not prototyped because slice 05 is not built yet. The conditioning record (US-004) names the step if it fails.
 
@@ -147,12 +155,19 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
      - Exactly one frequency is < −50 cm⁻¹, and `imaginary_freq_cm1` is in [−1700, −1450] (the prototype measured −1583).
      - The endpoints are H₂ + H on opposite sides. One endpoint has r_AB = 0.742 ± 5e-3 Å and r_BC > 1.5 Å; the other has r_BC = 0.742 ± 5e-3 Å and r_AB > 1.5 Å.
    - **The record.** The test prints the step count, the final r_AB, r_BC and angle, the minimum of `min_singular_value`, and the frequency (`-s`).
+10. US-010 (the minimiser's rejected step, replan R4; changes `src/eta_tsopt/opt/minimize.py` only as written here):
+    - **The constants.** Add `TRUST_RADIUS_MIN = 1e-10` (Å). Extend `STOP_REASONS` to `("converged", "max_steps", "max_hessian_refreshes", "min_trust_radius", "calculator_error", "coordinate_error")`, in that order. Change no other constant.
+    - **The trust update** (replaces slice 06 US-005 step 7). Let L = ‖Δx_lin‖₂ of the step just taken, after the trust scaling. If ΔE > 0 (the step is rejected), R ← min(R, L)/2, whatever ρ is. Otherwise, if ρ < 0.25, R ← R/2; else if ρ > 0.75 and L ≥ 0.99·R, R ← min(2R, 0.15). ρ is computed as slice 06 US-005 step 6 says.
+    - **The floor** (added to slice 06 US-005 step 8). After a rejection is counted, if R < `TRUST_RADIUS_MIN`, stop with `stop_reason="min_trust_radius"` and `converged=False`. The result carries the current x, E and gradient, which are the last accepted point. This is not an error stop, so there is no `diagnostics["error"]`.
+    - **Why both rules.** Since the next step is computed from the same x, g and H, its direction is the same. Because R is now below L, it is scaled to a different length, so no two consecutive evaluations are at the same point. The floor stops the halving before the step falls below the floating-point resolution of x, where x + Δx = x would repeat the point anyway.
+    - **Unchanged.** Every other slice 06 rule, the `diagnostics` keys, and `minimize`'s signature. `min_trust_radius` is a minimiser stop; `GeodesicPRFOOptimizer` never uses it.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] `opt/prfo.py`: `bofill_update`, and `GeodesicPRFOOptimizer` (US-001 to US-005), reusing slice 06's `reduced_basis`, constants and `diagnostics` helper.
 - [ ] `opt/irc.py`: `CM1_PER_SQRT_EH_ANG2_AMU`, `rigid_mode_basis`, `kabsch_rmsd`, `IRCReport`, and `IRCVerifier` with `verify` and `attach`.
 - [ ] `opt/__init__.py`: export `GeodesicPRFOOptimizer`, `IRCVerifier`, `IRCReport`.
+- [ ] `opt/minimize.py`: US-010 (`TRUST_RADIUS_MIN`, the extended `STOP_REASONS`, the rejected-step trust update and the floor). Build it first: `IRCVerifier` relaxes with this minimiser.
 - [ ] Write the tests in the Proof contract, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
@@ -163,7 +178,8 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
 - **DO NOT** report `converged=True` unless max |g_conv| ≤ `fmax` at the returned x, or `irc_verified=True` without every US-006 check.
 - **DO NOT** loosen AC3 or AC5 (the thresholds, the start set, the step and call caps, the frequency rule). A failure goes to the lead for a Replan.
 - **DO NOT** build an eta `TransitionStateOptimizer` adapter (`find_saddle`, `TSSearchResult`), a full IRC integrator, or Hessians at IRC endpoints (mission §3.2).
-- **DO NOT** change `minimize.py`, `objective.py`, any calculator or `coords/` module. A problem found there goes to the lead.
+- **DO NOT** change `minimize.py` beyond US-010. **DO NOT** change `objective.py`, any calculator or `coords/` module. A problem found there goes to the lead.
+- **DO NOT** change slice 06's tests beyond the `STOP_REASONS` tuple in `test_constants` (US-010).
 - **DO NOT** mutate the caller's `x0`, `x_ts`, `Molecule` or `TSResult`.
 
 ## Proof contract
@@ -192,6 +208,11 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
   - a calculator error at the Hessian gives a report with `error` set, not an exception;
   - `attach` sets `irc_verified`, `imaginary_freq_cm1`, `masses_source` and `irc`, and leaves the input unchanged.
 - [ ] `tests/unit/test_ac3_muller_brown.py`: US-008 (AC3), all 8 starts.
+- [ ] `tests/unit/test_minimize.py`: `test_constants` asserts the US-010 `STOP_REASONS` tuple and `TRUST_RADIUS_MIN == 1e-10`. Nothing else in the file changes, and every other test in it still passes.
+- [ ] `tests/unit/test_minimize_stall.py` (US-010). A test-local calculator wraps `MullerBrownCalculator`, adds 1e-6·sin(1e6·x + 7.3e5·y + 0.5) to the energy (deterministic in x; the forces are MB's), and records each evaluated x as bytes. On `CartesianCoordinates(1, project_rigid=False)` with `fmax=FMAX_SURFACE`:
+  - **No repeats.** From each of the six US-009 starts (each `MB_MINIMA` point offset by (+0.10, +0.10, 0) and by (−0.10, −0.05, 0)), no x is evaluated twice in a run.
+  - **The floor.** From (−0.458224, 1.541726, 0), the first minimum offset by (+0.10, +0.10, 0), the run stops with `stop_reason="min_trust_radius"`, `converged=False`, `trust_radius_final < 1e-10`, `n_steps < 200` and no `error` key. Its x is within 1e-3 of (−0.558224, 1.441726, 0). The prototype measured 36 steps and 9.5e-6.
+  - **A rejected step shrinks R below its length.** A test-local 1-atom calculator returns V = ½(x² + y² + z²) (Eh, Å) with its exact gradient and Hessian, except that on its 2nd call (the first trial step) it adds 1 Eh to the energy. With `initial_hessian="exact"`, `trust_radius=0.15` and `fmax=1e-8`, from (0.05, 0, 0): the first trial step is about 0.05 Å, shorter than R/2, so the audited rule (R ← 0.075) would repeat it exactly. With US-010, the 3rd evaluated x differs from the 2nd, `n_rejected == 1`, and the run converges to the origin within 1e-6.
 - [ ] `tests/unit/test_ac5_leps.py`: US-009 (AC5).
 - [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`.
 
@@ -206,7 +227,7 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
   - §8: AC3 and AC5;
   - §2.3: F4, F13, F17, F25;
   - §7: the AC5 risk.
-- Lore: ADR-0004 (the AC3 start set), ADR-0006 (units and the trust radius), ADR-0007 (Hessian in Cartesian space), ADR-0008 (failure semantics), ADR-0009 (the IRC verdict), ADR-0011 (LEPS pinned).
+- Lore: ADR-0004 (the AC3 start set), ADR-0006 (units and the trust radius), ADR-0007 (Hessian in Cartesian space), ADR-0008 (failure semantics), ADR-0009 (the IRC verdict), ADR-0011 (LEPS pinned), ADR-0015 (R4: the minimiser's rejected-step rule and the `min_trust_radius` stop; PROPOSED).
 - Slice 03 provides `Objective`, `MullerBrownCalculator`, `MB_SADDLES`, `MB_MINIMA`, `muller_brown_state`, `LEPSCalculator` and `leps_state`. Slice 05 provides `CartesianCoordinates` and `GeodesicInternals`. Slice 06 provides `GeodesicMinimizer`, `MinimizeResult`, `reduced_basis`, `FMAX_PHYSICAL` and `FMAX_SURFACE`.
 - eta @ `3b6d17b`: `src/eta_rxncat/thermo/masses.py` (the mass lookup).
 - Literature:
@@ -229,3 +250,4 @@ N/A (non-visual slice).
 - OPR.0.1.0.5 (05-coordinates)
 - OPR.0.1.0.6 (06-minimizer)
 - OPR.0.1.0.8 (08-geodesic-limits; replan R3: the coordinates this slice runs on)
+- Replan R4 (mission §2.4): US-010 amends slice 06's `minimize.py`; slice 06's SPEC stays as audited.
