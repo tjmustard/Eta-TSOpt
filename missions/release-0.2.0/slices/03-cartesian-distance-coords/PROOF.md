@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: US-003 frozen C-C 1.70 within 1e-8 on unchanged GeodesicMinimizer; tests/unit 568 passed, ruff/format/mypy exit 0 at 325dd15
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
