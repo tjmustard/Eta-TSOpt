@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 15
+  ADR: 16
   STORY: 0
   CANON: 0
 nodes:
@@ -603,6 +603,48 @@ nodes:
   approval: null
   history:
   - at: '2026-12-05T09:35:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.7
+- id: ADR-0016
+  type: decision
+  title: 'P-RFO index guard: reject a step that loses the saddle index, refresh the
+    exact Hessian there, halve R (R5)'
+  status: PROPOSED
+  origin: agent
+  context: release-0.1.0
+  pointer:
+    path: lore/ADRs/ADR-0016-p-rfo-index-guard-reject-a-step-that-loses-the-saddle-index.md
+  content_sha256: 546d244448d73b121ba21a4794eb12fba170ca917ae09356875a0a4b27197528
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/prfo.py
+    - tests/unit/test_prfo.py
+  relates_to:
+  - ADR-0013
+  - ADR-0007
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:14:38+00:00'
+    source: OPR.0.1.0.7
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:14:38+00:00'
     from: null
     to: PROPOSED
     by: agent

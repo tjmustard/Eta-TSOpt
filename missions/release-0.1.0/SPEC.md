@@ -133,6 +133,7 @@ adapter is deferred to v1.0.0 by TJ's own answer (P1 A), not by this stage.
 | R2 | 2026-12-05 | OPR.0.1.0.2 (02-licence-gate), compiled under it | §5.9's "pinned exemptions: none in v0.1.0" becomes one exemption: `pathspec==1.1.1`, profile `dev`, licence MPL-2.0, pulled in by mypy. | Found while compiling slice 02: mypy 2.4.1 depends on `pathspec`, whose only licence metadata is the MPL-2.0 classifier, so the `dev` gate could not pass as written. The licence is TJ's: he answered "One pinned dev-only exemption (Rec)" (row `qitem-20261205032148-a6f01a9e`). `base` and the wheel stay copyleft-free, and §6's allow-list rule stands: the exemption is the gate's own pinned mechanism, not a new dependency. |
 | R3 | 2026-12-05 | OPR.0.1.0.5 (05-coordinates, audited, unchanged); new slice OPR.0.1.0.8 (08-geodesic-limits), which 06 and 07 now depend on | §5.3 gains three primitive rules and an honest rank check: **3** the fragment-joining distance's weight is max(Morse, `JOIN_WEIGHT_FLOOR` = exp(−1.7·1.4) ≈ 0.0926, a rule-2 distance's weight at its own cut-off); **5b** dihedrals i–a₀–a_p–l across each maximal linear chain a₀…a_p; **5c** one out-of-plane dihedral at each three-neighbour atom that no dihedral has as an inner atom; **6** the rank is counted on B·P, the rigid modes projected out. Slice 05's spec stays as audited; slice 08 changes its code and two of its tests (named in slice 08). | TJ, verbatim: **"B: fix both now"** (advisor row `qitem-20261205045550-283c9e0c`, answering `qitem-20261205044307-9c02af65fa76957c`; not the recommended option). Slice 05's audit (PASS at `0688aba`, `05-coordinates/proof/05-qa.md` item 2) found allene (15 vs 12) and 2-butyne (24 vs 23) rank deficient, and two H₂ deficient from 6 Å (6 vs 5). The prototype (§5.11) builds all of them, plus ketene, butatriene, 2,4-hexadiyne, 1,3-dimethylallene, and two H₂ to 20 Å, with AC2 unchanged. **Beyond TJ's words:** formaldehyde also fails the audited code (6 vs 5). The planar-centre rule that ketene needs fixes it too, so slice 08 tests it, and the lead is told it was found here. A Cartesian-fallback design was rejected because its rows are not invariant to rigid motion. |
 | R4 | 2026-12-05 | OPR.0.1.0.6 (06-minimizer, audited, unchanged); OPR.0.1.0.7 (07-saddle-search) gains US-010 | §5.6's minimiser gains the rejected-step rule: on a rejected step (ΔE > 0), R ← min(R, ‖Δx_lin‖₂)/2, whatever ρ is. When a rejection takes R below `TRUST_RADIUS_MIN` = 1e-10 Å, the run stops with a new stop reason, `min_trust_radius` (`converged=False`). Slice 07 carries the `minimize.py` change (US-010), the one `STOP_REASONS` assertion in slice 06's `test_constants`, and a new `test_minimize_stall.py`. Its `depends_on` is unchanged. | Slice 06's audit (PASS, `06-minimizer/proof/06-qa.md`, spec-level note; lead's row `qitem-20261205084611-8492cc05`) ruled US-005 steps 6–8 a low-severity spec defect. A rejected step keeps x, g and H, so the identical step is re-evaluated (a real calculator call) until R/2 falls below it, or for ever when \|ΔE_pred\| ≤ 1e-12. It matters for slice 07 because `IRCVerifier` relaxes with this minimiser on noisy xTB and UMA. In resolve's prototype on the six US-009 MB starts with 1e-6 energy noise, the audited code repeated 528 evaluations and the auditor's halving rule alone still repeated 407 (R fell to about 1e-17, below the resolution of x). With the floor, there were 0 repeats, the noisy runs stopped in 19–36 steps instead of 200, and the clean results and step counts were unchanged (slice 07 §1). **Folded into 07** (the lead's preference) rather than a new slice: the change is two constants and three lines, and a separate slice costs a build-and-audit cycle before tonight's push. **Beyond the audit's suggestion:** the floor and the new stop reason, because without them the repeats remain. Mechanical, not TJ's. |
+| R5 | 2026-12-05 | OPR.0.1.0.7 (07-saddle-search, halted, unfinished) gains US-011 | §5.5 gains the **index guard**: when a step leaves a point whose Hessian had exactly one eigenvalue < −1e-6 for one that does not, the step is rejected. x, E and g go back to that point, an exact Hessian is taken there (a refresh, counted against `max_hessian_refreshes`), R ← min(R, ‖Δx_lin‖₂)/2 without the reset to 0.15, and the step is recomputed. With the refreshes spent, the run stops `max_hessian_refreshes` at that point. P-RFO steps are no longer "always accepted": the guard is the one way to reject one. AC5 and AC3 are unchanged: the same criteria, starts, thresholds and caps. | The builder's halt (lead's row `qitem-20261205100739-805336db`): in `GeodesicInternals`, AC5 stopped `max_hessian_refreshes` after 13 steps with min σ 2.5e-10, the §7 risk. The 2nd step, a full 0.15 Å uphill along a Bofill mode with curvature −0.017 Eh/Å² (exact: −0.147), crossed the ridge to r = 0.937/0.795 Å at 175.7°, where the exact internal Hessian has no negative eigenvalue (0.065, 0.065, 0.319, 2.81). P-RFO then climbed the asymmetric stretch into the repulsive wall. In resolve's prototype (§5.11, slice 07 §1), exact Hessians every step, a streak of 1, lowest-mode or negative-mode following, a revert without the exact Hessian, and trust caps of 0.12, 0.10 and 0.075 Å all fail; a 0.05 Å cap passes but is a tuned number. With the guard, AC5 converges in 7 gradient and 2 Hessian calls to 0.9163/0.9166 Å at 179.73°, min σ 0.354, and the frequency IRC verifies it (−1596.8 cm⁻¹, H₂ + H on opposite sides). AC3 is unchanged (8/8, the same gradient counts, the guard never fires), and 16 of 20 varied LEPS starts pass against 10 before. The lead's bound held: AC5's intent (P-RFO in `GeodesicInternals`, IRC-verified) is kept, so this is an algorithm change, not a scope question for TJ. Lore: ADR-0016 (PROPOSED). |
 
 ## 3. Scope
 
@@ -412,7 +413,12 @@ max_hessian_refreshes=3, initial_mode=None)`, `optimize(objective, x0) -> TSResu
 - **Trust radius:** Δx_lin = B⁺ s_q. If ‖Δx_lin‖₂ > R, scale s_q by R/‖Δx_lin‖₂. Then
   `step_cartesian`. R starts at and never exceeds 0.15 Å (the handoff's cap). ρ = ΔE_actual /
   ΔE_quadratic: R ← R/2 when ρ < 0.25 or ρ > 1.75, and R ← min(2R, 0.15) when 0.75 ≤ ρ ≤ 1.25. Steps
-  are always accepted.
+  are taken whatever ΔE is; only the index guard rejects one.
+- **Index guard (R5):** when a step leaves a point with exactly one eigenvalue < −1e-6 for a point
+  without exactly one, it is rejected: x, E and g return to that point, an exact Hessian is taken there
+  (a refresh, counted against `max_hessian_refreshes`; with none left, the run stops
+  `max_hessian_refreshes` at that point), R ← min(R, ‖Δx_lin‖₂)/2 with no reset to 0.15, and the step
+  is recomputed. Slice 07's US-011 gives the exact bookkeeping.
 - **Exact refresh** when R < 1e-3 Å, or when H_q's count of eigenvalues < −1e-6 has been ≠ 1 for 3
   consecutive steps. Each refresh resets R = 0.15 and counts against `max_hessian_refreshes`; when
   the refreshes are spent, the optimizer stops (`stop_reason="max_hessian_refreshes"`).
@@ -510,6 +516,12 @@ calculator before validation. The optimizers catch `CalculatorError`/`Coordinate
   ring-angle change. That is why AC2's mask is part of the criterion.
 - **LEPS, Cartesian P-RFO** from (r_AB 0.80, r_BC 1.10, 150°): converged in 11 gradient calls to
   r = 0.915/0.915 Å, 179.7°.
+- **R5, P-RFO index guard** (`~/.hacf/ts-hacf/drafts/release-0.1.0/r5/`, throwaway copies of the
+  builder's uncommitted slice 07 `prfo.py`): AC5 in `GeodesicInternals` converged in 7 gradient and 2
+  Hessian calls (1 rejection) to r = 0.9163/0.9166 Å, 179.73°, min σ 0.354; the frequency IRC found
+  one mode at −1596.8 cm⁻¹ and ends at r = 0.742 Å on opposite sides. AC3: 8/8, 5, 6, 7, 9 and 5, 4, 9, 6
+  gradient calls, 0 rejections. 16 of 20 varied LEPS starts pass the search and the IRC (10 without
+  the guard). The failed variants are in slice 07 §1.
 - **R3, geodesic limits** (`~/.hacf/ts-hacf/drafts/release-0.1.0/r3/proto_r3.py`, against the audited
   slice 05 code; RDKit seed 61453 + MMFF). On the audited rules: allene raised (15 vs 12), 2-butyne
   (24 vs 23), ketene (9 vs 8), butatriene (18 vs 17), 2,4-hexadiyne (30 vs 29), 1,3-dimethylallene (33 vs
@@ -543,7 +555,7 @@ calculator before validation. The optimizers catch `CalculatorError`/`Coordinate
 5b. `08-geodesic-limits` (R3, built after 05 and before 06): linear-chain and out-of-plane dihedrals,
    the joining-weight floor, the projected rank; allene, 2-butyne and two H₂ at 6, 8 and 10 Å.
 6. `06-minimizer`: `GeodesicMinimizer` with frozen primitives.
-7. `07-saddle-search`: P-RFO, IRC, AC3, AC5, and (R4, US-010) the minimiser's rejected-step rule.
+7. `07-saddle-search`: P-RFO, IRC, AC3, AC5, and (R4, US-010) the minimiser's rejected-step rule, and (R5, US-011) the P-RFO index guard.
 
 ### 5.14 Dependencies
 
@@ -577,7 +589,7 @@ declared: `fairchem-core` and `torch` (FAIR Chemistry Licence weights), and the 
 
 | Risk | Trigger | Mitigation |
 |---|---|---|
-| Geodesic P-RFO through the angle → linear-bend switch fails AC5 (no geodesic prototype) | AC5 fails, or min σ < 1e-3 | The Hessian is in Cartesian space, so the switch invalidates nothing (§5.4). The conditioning assertion names the step. A failure goes to the lead for a Replan of slice 07, not a looser test. |
+| Geodesic P-RFO through the angle → linear-bend switch fails AC5 | AC5 fails, or min σ < 1e-3 | **Happened** (R5): a step overshot the ridge on a Bofill Hessian, not a fault of the switch. The index guard (§5.5) fixes it in the prototype. If AC5 still fails as built, it goes to the lead for another Replan, not a looser test. |
 | AC2's reading A verifies the back-transform machinery more than the Morse weighting: with the other distances free, the target is consistent, so angles hold by construction | The person expected AC2 to show the weighting preserving angles | §5.11 evidence goes to the lead with this hand-off. The held-everything variant (2.9°) is recorded. The person decided A on row `qitem-20261205015442-cf5d8507`. |
 | eta's real engines are never run against TS (TS never imports eta) | v1.0.0 integration finds a mismatch | A fake list-returning, eta-shaped engine drives the minimizer (US-002). §5.1's fixture pins the state contract. |
 | FD Hessian cost on xTB | refreshes on big systems | `max_hessian_refreshes=3` caps a P-RFO run at 1 + 3 exact Hessians (≤ 4·6N gradient runs). |

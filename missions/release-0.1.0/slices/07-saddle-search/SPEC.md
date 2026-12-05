@@ -28,6 +28,8 @@ Provide `GeodesicPRFOOptimizer` and `IRCVerifier`. The optimizer is a mode-follo
 
 **Replan R4** (mission §2.4) adds US-010: a fix to slice 06's `GeodesicMinimizer`, which `IRCVerifier` uses to relax both sides. As audited, a rejected step leaves x, g and H unchanged, so the minimiser can re-evaluate the identical step, each time with a real calculator call. US-010 makes every rejection shrink the trust radius below the rejected step's own length, and stops the run once R falls below a floor.
 
+**Replan R5** (mission §2.4) adds US-011, the index guard, to `GeodesicPRFOOptimizer`. As first specified, AC5 failed: in `GeodesicInternals`, a full 0.15 Å uphill step on a Bofill Hessian that underestimated the negative curvature (−0.017 against an exact −0.147 Eh/Å²) overshot the ridge. It landed at r = 0.937/0.795 Å, 175.7°, where the exact internal Hessian has no negative eigenvalue, and P-RFO then climbed a positive mode into the repulsive wall. US-011 rejects a step that turns a one-negative-eigenvalue point into one without exactly one, returns to that point, takes an exact Hessian there and halves the trust radius below the step's length.
+
 **Ledger node:** `saddle_search` (Module, parent `eta_tsopt`; depends on `calculators_core`, `coordinates`, `minimizer`). Its files: `src/eta_tsopt/opt/prfo.py` and `src/eta_tsopt/opt/irc.py`. This slice also exports the new names from `src/eta_tsopt/opt/__init__.py`. US-010 changes `src/eta_tsopt/opt/minimize.py` (node `minimizer`), one assertion in its `tests/unit/test_minimize.py`, and adds `tests/unit/test_minimize_stall.py`.
 
 ## 1. The Confidence Mandate
@@ -48,7 +50,14 @@ Resolve ran this slice's exact P-RFO and IRC rules in a throwaway Cartesian prot
 - **With a gradient bias of 1e-2 on x.** As audited: 532 repeats. With US-010: **0 repeats**, and stops after 33, 22 and 19 steps.
 - **Slice 06's own tests.** On the US-010 code, `tests/unit/test_minimize.py` and `test_minimize_surfaces.py` give 32 passed and 1 failed. The failure is `test_constants`, whose exact `STOP_REASONS` tuple US-010 extends.
 
-The point below 10 is the mission's own risk (§7): AC5 runs on `GeodesicInternals`, through the angle → linear-bend switch, and that was not prototyped because slice 05 is not built yet. The conditioning record (US-004) names the step if it fails.
+**R5, the index guard (US-011).** The mission §7 risk came true: the builder's US-001 code (uncommitted at `28a25c2`) failed AC5, `max_hessian_refreshes` after 13 steps, min σ 2.5e-10. Resolve ran throwaway copies of that `prfo.py` on 2026-12-05 (`~/.hacf/ts-hacf/drafts/release-0.1.0/r5/`, not shipped):
+- **Variants that fail AC5.** Exact Hessians at every step; refreshing at the first wrong count (streak 1); following the lowest mode; following only negative modes; trust caps of 0.12, 0.10 and 0.075 Å. A cap of 0.05 Å passes, but 0.075 fails, so it was rejected as a tuned number, not a rule. Returning to the previous point without an exact Hessian there also fails: the Bofill curvature stays near zero and every shorter step loses the index again.
+- **AC5 with US-011.** Converged in 7 steps: 7 gradient calls and 2 Hessian calls, 1 rejection. The saddle is r = 0.9163/0.9166 Å at 179.73°, min σ 0.354. The frequency IRC verified it: one mode at −1596.8 cm⁻¹, with ends (r_AB, r_BC) = (2.576, 0.7419) and (0.7419, 2.578) Å.
+- **AC3 with US-011.** All 8 starts converge to their own saddle, unchanged: 5, 6, 7, 9 and 5, 4, 9, 6 gradient calls, 1 Hessian call each, 0 rejections. These match the builder's AC3 run.
+- **Not tuned to AC5's start.** On 20 LEPS starts (r_AB/r_BC of 0.80/1.10, 1.10/0.80, 0.85/1.00, 0.90/0.95 and 0.75/1.30 Å, each at 130°, 150°, 165° and 175°), the search and the frequency IRC both pass on 16 with US-011, against 10 on the code as first specified. The 4 that fail start from 0.75/1.30 Å, inside the H₂ + H valley, where no negative curvature exists for the guard to keep. In Cartesian (`project_rigid=True`), AC5 still converges (11 steps, 2 Hessian calls, 1 rejection) and its IRC passes.
+- **The guard's own test.** On the test-local ridge in the Proof contract, the run converges to the origin with 1 rejection and 2 Hessian calls. With `max_hessian_refreshes=0` it stops `max_hessian_refreshes` at the point before the rejected step. The convex and quadratic-saddle tests in the Proof contract give the same numbers as without the guard.
+
+The point below 10: the rest of the Proof contract (`test_prfo.py`, `test_irc.py`, `test_minimize_stall.py`) is not written yet, so its numbers are verified only in the prototypes above.
 
 Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the lead for a Replan of this slice. **Never loosen a criterion.**
 
@@ -64,7 +73,7 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
    - **Each iteration k = 0, 1, …**
      1. **The basis.** `coords.build(x)`, then the slice 06 `reduced_basis` (U_r, B⁺). Then g_r = U_rᵀ(B⁺)ᵀg_x and H_r = U_rᵀ·`coords.hessian_to_internal(x, H_x, g_x)`·U_r, symmetrised. Append `coords.min_singular_value(x)` to `diagnostics["min_singular_value"]`.
      2. **Convergence.** g_conv = Bᵀ U_r g_r. If max |g_conv| ≤ `fmax`, stop `converged`. If k = `max_steps`, stop `max_steps`.
-     3. **Diagonalise.** H_r = V Λ Vᵀ (ascending), and n_neg = #(λ < −1e-6), appended to `diagnostics["n_negative_eigenvalues"]`.
+     3. **Diagonalise.** H_r = V Λ Vᵀ (ascending), and n_neg = #(λ < −1e-6), appended to `diagnostics["n_negative_eigenvalues"]`. Then the index guard (US-011) checks the step that led here; when it rejects it, the iteration ends there and US-011 says what follows.
      4. **Refresh (US-002).** Check its two triggers. A refresh replaces H_x with `objective.at(x, hessian=True)` (and E, g_x with its values), resets R = 0.15 and the streak to 0, and redoes steps 1–3 at the same x. The redo does not append to the two lists or count toward the streak.
      5. **Choose the followed mode.** Each eigenvector's Cartesian image is c_i = B⁺U_r v_i / ‖B⁺U_r v_i‖.
         - At k = 0, the followed mode is the lowest (i = 0), or, with `initial_mode` m₀, argmax_i |c_iᵀ m₀/‖m₀‖|.
@@ -76,7 +85,7 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
         - Along the others: λ_n is the lowest eigenvalue of the augmented matrix [[diag(λ_{i≠k}), g̃_{i≠k}], [g̃_{i≠k}ᵀ, 0]], and s̃_i = −g̃_i/(λ_i − λ_n).
         - Then s_r = V s̃.
      7. **Trust.** Δx_lin = B⁺U_r s_r. If ‖Δx_lin‖₂ > R, scale s_r by R/‖Δx_lin‖₂. The predicted change is ΔE_pred = g_rᵀs_r + ½s_rᵀH_r s_r.
-     8. **Step.** `bt = coords.step_cartesian(x, (U_r s_r)/w)` with w = `coords.weights` and mask None. A `bt.converged` of False increments `diagnostics["backtransform_fallbacks"]`. x_new = bt.x; evaluate E_new, g_new = `objective.at(x_new)`. The step is **always accepted**.
+     8. **Step.** `bt = coords.step_cartesian(x, (U_r s_r)/w)` with w = `coords.weights` and mask None. A `bt.converged` of False increments `diagnostics["backtransform_fallbacks"]`. x_new = bt.x; evaluate E_new, g_new = `objective.at(x_new)`. The step is taken, and counts in `n_steps`, whatever E_new is. Only the index guard (US-011) can reject it, at the next iteration's step 3.
      9. **Update R.** If |ΔE_pred| > 1e-12, with ρ = (E_new − E)/ΔE_pred: R ← R/2 when ρ < 0.25 or ρ > 1.75, and R ← min(2R, 0.15) when 0.75 ≤ ρ ≤ 1.25. Otherwise R is unchanged.
      10. **Bofill update** of H_x (US-003) with d = x_new − x and y = g_new − g_x. Then x, E, g_x ← new, and k ← k + 1.
    - **The result.** `TSResult` with:
@@ -87,7 +96,8 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
      - `wall_time_sec`.
 2. US-002 (refresh, mission §5.5): a refresh triggers when R < 1e-3 Å, or when the streak of consecutive iterations with n_neg ≠ 1 reaches 3. The streak counts step 3 of each iteration, including k = 0, and resets on n_neg = 1.
    - If `max_hessian_refreshes` refreshes are already spent, stop with `stop_reason="max_hessian_refreshes"` and `converged=False`.
-   - Otherwise refresh and count it in `diagnostics["n_hessian_refreshes"]`. A run therefore makes at most 1 + `max_hessian_refreshes` Hessian calls.
+   - Otherwise refresh and count it in `diagnostics["n_hessian_refreshes"]`.
+   - The index guard's exact Hessians (US-011) are refreshes too: they share the `max_hessian_refreshes` cap and the `n_hessian_refreshes` count. A run therefore makes at most 1 + `max_hessian_refreshes` Hessian calls.
 3. US-003 (Bofill, J. Comput. Chem. 1994, 15, 1): with ξ = y − H d:
    - Skip the update when ‖ξ‖·‖d‖ < 1e-12 (mission §5.4).
    - Otherwise:
@@ -96,7 +106,7 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
      - ΔH_MS = ξξᵀ/(ξᵀd), used only when |ξᵀd| > 1e-12 (otherwise φ = 0);
      - H ← H + φ·ΔH_MS + (1 − φ)·ΔH_PSB, symmetrised.
    - Public as `bofill_update(h, d, y)` in `prfo.py`.
-4. US-004 (`diagnostics`): the slice 06 minimum key set, with `stop_reason` from `STOP_REASONS`, `initial_hessian="exact"` and `frozen_max_deviation=[]`. Add `mode_overlap`, `followed_eigenvalue`, `n_negative_eigenvalues` and `min_singular_value` (lists, as in US-001). `error` is present on the two error stops.
+4. US-004 (`diagnostics`): the slice 06 minimum key set, with `stop_reason` from `STOP_REASONS`, `initial_hessian="exact"` and `frozen_max_deviation=[]`. `n_rejected` is the number of steps the index guard rejected (US-011). Add `mode_overlap`, `followed_eigenvalue`, `n_negative_eigenvalues` and `min_singular_value` (lists, as in US-001 and US-011). `error` is present on the two error stops.
 5. US-005 (failure semantics, mission §5.6): identical to slice 06's.
    - A `CalculatorError` gives `stop_reason="calculator_error"` and a `CoordinateError` gives `stop_reason="coordinate_error"`, each with `diagnostics["error"]`, `converged=False`, and the last good x and E.
    - Any other exception propagates.
@@ -154,13 +164,21 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
    - **The verification.** `IRCVerifier(lambda: GeodesicMinimizer(GeodesicInternals(["H","H","H"]), fmax=FMAX_PHYSICAL), mode="frequencies")` uses the default RDKit H masses and gives `irc_verified=True`.
      - Exactly one frequency is < −50 cm⁻¹, and `imaginary_freq_cm1` is in [−1700, −1450] (the prototype measured −1583).
      - The endpoints are H₂ + H on opposite sides. One endpoint has r_AB = 0.742 ± 5e-3 Å and r_BC > 1.5 Å; the other has r_BC = 0.742 ± 5e-3 Å and r_AB > 1.5 Å.
-   - **The record.** The test prints the step count, the final r_AB, r_BC and angle, the minimum of `min_singular_value`, and the frequency (`-s`).
+   - **The record.** The test prints the step count, `n_grad_calls`, `n_hess_calls`, `diagnostics["n_rejected"]`, the final r_AB, r_BC and angle, the minimum of `min_singular_value`, and the frequency (`-s`). The R5 prototype measured 7 steps, 7 gradient and 2 Hessian calls, 1 rejection, r = 0.9163/0.9166 Å at 179.73°, min σ 0.354 and −1596.8 cm⁻¹; these are a record, not assertions.
 10. US-010 (the minimiser's rejected step, replan R4; changes `src/eta_tsopt/opt/minimize.py` only as written here):
     - **The constants.** Add `TRUST_RADIUS_MIN = 1e-10` (Å). Extend `STOP_REASONS` to `("converged", "max_steps", "max_hessian_refreshes", "min_trust_radius", "calculator_error", "coordinate_error")`, in that order. Change no other constant.
     - **The trust update** (replaces slice 06 US-005 step 7). Let L = ‖Δx_lin‖₂ of the step just taken, after the trust scaling. If ΔE > 0 (the step is rejected), R ← min(R, L)/2, whatever ρ is. Otherwise, if ρ < 0.25, R ← R/2; else if ρ > 0.75 and L ≥ 0.99·R, R ← min(2R, 0.15). ρ is computed as slice 06 US-005 step 6 says.
     - **The floor** (added to slice 06 US-005 step 8). After a rejection is counted, if R < `TRUST_RADIUS_MIN`, stop with `stop_reason="min_trust_radius"` and `converged=False`. The result carries the current x, E and gradient, which are the last accepted point. This is not an error stop, so there is no `diagnostics["error"]`.
     - **Why both rules.** Since the next step is computed from the same x, g and H, its direction is the same. Because R is now below L, it is scaled to a different length, so no two consecutive evaluations are at the same point. The floor stops the halving before the step falls below the floating-point resolution of x, where x + Δx = x would repeat the point anyway.
     - **Unchanged.** Every other slice 06 rule, the `diagnostics` keys, and `minimize`'s signature. `min_trust_radius` is a minimiser stop; `GeodesicPRFOOptimizer` never uses it.
+11. US-011 (the index guard, replan R5; in `GeodesicPRFOOptimizer` only):
+    - **The trigger.** At step 3 of an iteration k ≥ 1 that is not a redo, let n_prev be the count of the point the last step was taken from: its n_neg as finally used at that point, after any refresh or guard redo there. If n_prev = 1 and the new n_neg ≠ 1, the step is rejected. Step 2 comes first, so a point that meets `fmax` stops `converged` whatever its count.
+    - **What stays recorded.** The rejected point's `min_singular_value` and `n_negative_eigenvalues` entries stay in their lists (one per evaluated point), and the rejected step stays in `n_steps`, because it made a gradient call. The rejection does not count toward the US-002 streak. Add 1 to `diagnostics["n_rejected"]`.
+    - **The return.** x, E and g_x go back to the point the step was taken from. The step's Bofill update is discarded.
+      - If `max_hessian_refreshes` refreshes are already spent, stop with `stop_reason="max_hessian_refreshes"` and `converged=False`. The result carries that point and its E.
+      - Otherwise E, g_x, H_x ← `objective.at(x, hessian=True)`, counted as a refresh (US-002). Then R ← min(R, L)/2, where L is ‖Δx_lin‖₂ of the rejected step after the trust scaling, and R is the value after that step's step 9 update. R is **not** reset to 0.15, unlike a US-002 refresh. The streak resets to 0.
+    - **The redo.** c_prev goes back to the value it had when that point chose its mode (none at k = 0, so the k = 0 rule applies again). Redo steps 1–3 at the point like a US-002 redo: no entries appended to `min_singular_value` or `n_negative_eigenvalues`, and no streak count; its n_neg becomes the point's n_prev. Then continue with step 5, which appends to `mode_overlap` and `followed_eigenvalue` as usual. The US-002 triggers are not checked in this redo.
+    - **Why.** The step direction is unchanged when only R shrinks, so the exact Hessian is what changes the step. Returning without it failed in the R5 prototype.
 
 ## 3. Implementation Plan (Task List)
 
@@ -168,6 +186,7 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
 - [ ] `opt/irc.py`: `CM1_PER_SQRT_EH_ANG2_AMU`, `rigid_mode_basis`, `kabsch_rmsd`, `IRCReport`, and `IRCVerifier` with `verify` and `attach`.
 - [ ] `opt/__init__.py`: export `GeodesicPRFOOptimizer`, `IRCVerifier`, `IRCReport`.
 - [ ] `opt/minimize.py`: US-010 (`TRUST_RADIUS_MIN`, the extended `STOP_REASONS`, the rejected-step trust update and the floor). Build it first: `IRCVerifier` relaxes with this minimiser.
+- [ ] `opt/prfo.py`: US-011, the index guard (replan R5), on top of the US-001 code already in the tree.
 - [ ] Write the tests in the Proof contract, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
@@ -191,6 +210,9 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
   - **refreshes.** On the convex V = ½(x² + 2y² + 3z²) from (0.1, 0.1, 0.1):
     - with `max_hessian_refreshes=0`, the run stops with `max_hessian_refreshes` after `n_steps == 2`, `n_hess_calls == 1`;
     - with the default 3, it stops with `max_hessian_refreshes`, `n_hessian_refreshes == 3` and `n_hess_calls == 4`;
+  - **the index guard (US-011).** A test-local 1-atom calculator returns V = 0.01·exp(−x²/(2·0.05²)) + ½(y² + z²) (Eh, Å) with its exact gradient and Hessian, and records each evaluated x and whether a Hessian was asked for. Its saddle is the origin, and its negative curvature lies only in |x| < 0.05 Å. With `CartesianCoordinates(1, False)` and `fmax=1e-8`, from (0.049, 0, 0):
+    - with the defaults, `diagnostics["n_rejected"] == 1`, `n_hess_calls == 2`, `diagnostics["n_negative_eigenvalues"][:3] == [1, 1, 0]`, the 4th evaluation is a Hessian call at the 2nd evaluated x, and the run converges to the origin within 1e-6. The prototype measured 9 steps and x = −0.101 Å at the 2nd point;
+    - with `max_hessian_refreshes=0`, it stops with `max_hessian_refreshes` after `n_steps == 2`, `n_rejected == 1` and `n_hess_calls == 1`, and the returned x equals the 2nd evaluated x;
   - **failure semantics.**
     - `calculator_error` from a fake calculator raising on its 3rd call;
     - `coordinate_error` from a coordinate system whose `build` raises `CoordinateRankError`;
@@ -227,7 +249,7 @@ Questions to reach 10: none open. If AC3 or AC5 fails, stop and report it to the
   - §8: AC3 and AC5;
   - §2.3: F4, F13, F17, F25;
   - §7: the AC5 risk.
-- Lore: ADR-0004 (the AC3 start set), ADR-0006 (units and the trust radius), ADR-0007 (Hessian in Cartesian space), ADR-0008 (failure semantics), ADR-0009 (the IRC verdict), ADR-0011 (LEPS pinned), ADR-0015 (R4: the minimiser's rejected-step rule and the `min_trust_radius` stop; PROPOSED).
+- Lore: ADR-0004 (the AC3 start set), ADR-0006 (units and the trust radius), ADR-0007 (Hessian in Cartesian space), ADR-0008 (failure semantics), ADR-0009 (the IRC verdict), ADR-0011 (LEPS pinned), ADR-0015 (R4: the minimiser's rejected-step rule and the `min_trust_radius` stop; PROPOSED), ADR-0016 (R5: the P-RFO index guard; PROPOSED).
 - Slice 03 provides `Objective`, `MullerBrownCalculator`, `MB_SADDLES`, `MB_MINIMA`, `muller_brown_state`, `LEPSCalculator` and `leps_state`. Slice 05 provides `CartesianCoordinates` and `GeodesicInternals`. Slice 06 provides `GeodesicMinimizer`, `MinimizeResult`, `reduced_basis`, `FMAX_PHYSICAL` and `FMAX_SURFACE`.
 - eta @ `3b6d17b`: `src/eta_rxncat/thermo/masses.py` (the mass lookup).
 - Literature:
