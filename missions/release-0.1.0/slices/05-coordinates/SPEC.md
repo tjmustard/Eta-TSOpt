@@ -10,7 +10,7 @@ intent: "Provide one coordinate-system interface with Cartesian and Morse-weight
 depends_on: [OPR.0.1.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: coordinates
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/coords/*", tests/unit/test_coords_constants.py, tests/unit/test_coords_cartesian.py, tests/unit/test_geodesic_primitives.py, tests/unit/test_geodesic_bmatrix.py, tests/unit/test_geodesic_hessian.py, tests/unit/test_geodesic_backtransform.py, tests/unit/test_coords_ac2.py]
@@ -104,12 +104,12 @@ Questions to reach 10: none open. If AC2 fails on C3–C4, that is a stop-and-re
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `coords/constants.py`: the Pyykkö table (transcribed with its citation in the module docstring) and the named thresholds.
-- [ ] `coords/base.py`: `CoordinateSystem`, `BackTransformResult`, `check_completeness`, and shared helpers: SVD pseudo-inverse, angle wrap, unit-mass rigid modes, linearity test.
-- [ ] `coords/cartesian.py`: `CartesianCoordinates`.
-- [ ] `coords/geodesic.py`: primitive generation (rules 1–6, with `networkx` for components), values, analytic B rows per kind, K via FD of B, back-transform, `enforce`, `min_singular_value`, `n_internal_dof`.
-- [ ] `coords/__init__.py`: export the public names.
-- [ ] Write the tests in the Proof contract, then run the oracle.
+- [x] `coords/constants.py`: the Pyykkö table (transcribed with its citation in the module docstring) and the named thresholds.
+- [x] `coords/base.py`: `CoordinateSystem`, `BackTransformResult`, `check_completeness`, and shared helpers: SVD pseudo-inverse, angle wrap, unit-mass rigid modes, linearity test.
+- [x] `coords/cartesian.py`: `CartesianCoordinates`.
+- [x] `coords/geodesic.py`: primitive generation (rules 1–6, with `networkx` for components), values, analytic B rows per kind, K via FD of B, back-transform, `enforce`, `min_singular_value`, `n_internal_dof`.
+- [x] `coords/__init__.py`: export the public names.
+- [x] Write the tests in the Proof contract, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

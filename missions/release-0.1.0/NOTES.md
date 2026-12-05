@@ -19,6 +19,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.3) .gitignore ignores __pycache__ only under .agents/, so src/ and tests/ bytecode shows as untracked and fills the updater unmapped list; stage explicit files, never directories. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.4) resources.files() on a fake fairchem.core needs a spec built with spec_from_file_location and submodule_search_locations; a bare ModuleType in sys.modules has no resource reader anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.4) tests/unit/conftest.py ase guard is session-wide once loaded, so a combined unit+integration run on a host with fairchem could fail if the UMA smoke loads ase in-process anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.5) Dropping dihedrals over a > 175 deg angle leaves cumulenes and internal alkynes rank deficient: allene gives CoordinateRankError (expected 15, got 12) and 2-butyne (24, got 23); propyne, CO2 and acetylene build. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.5) The Morse weight puts a joining distance below SVD_CUTOFF for far fragments: two H2 build at 5.5 A and raise CoordinateRankError at 6.0 A. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.1.0.5) networkx ships no type stubs; coords/geodesic.py imports it with a type-ignore comment rather than adding a types-networkx dependency. anchors: none
 
 ## Lore capture
 
