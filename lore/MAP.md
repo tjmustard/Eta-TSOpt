@@ -66,6 +66,8 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0002](STORIES/STORY-0002-replan-r3-add-slice-08-for-linear-chains-planar-centres-and.md) Replan R3: add slice 08 for linear chains, planar centres and fragment joining
 - [STORY-0003](STORIES/STORY-0003-replan-r4-fold-the-minimizer-s-rejected-step-fix-into-slice.md) Replan R4: fold the minimizer's rejected-step fix into slice 07
 - [STORY-0004](STORIES/STORY-0004-replan-r5-add-the-p-rfo-index-guard-to-slice-07.md) Replan R5: add the P-RFO index guard to slice 07
+- [STORY-0005](STORIES/STORY-0005-release-v0-2-0-stop-the-scan-on-a-non-finite-relaxed-energy.md) Release v0.2.0: stop the scan on a non-finite relaxed energy (R1)
+- [STORY-0006](STORIES/STORY-0006-release-v0-2-0-rounding-safe-explicit-initial-step-check-r2.md) Release v0.2.0: rounding-safe explicit initial_step check (R2)
 
 ## Where things live
 

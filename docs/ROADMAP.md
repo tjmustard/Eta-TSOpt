@@ -6,10 +6,10 @@ The version specs are in `docs/handoff/`, and the living plan is
 ## Built
 
 - v0.1.0: Foundation, Calculators & Geodesic P-RFO Core
+- v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
 
 ## Planned
 
-- v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
 - v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
 - v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table

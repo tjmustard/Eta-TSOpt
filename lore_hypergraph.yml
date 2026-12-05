@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 21
-  STORY: 4
+  STORY: 6
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -996,3 +996,75 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+- id: STORY-0005
+  type: story
+  title: 'Release v0.2.0: stop the scan on a non-finite relaxed energy (R1)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0005-release-v0-2-0-stop-the-scan-on-a-non-finite-relaxed-energy.md
+  content_sha256: 6126cdf88a9b4280e271ed0e97241d782d377be2fa1c94064e5b35ff2ff6c06f
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T17:36:37+00:00'
+    source: 04-scanners
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T17:36:37+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 04-scanners
+- id: STORY-0006
+  type: story
+  title: 'Release v0.2.0: rounding-safe explicit initial_step check (R2)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0006-release-v0-2-0-rounding-safe-explicit-initial-step-check-r2.md
+  content_sha256: cfcb861956db0939fd6956cf430d378af93810ec1e2235255aad64b5e957b423
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T17:36:37+00:00'
+    source: 04-scanners
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T17:36:37+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 04-scanners

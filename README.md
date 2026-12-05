@@ -11,12 +11,14 @@
     <strong>Eta-TSOpt is a transition-state search library: guess generation, saddle-point optimization and benchmarking. It is part of the Eta family of tools alongside Eta-RxnCat, which imports it, and it keeps its molecular contract and units compatible with Eta-RxnCat's.</strong>
 </p>
 
-- Ships the molecular contract, the calculators, geodesic coordinates, the licence gate, the P-RFO saddle search and the IRC verifier (v0.1.0).
+- Ships the molecular contract, the calculators, geodesic coordinates, the licence gate, the P-RFO saddle search and the IRC verifier (v0.1.0);
+- Adds two bracketed bisection scanners that bracket a relaxed-PES ridge to a mass-aware step cutoff and keep the scan trajectory (v0.2.0).
 <!-- /hacf:pitch -->
 
-> **Status: v0.1.0 is the first release.** It is the foundation for the transition-state search: the
-> molecular contract, the calculators, the coordinate systems, the geodesic minimizer, the P-RFO saddle
-> search and the IRC verifier. There are no benchmark results yet; those come in the v0.9.x series.
+> **Status: v0.2.0 is the current release.** It adds the bracketed bisection scanners to the v0.1.0
+> foundation: the molecular contract, the calculators, the coordinate systems, the geodesic minimizer,
+> the P-RFO saddle search and the IRC verifier. There are still no benchmark results; those come in the
+> v0.9.x series.
 
 ## Table of Contents
 
@@ -55,6 +57,15 @@
 - **IRC verifier.** `IRCVerifier` checks that a saddle point has exactly one imaginary mode, and that
   relaxing down each side reaches two different minima below it. It is an end-point check, not an
   integration of the intrinsic reaction coordinate.
+
+### Clean-Room Persistent OTS Bracketed Bisection Scanner (v0.2.0)
+
+- **Step cutoff.** `compute_step_cutoff` sets the bisection resolution from the two atoms of a bond: 2.4 Å·Da divided by their summed masses, clipped to [0.008, 0.12] Å. The masses default to the most common isotope and can be given by the caller.
+- **Two-phase ridge scan.** The scan climbs the valley until the energy first rises, then brackets the highest point, turning back and shrinking the step at each downhill.
+- **Two scanners.** `BracketedBisectionScanner` works in geodesic internals, and `CartesianSingleCoordScanner` works in Cartesian coordinates plus one bond distance. Each returns the highest point of the final bracket. The scanner only brackets: it never calls `GeodesicPRFOOptimizer`, so the returned point is the starting guess for it.
+- **Watchdogs.** A dissociation wall stops a step that lengthens an active bond past 1.55 times the sum of covalent radii. A bystander guard stops the scan when a bond outside the active set has cleaved.
+- **Stop reasons.** Every scan ends with one named reason, such as `converged`, `displacement_limit` or `calculator_error`.
+- **Scan trajectory.** `ScanResult.write_trajectory` writes one XYZ frame per scan point, and `read_trajectory` reads the file back.
 
 ## Installation
 
@@ -96,10 +107,10 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 ### Built
 
 - v0.1.0: Foundation, Calculators & Geodesic P-RFO Core
+- v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
 
 ### Planned
 
-- v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
 - v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
 - v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table

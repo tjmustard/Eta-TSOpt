@@ -20,5 +20,6 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 2
+- replan commits: R1 e4bb1fb replans OPR.0.2.0.4 (pre-build amendment, the non-finite-energy guard; no build failed); R2 74dd7ee replans OPR.0.2.0.4 (the rounding-safe cutoff check, after the builder's halt).
+- stories: STORY-0005, STORY-0006

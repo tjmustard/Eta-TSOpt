@@ -6,6 +6,18 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- Mass-weighted step cutoff, `compute_step_cutoff`: 2.4 Å·Da divided by the sum of the two atomic masses, clipped to [0.008, 0.12] Å. A carbon–carbon bond gives 0.10 Å under the default masses.
+- Two-phase bracketed bisection scanners: `BracketedBisectionScanner` (A2, geodesic internals) and `CartesianSingleCoordScanner` (A1, Cartesian coordinates plus one bond distance). Each brackets a ridge of the relaxed potential and returns the highest point of the final bracket.
+- The scanners only bracket. They never call `GeodesicPRFOOptimizer`; the returned point is the starting guess for it.
+- Dissociation wall: a step that lengthens an active bond past 1.55 × the sum of covalent radii is a turnaround, not a new anchor.
+- Bystander bond guard: the scan stops with `bystander_bond_cleaved` when a bond outside the active set stretches past 1.38 × the sum of covalent radii.
+- Stop reasons on every scan result: `converged`, `no_barrier_found`, `displacement_limit`, `bystander_bond_cleaved`, `relaxation_failed`, `max_points`, `calculator_error` (including a non-finite energy) and `coordinate_error`.
+- Scan trajectory file: `ScanResult.write_trajectory` writes one XYZ frame per scan point, and `read_trajectory` reads it back.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
