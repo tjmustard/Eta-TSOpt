@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: Auditor oracle exit 0 (423 passed) and 16/16 Muller-Brown IRC displacements converge within 4.95e-7
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

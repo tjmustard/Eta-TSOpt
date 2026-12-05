@@ -125,7 +125,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -145,21 +145,22 @@ nodes:
     calculators/analytical.py: MullerBrownCalculator (one atom, 4-term Mueller-Brown
     in x,y plus k_z*z^2/2, k_z=1000 default; 1 MB unit = 1 Angstrom / 1 Eh; analytic
     gradient and Hessian) and LEPSCalculator (Sato LEPS for H3, D=4.746 eV, alpha=1.942
-    1/A, r0=0.742 A, S=0.18; analytic derivatives through the three pair distances
-    by the chain rule; raises CalculatorRunError where derivatives are undefined:
-    coincident atoms or equal exchange integrals), both reporting forces in Eh/Bohr
-    and a symmetrised Hessian in Eh/Bohr^2 with hessian_method='analytic'; constants
-    MB_SADDLES, MB_MINIMA (6 decimals), LEPS_SADDLE_R_ANG, LEPS_SADDLE_E_EV and helpers
-    muller_brown_state, leps_state. calculators/__init__.py re-exports the protocol
-    and both calculators. opt/objective.py: Objective(calculator, template) binds
-    any eta-shaped calculator to a Molecule; at(x_ang, hessian) builds the state,
-    calls evaluate(forces=True), validates finiteness and shape, converts to Eh/Angstrom
-    (gradient) and Eh/Angstrom^2 (Hessian) into a frozen ObjectiveValue, re-raises
-    foreign exceptions as chained CalculatorRunError and passes CalculatorError through;
-    read-only counters n_grad_calls, n_hess_calls, n_fd_gradient_runs and last_hessian_method;
-    not thread-safe. opt/__init__.py exports Objective and ObjectiveValue. Unit tests:
-    protocol conformance, MB and LEPS references and FD derivative checks, Objective
-    counting, validation and the list-returning eta-shaped engine.
+    1/A, r0=0.742 A, S=0.18; analytic derivatives by the chain rule; CalculatorRunError
+    where derivatives are undefined), both reporting forces in Eh/Bohr and a symmetrised
+    Hessian in Eh/Bohr^2 with hessian_method='analytic'; constants MB_SADDLES, MB_MINIMA,
+    LEPS_SADDLE_R_ANG, LEPS_SADDLE_E_EV and helpers muller_brown_state, leps_state.
+    calculators/__init__.py re-exports the protocol and both calculators. opt/objective.py:
+    Objective(calculator, template) binds any eta-shaped calculator to a Molecule;
+    at(x_ang, hessian) builds the state, calls evaluate(forces=True), validates finiteness
+    and shape, converts to Eh/Angstrom and Eh/Angstrom^2 into a frozen ObjectiveValue,
+    re-raises foreign exceptions as chained CalculatorRunError and passes CalculatorError
+    through; read-only template and calculator properties (the bound objects); read-only
+    counters n_grad_calls, n_hess_calls, n_fd_gradient_runs and last_hessian_method;
+    not thread-safe. opt/__init__.py exports Objective and ObjectiveValue, and re-exports
+    GeodesicMinimizer, MinimizeResult, FMAX_PHYSICAL and FMAX_SURFACE from opt/minimize.py
+    (node minimizer). Unit tests: protocol conformance, MB and LEPS references and
+    FD derivative checks, Objective counting, validation and the list-returning eta-shaped
+    engine.
   inputs:
   - data_type: Molecule, EvalResult, units conversions, CalculatorError hierarchy
     source_id: core_contract
@@ -183,12 +184,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-12-05T07:49:31+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T08:30:13+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
+    summary: patched description
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -249,8 +250,8 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-12-05T07:49:31+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-12-05T08:30:13+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
@@ -319,19 +320,53 @@ nodes:
     summary: patched description
 - id: minimizer
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
   - tests/unit/test_minimize.py
   - tests/unit/test_minimize_surfaces.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    opt/minimize.py: RFO minimisation on a Cartesian BFGS Hessian in any CoordinateSystem
+    (mission 5.4/5.6; Banerjee et al. 1985). Constants FMAX_PHYSICAL (0.02 eV/A in
+    Eh/A), FMAX_SURFACE (1e-4), TRUST_RADIUS_MAX (0.15 A), STOP_REASONS. MinimizeResult:
+    frozen dataclass (converged, read-only x, molecule, energy_eh, gradient_max, n_grad_calls,
+    n_hess_calls as deltas, wall_time_sec, diagnostics). Step machinery reused by
+    the P-RFO: reduced_basis(coords, x) -> ReducedBasis (b, b_pinv, u_r, rank; SVD
+    of the weighted B matrix with singular values above SVD_CUTOFF), frozen_projector(u_r,
+    indices) (orthonormal null space of the frozen rows), rfo_min_step(h, g) (augmented-matrix
+    shift; modes with shifted curvature <= 1e-12 get no step), bfgs_update(h, d, y)
+    (skipped when |y - Hd||d| < 1e-12, y.d <= 1e-12 or d.H.d == 0), base_diagnostics(...).
+    GeodesicMinimizer(coords, *, fmax, max_steps=200, trust_radius<=0.15, frozen_primitive_indices=(),
+    initial_hessian='identity'|'exact').minimize(objective, x0): steps in U_r V_free,
+    trust radius on the linearised Cartesian step, uphill steps rejected, R halved
+    below rho 0.25 and doubled on a boundary step above 0.75, frozen primitives re-imposed
+    with coords.enforce and checked on every rebuild; never raises for CalculatorError
+    or CoordinateError (stop_reason calculator_error or coordinate_error, last point
+    with both an evaluation and a projected gradient); ValueError for a bad x0, frozen
+    index or setting. Tests: unit tests of the parts, settings, failure semantics
+    and diagnostics; US-009 surfaces (Mueller-Brown minima, LEPS to H2 + H, spring
+    water with a frozen angle, the eta-shaped list engine).
+  inputs:
+  - data_type: Objective/ObjectiveValue (energy Eh, gradient Eh/A, Hessian Eh/A^2;
+      call counters, template, calculator)
+    source_id: calculators_core
+  - data_type: CoordinateSystem (build, b_matrix, values, primitives, weights, hessian_to_internal,
+      step_cartesian, enforce), wrap_angle, SVD_CUTOFF
+    source_id: coordinates
+  - data_type: Molecule, HARTREE_EV, CalculatorError/CoordinateError
+    source_id: core_contract
+  outputs:
+  - data_type: reduced_basis/ReducedBasis, rfo_min_step, bfgs_update, base_diagnostics,
+      constants, GeodesicMinimizer and MinimizeResult (IRC relaxation)
+    target_id: saddle_search
+  - data_type: MinimizeResult (minimised geometry, energy, diagnostics)
+    external: minimizer_users
   edges:
     depends_on:
     - calculators_core
     - coordinates
+    - core_contract
     implements: []
     member_of:
     - eta_tsopt
@@ -340,12 +375,13 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-12-05T07:49:31+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T08:30:13+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
+    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
+      edges.member_of
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -366,6 +402,6 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-12-05T07:49:31+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-12-05T08:30:13+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
     summary: reviewed; nothing patched
