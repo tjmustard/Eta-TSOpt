@@ -51,7 +51,54 @@ quote-style = "double"
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["src/eta_tsopt"]
+files = ["src/eta_tsopt", "tools"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.eta-tsopt.licence-gate]
+# Exact licence gate, run by tools/licence_gate.py with the target env's interpreter.
+# A release gate on the base and dev profiles. No substring matching anywhere.
+allowed = [
+    "MIT", "MIT-0", "MIT-CMU", "BSD-2-Clause", "BSD-3-Clause", "0BSD",
+    "Apache-2.0", "ISC", "PSF-2.0", "Python-2.0", "Zlib", "CC0-1.0", "BSL-1.0",
+    "LicenseRef-BSD-classifier",
+]
+allowed-exceptions = ["LLVM-exception"]
+
+[tool.eta-tsopt.licence-gate.classifiers]
+# Last segment of a "License ::" classifier -> SPDX id or LicenseRef-*.
+"MIT License" = "MIT"
+"BSD License" = "LicenseRef-BSD-classifier"
+"Apache Software License" = "Apache-2.0"
+"ISC License (ISCL)" = "ISC"
+"Python Software Foundation License" = "PSF-2.0"
+"Mozilla Public License 2.0 (MPL 2.0)" = "MPL-2.0"
+"GNU General Public License (GPL)" = "LicenseRef-GPL-unversioned"
+"GNU Library or Lesser General Public License (LGPL)" = "LicenseRef-LGPL-unversioned"
+"Other/Proprietary License" = "LicenseRef-Proprietary"
+
+[tool.eta-tsopt.licence-gate.names]
+# Exact (case-insensitive) short License-field strings -> SPDX id or LicenseRef-*.
+"MIT" = "MIT"
+"MIT License" = "MIT"
+"BSD" = "LicenseRef-BSD-classifier"
+"BSD License" = "LicenseRef-BSD-classifier"
+"3-Clause BSD License" = "BSD-3-Clause"
+"Apache 2.0" = "Apache-2.0"
+"Apache License 2.0" = "Apache-2.0"
+"Apache Software License" = "Apache-2.0"
+"NVIDIA Proprietary Software" = "LicenseRef-NVIDIA-Proprietary"
+
+[tool.eta-tsopt.licence-gate.labels]
+# Shown after the raw licence text in the report when a package resolves to the id.
+"LicenseRef-BSD-classifier" = "BSD (variant not stated)"
+
+[[tool.eta-tsopt.licence-gate.exempt]]
+package = "pathspec"
+version = "1.1.1"
+profiles = ["dev"]
+licence = "MPL-2.0 (classifier: Mozilla Public License 2.0 (MPL 2.0))"
+pulled-in-by = "mypy (dev group)"
+reason = "dev-only, unmodified transitive dependency of mypy; never in the base env or the wheel; never imported by TS"
+decision = "TJ: One pinned dev-only exemption (Rec) (qitem-20261205032148-a6f01a9e)"

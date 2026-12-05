@@ -10,7 +10,7 @@ intent: "Port eta's exact licence gate (exact SPDX, classifier and name evaluati
 depends_on: [OPR.0.1.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: licence_gate
 parent: eta_tsopt
 hacf_touches: [tools/licence_gate.py, pyproject.toml, tests/unit/test_licence_gate.py]
@@ -85,11 +85,11 @@ Questions to reach 10: none open.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Read eta's gate and its tests with `git -C ~/PROJECTS/eta-rxncat show 3b6d17b:tools/licence_gate.py` and `git -C ~/PROJECTS/eta-rxncat show 3b6d17b:tests/unit/tools/test_licence_gate.py`, and eta's `[tool.eta-rxncat.licence-gate*]` tables in `pyproject.toml`.
-- [ ] Port the gate to `tools/licence_gate.py` with the §5.10 port header: `from Eta-RxnCat tools/licence_gate.py @ 3b6d17b86c6bd28e4f8a0b86473d3cd801368cc6 (MIT), ported: profiles base/dev, eta-tsopt config table, nvidia rule optional`. Strip eta-internal references (R-numbers, mission ids, TJ timestamps).
-- [ ] Add the config tables to `pyproject.toml` (US-002), and add `"tools"` to `[tool.mypy] files`.
-- [ ] Port and extend the tests into `tests/unit/test_licence_gate.py` (US-004). The test imports the gate by file path (`importlib.util.spec_from_file_location`) or calls it as a subprocess with `sys.executable`; `tools/` is not a package.
-- [ ] Run the oracle, then the two US-005 gate runs.
+- [x] Read eta's gate and its tests with `git -C ~/PROJECTS/eta-rxncat show 3b6d17b:tools/licence_gate.py` and `git -C ~/PROJECTS/eta-rxncat show 3b6d17b:tests/unit/tools/test_licence_gate.py`, and eta's `[tool.eta-rxncat.licence-gate*]` tables in `pyproject.toml`.
+- [x] Port the gate to `tools/licence_gate.py` with the §5.10 port header: `from Eta-RxnCat tools/licence_gate.py @ 3b6d17b86c6bd28e4f8a0b86473d3cd801368cc6 (MIT), ported: profiles base/dev, eta-tsopt config table, nvidia rule optional`. Strip eta-internal references (R-numbers, mission ids, TJ timestamps).
+- [x] Add the config tables to `pyproject.toml` (US-002), and add `"tools"` to `[tool.mypy] files`.
+- [x] Port and extend the tests into `tests/unit/test_licence_gate.py` (US-004). The test imports the gate by file path (`importlib.util.spec_from_file_location`) or calls it as a subprocess with `sys.executable`; `tools/` is not a package.
+- [x] Run the oracle, then the two US-005 gate runs.
 
 ## 4. The Negative Space (Constraints)
 
