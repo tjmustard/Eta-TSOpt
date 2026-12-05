@@ -2,6 +2,7 @@
 openrig:
   id_prefix: OPR
 code_graph:
+  install_method: uv-tool
   backend: codebase-memory-mcp
 readme:
   roadmap_path: docs/ROADMAP.md
