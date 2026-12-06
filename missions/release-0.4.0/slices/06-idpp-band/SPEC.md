@@ -10,7 +10,7 @@ intent: "Add band IDPP (Smidstrup 2014: images relaxed together on V_IDPP with N
 depends_on: [OPR.0.4.0.1, OPR.0.4.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/neb_idpp.py, tests/unit/test_idpp_band.py]
@@ -157,11 +157,11 @@ audited slice-01 `kabsch_align` and `_idpp_objective`.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `neb_idpp.py`: the constants, `IDPPBandInterpolator`, `IDPPBandPath`, `IDPPSeed`,
+- [x] `neb_idpp.py`: the constants, `IDPPBandInterpolator`, `IDPPBandPath`, `IDPPSeed`,
   `idpp_seed`, and the docstrings with the citations (Smidstrup 2014, Henkelman & Jónsson 2000,
   Bitzek 2006).
-- [ ] `tests/unit/test_idpp_band.py` (a)–(g).
-- [ ] Run the oracle, and record the `IDPPband` lines in the slice progress.
+- [x] `tests/unit/test_idpp_band.py` (a)–(g).
+- [x] Run the oracle, and record the `IDPPband` lines in the slice progress.
 
 ## 4. The Negative Space (Constraints)
 
