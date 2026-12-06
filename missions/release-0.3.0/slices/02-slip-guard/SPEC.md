@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: executing
 node_id: probe
 parent: eta_tsopt
-hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n_slip.py, tests/unit/probe_surfaces.py]
+hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n_slip.py, tests/unit/probe_surfaces.py, tests/unit/test_subspace_2n.py]
 hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
 lore_refs: []
 hacf_legacy_source: null
@@ -72,7 +72,9 @@ the seed). Questions to reach 10: none.
 2. **US-005 the triggers and the retry.**
    - **Triggers.** After each round, for every pair evaluated in it, compute
      `(RMSD(x−, x+), RMSD(x+, x0), RMSD(x−, x0))`. x0 is the (pre-relaxed) probe x0. The pair
-     slipped when any of the three is > `slip_rmsd`.
+     slipped when any of the three is > `slip_rmsd`. The x0 triggers apply under `pre_relax=False`
+     too: a caller passing False must pass a relaxed x0, or the probe stops
+     `rotamer_slip_unresolved` (replan R2; mission §5.3).
    - **Retry.** A slipped pair, with fewer than `max_slip_halvings` retries so far, is re-run in
      round r + 1. Both signs start from x0 with fresh `enforce` seeds at δ_i/2, and the
      relaxation's `fmax` is halved too: `fmax_i = fmax·δ_i/δ_i⁰`. Pairs that did not slip are not
@@ -143,6 +145,8 @@ the seed). Questions to reach 10: none.
 - **Tests.** **DO NOT** loosen the AC3 pins (0.25, (0, 1), 0.015, 0.02), or change the surface
   constants to make it pass. A failure goes to the lead.
 - **Files.** **DO NOT** change any file outside `src/eta_tsopt/probe/` and the tests listed.
+- **Slice 01's tests.** In `tests/unit/test_subspace_2n.py`, **DO NOT** change anything but the three
+  edits the proof contract names (replan R2).
 
 ## Proof contract
 
@@ -150,7 +154,13 @@ the seed). Questions to reach 10: none.
   - round 0 pair-1 RMSD 1.169 Å, pair 0 0.023;
   - after the halving 0.161 / 0.065 / 0.096;
   - H[1, 1] 0.0836 against Schur 0.0945.
-- [ ] Slice 01's `tests/unit/test_subspace_2n.py` still passes unchanged.
+- [ ] Slice 01's `tests/unit/test_subspace_2n.py` passes with exactly these edits and nothing else in
+  it (replan R2):
+  - `test_record_rebuilds_the_hessian_and_is_read_only`: the `spectator_rmsd` assert becomes
+    `((0.0,) * 3, (0.0,) * 3)` and the `slip_alignment` assert becomes `"no_heavy_spectators"`
+    (relaxed LEPS, all H: US-005 and mini-requirement 4b);
+  - `test_without_pre_relax` passes `slip_rmsd=np.inf`. Its subject is "x0 used as given, one
+    call", not the guard, and its x0 is not relaxed.
 - [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
   `uv run ruff format --check .`, `uv run mypy`.
 

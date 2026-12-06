@@ -131,6 +131,7 @@ All 10 are **resolved**. None is accepted as a standing risk, and none is out of
 | R | Date | Change | Why |
 |---|---|---|---|
 | R1 | 2026-12-06 | Slice 02-slip-guard (OPR.0.3.0.2), US-005 "Fallback" and §5.5: collinear means rank ≤ 1. The fit set falls back to all atoms when there are fewer than 3 active atoms, or when the **second-largest** singular value of the active atoms' centred coordinates at x0 is < 1e-6 Å (was: the smallest). Planar, non-collinear active sets of any size ≥ 3 keep the active-atom Kabsch fit, which is well defined for a proper rotation. One proof case added (slice 02 mini-requirement 4d: a planar 4-atom active set keeps `"active_atoms"`, a collinear 3-atom set gives `"all_atoms"`). No pin or tolerance changes; slice 01 (audited) and slices 03–04 unchanged. | Builder question (row qitem-20261206015511-c3d944591f317325): three centred points always lie in a plane, so the smallest singular value is 0 for any 3 atoms (AC3's start: [1.732, 0.707, 0.0]). Read literally, every 3-atom active set fell back and AC3's `slip_alignment == "active_atoms"` could not pass. The spec's own word "(collinear)" is the intent. The lead's ruling A (row qitem-20261206015547-37e39e89; mechanical, not scope). A spec defect found in execute; slice 02 was not stopped. |
+| R2 | 2026-12-06 | Slice 02-slip-guard (OPR.0.3.0.2), proof contract: "slice 01's `tests/unit/test_subspace_2n.py` still passes unchanged" is dropped. Slice 02 may make exactly three edits to that file and nothing else in it: in `test_record_rebuilds_the_hessian_and_is_read_only`, `spectator_rmsd == ((0.0,) * 3, (0.0,) * 3)` and `slip_alignment == "no_heavy_spectators"`; `test_without_pre_relax` passes `slip_rmsd=np.inf`. The file joins slice 02's `hacf_touches`. §5.3 and §7: with `pre_relax=False` the caller must pass a relaxed x0, or the guard stops the probe with `rotamer_slip_unresolved`. The guard is unchanged; no pin or tolerance changes; slices 03–04 unchanged. Slice 01 (audited) is not re-opened: its test file is edited under slice 02's touches. | Builder question (row qitem-20261206021151-adbfe7fed21387bb): slice 01's two asserts held the pre-guard placeholders (`(None, None)`, `"not_applicable"`), which US-005 and mini-requirement 4b contradict on relaxed LEPS. `test_without_pre_relax` uses an unrelaxed x0; + and − agree, but both sit 0.645 Å from x0, so the x0 trigger stops it. Not a slip, and halving δ cannot fix it. The lead's ruling A (row qitem-20261206021226-19fee5f1; mechanical). Option B, x0 triggers only when the probe pre-relaxed, is rejected: it weakens F7a for callers who pass their own relaxed x0. |
 
 ## 3. Scope
 
@@ -234,7 +235,9 @@ probe/subspace_2n.py   constants, ProbeTask, ProbeResult, ProbeRun, Subspace2NPr
 - **Pre-relax** (relaxed only; `pre_relax=True` by default, [resolve]). The active-row projection
   equals the adiabatic gradient only at a constrained minimum, so the default makes g0 meaningful.
   A caller with a pre-relaxed x0 may pass `False`. Under `pre_relax=False`, x0 is used as given, and
-  `diagnostics["pre_relaxed"]` records which.
+  `diagnostics["pre_relaxed"]` records which. The caller must pass a relaxed x0: the slip guard's
+  x0 triggers (§5.5) still apply, and an unrelaxed x0 stops the probe with
+  `rotamer_slip_unresolved` (replan R2).
 - **Re-evaluation (F5).** After each relaxation, one `Objective.at(result.x)` call gives the
   gradient vector (`MinimizeResult` carries none). It is booked to the task, and x0's
   re-evaluation is booked to `x0_grad_calls`. Totals are as in F5. `n_hess_calls` is 0 in both
@@ -544,6 +547,12 @@ All four touch only the probe package, its tests and (04) `pyproject.toml`'s pyt
   The x0 trigger helps only with spectators. Tuning is v0.9.x's.
 - **Case B direction (Q4, TJ: A, a known limit).** The shoulder's softest mode can miss the saddle (LEPS: the H–H
   wall). Built as the handoff says, by TJ's word. The limit goes to the v0.9.2 benchmark.
+- **`pre_relax=False` with an unrelaxed x0** (replan R2). The slip guard compares each relaxed
+  point with x0, so an x0 that is not at a constrained minimum reads as a slip that halving δ
+  cannot cure, and the probe stops `rotamer_slip_unresolved` (chain: 0.645 Å). Mitigation: the
+  default is `pre_relax=True`, and §5.3 requires a caller passing False to pass a relaxed x0. The
+  guard is not weakened for that case (F7a), so a caller's own relaxed x0 (the later router) stays
+  guarded.
 - **UMA under `thread`.** Not established, and not claimed.
 - **AC1 timing.** The gate waits behind eta on the host queue, which can delay the release verdict.
   Prototype: 0.65 s of xtb work.
