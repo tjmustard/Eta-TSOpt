@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: IDPPband not_converged=1/2 measured (nearest band 187 it ratio 1.53; swapped per_image fallback); 773 unit, ruff/format/mypy 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

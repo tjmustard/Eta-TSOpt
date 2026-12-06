@@ -389,7 +389,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -405,27 +405,23 @@ nodes:
   - tests/unit/test_idpp_band.py
   description: >-
     Saddle search, IDPP seeding, IRC check (5.5-5.7). prfo.py: bofill_update(h,d,y)
-    (SR1/PSB, phi=(xi.d)^2/(|xi|^2|d|^2), xi=y-Hd; no-op if |xi||d|<1e-12). GeodesicPRFOOptimizer(coords,*,trust_radius=TRUST_RADIUS_MAX
-    (0,0.15],fmax=FMAX_PHYSICAL,max_steps=100,max_hessian_refreshes=3,initial_mode=None).optimize(objective,x0)->TSResult:
-    one exact Hessian then Bofill; P-RFO uphill on followed mode (max overlap w/ last;
-    initial_mode else lowest), rfo_min_step on rest in U_r; step<=R; R/2 if rho<0.25
-    or >1.75, 2R (<=0.15) if 0.75<=rho<=1.25. Refresh if R<1e-3 or 3 steps without
-    exactly one eig<-1e-6 (R=0.15). Index guard: a step losing the sole negative eig:
-    rejected, refresh, R<-min(R,L)/2. Stops converged/max_steps/max_hessian_refreshes;
-    Calculator/CoordinateError never raise (stop reason at last good x). TSResult
-    method_used='prfo',tier_used='none',irc_verified=False, counter deltas; diagnostics
-    +n_rejected,mode_overlap,followed_eigenvalue,n_negative_eigenvalues,min_singular_value.
-    irc.py: CM1_PER_SQRT_EH_ANG2_AMU (CODATA 2018), rigid_mode_basis(x,masses,rigid_modes
-    'auto'|'none'), kabsch_rmsd(a,b), frozen IRCReport, IRCVerifier(minimizer_factory,*,mode
-    'frequencies'|'eigenvalues',masses=None (RDKit),rigid_modes='auto',displacement=0.15,imag_cutoff_cm1=-50,eig_cutoff=-1e-3,distinct_tol=0.1).verify(objective,x_ts)->IRCReport:
-    one exact Hessian, exactly one mode below cutoff, both sides GeodesicMinimizer-relaxed
-    to distinct ends below TS; static attach(result,report)->TSResult copy. neb_idpp.py:
-    kabsch_align(mobile,reference) proper Kabsch; K_IMAGES=9, IDPP_GTOL=1e-6 A^-3,
-    IDPP_MAXITER=2000; IDPPInterpolator(n_images,*,gtol,maxiter,seed).interpolate(x_r,x_p)->frozen
-    IDPPPath(path (K+2,3N) read-only,converged,n_iter,perturbed_images,max_adjacent_rmsd_ratio):
-    Smidstrup 2014 IDPP, per-image L-BFGS-B from linear start, collision nudge, 0
-    calculator calls. Tests: P-RFO, IRC, stall, AC3 Mueller-Brown, AC5 LEPS, IDPP,
-    AC2 Diels-Alder (tests/data/diels_alder; no collision only).
+    (SR1/PSB Bofill; no-op if |xi||d|<1e-12). GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
+    one exact Hessian then Bofill; P-RFO uphill on the followed mode (max overlap),
+    rfo_min_step on the rest; trust update by rho; refresh on R<1e-3 or 3 steps without
+    one negative eig; index guard rejects a step losing it. Calculator/CoordinateError
+    never raise (stop reason at last good x). TSResult method_used='prfo', irc_verified=False,
+    counter deltas, diagnostics. irc.py: CM1_PER_SQRT_EH_ANG2_AMU, rigid_mode_basis,
+    kabsch_rmsd, IRCReport, IRCVerifier(...).verify(objective,x_ts): one exact Hessian,
+    exactly one mode below cutoff, both sides GeodesicMinimizer-relaxed to distinct
+    ends; attach(result,report). neb_idpp.py: kabsch_align (proper Kabsch); K_IMAGES=9;
+    IDPPInterpolator(n_images,*,gtol=1e-6,maxiter=2000,seed).interpolate->IDPPPath:
+    Smidstrup 2014 IDPP, per-image L-BFGS-B from linear start, collision nudge. IDPPBandInterpolator(n_images,*,k_spring=1.0,ftol=1e-3,maxiter=2000,seed).interpolate->IDPPBandPath(path,converged,n_iter,fmax,perturbed_images,max_adjacent_rmsd_ratio):
+    images relaxed together on own V_IDPP, improved tangent (Henkelman-Jonsson 2000),
+    NEB force+spring, FIRE (Bitzek 2006), 0.05 A max move. idpp_seed(x_r,x_p,*,band,per_image)->IDPPSeed(path,method
+    'band'|'per_image',band,per_image,ratio): band default, per-image fallback on
+    non-convergence. 0 calculator calls. Tests: P-RFO, IRC, stall, AC3 Mueller-Brown,
+    AC5 LEPS, IDPP, AC2 Diels-Alder (tests/data/diels_alder; no collision only), band
+    IDPP (measured DA non-convergence 1/2).
   inputs:
   - data_type: Objective (energy Eh, gradient Eh/A, Hessian Eh/A^2; call counters,
       template)
@@ -460,8 +456,8 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.6
   review:
-    reviewed_at: '2026-12-06T20:34:58+00:00'
-    reviewed_by: audit:OPR.0.4.0.2
+    reviewed_at: '2026-12-06T20:47:45+00:00'
+    reviewed_by: audit:OPR.0.4.0.6
     summary: patched description
 - id: scanner
   dimension: Module
@@ -543,7 +539,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: needs_review
+  status: clean
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -615,6 +611,6 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.6
   review:
-    reviewed_at: '2026-12-06T20:34:58+00:00'
-    reviewed_by: audit:OPR.0.4.0.2
+    reviewed_at: '2026-12-06T20:47:45+00:00'
+    reviewed_by: audit:OPR.0.4.0.6
     summary: reviewed; nothing patched

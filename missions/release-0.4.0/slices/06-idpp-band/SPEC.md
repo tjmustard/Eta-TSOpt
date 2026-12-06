@@ -2,7 +2,7 @@
 id: OPR.0.4.0.6
 slice: 06-idpp-band
 mission: release-0.4.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add band IDPP (Smidstrup 2014: images relaxed together on V_IDPP with N
 depends_on: [OPR.0.4.0.1, OPR.0.4.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/neb_idpp.py, tests/unit/test_idpp_band.py]
