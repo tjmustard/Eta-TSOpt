@@ -126,7 +126,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -184,14 +184,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.03
   provenance:
-    last_slice: OPR.0.4.0.3
+    last_slice: 04-b0-lanczos
   review:
     reviewed_at: '2026-12-06T20:59:06+00:00'
     reviewed_by: audit:OPR.0.4.0.3
     summary: patched description
 - id: external_calculators
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -250,7 +250,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.04
   provenance:
-    last_slice: OPR.0.4.0.3
+    last_slice: 04-b0-lanczos
   review:
     reviewed_at: '2026-12-06T20:59:06+00:00'
     reviewed_by: audit:OPR.0.4.0.3
@@ -326,7 +326,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -382,14 +382,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.4.0.3
+    last_slice: 04-b0-lanczos
   review:
     reviewed_at: '2026-12-06T20:59:06+00:00'
     reviewed_by: audit:OPR.0.4.0.3
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -405,6 +405,9 @@ nodes:
   - tests/unit/test_idpp_band.py
   - tests/unit/test_ci_neb.py
   - tests/unit/test_ac3_b1_leps.py
+  - src/eta_tsopt/opt/lanczos.py
+  - tests/unit/test_lanczos.py
+  - tests/unit/test_lanczos_rfo.py
   description: >-
     Saddle search, IDPP, CI-NEB/B1, IRC (5.5-5.8). prfo.py: bofill_update; GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
     one exact Hessian then Bofill, uphill on the followed mode, trust by rho, refreshes,
@@ -457,14 +460,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.4.0.3
+    last_slice: 04-b0-lanczos
   review:
     reviewed_at: '2026-12-06T20:59:06+00:00'
     reviewed_by: audit:OPR.0.4.0.3
     summary: patched description, inputs
 - id: scanner
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -535,14 +538,14 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.4.0.3
+    last_slice: 04-b0-lanczos
   review:
     reviewed_at: '2026-12-06T20:59:06+00:00'
     reviewed_by: audit:OPR.0.4.0.3
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: clean
+  status: needs_review
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -612,7 +615,7 @@ nodes:
   - tests/unit/test_subspace_2n_run.py
   - tests/acceptance/test_ac1_sn2_xtb.py
   provenance:
-    last_slice: OPR.0.4.0.3
+    last_slice: 04-b0-lanczos
   review:
     reviewed_at: '2026-12-06T20:59:06+00:00'
     reviewed_by: audit:OPR.0.4.0.3

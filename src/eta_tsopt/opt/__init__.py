@@ -1,6 +1,12 @@
 """Optimizers and the objective they drive."""
 
 from eta_tsopt.opt.irc import IRCReport, IRCVerifier
+from eta_tsopt.opt.lanczos import (
+    LANCZOS_STOP_REASONS,
+    GeodesicLanczosRFO,
+    LanczosResult,
+    lanczos_lowest,
+)
 from eta_tsopt.opt.minimize import (
     FMAX_PHYSICAL,
     FMAX_SURFACE,
@@ -28,8 +34,10 @@ __all__ = [
     "FMAX_PHYSICAL",
     "FMAX_SURFACE",
     "IDPP_SEED_METHODS",
+    "LANCZOS_STOP_REASONS",
     "NEB_STOP_REASONS",
     "ClimbingImageNEB",
+    "GeodesicLanczosRFO",
     "GeodesicMinimizer",
     "GeodesicPRFOOptimizer",
     "IDPPBandInterpolator",
@@ -39,6 +47,7 @@ __all__ = [
     "IDPPSeed",
     "IRCReport",
     "IRCVerifier",
+    "LanczosResult",
     "MinimizeResult",
     "NEBResult",
     "Objective",
@@ -46,4 +55,5 @@ __all__ = [
     "find_ts_b1",
     "idpp_seed",
     "kabsch_align",
+    "lanczos_lowest",
 ]

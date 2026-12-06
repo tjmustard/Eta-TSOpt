@@ -10,7 +10,7 @@ intent: "Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hess
 depends_on: [OPR.0.4.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/lanczos.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_lanczos.py, tests/unit/test_lanczos_rfo.py, tests/unit/test_package.py]
@@ -321,11 +321,11 @@ Questions to reach 10: none open for this slice.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `lanczos.py`: the docstring (Lanczos 1950, Paige 1972, Baker 1986, Bofill 1994), constants,
+- [x] `lanczos.py`: the docstring (Lanczos 1950, Paige 1972, Baker 1986, Bofill 1994), constants,
   `LanczosResult`, `lanczos_lowest`, the two-path HVP, `GeodesicLanczosRFO`.
-- [ ] Exports.
-- [ ] `tests/unit/test_lanczos.py` (a)–(e), and `tests/unit/test_lanczos_rfo.py` (a)–(i).
-- [ ] Run the oracle, and report the new tests' time.
+- [x] Exports.
+- [x] `tests/unit/test_lanczos.py` (a)–(e), and `tests/unit/test_lanczos_rfo.py` (a)–(i).
+- [x] Run the oracle, and report the new tests' time.
 
 ## 4. The Negative Space (Constraints)
 
@@ -350,9 +350,9 @@ Questions to reach 10: none open for this slice.
 
 ## Proof contract
 
-- [ ] `tests/unit/test_lanczos.py` (a)–(e) and `tests/unit/test_lanczos_rfo.py` (a)–(i) pass.
-- [ ] Slices 01–03's tests and all existing unit tests still pass unchanged.
-- [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
+- [x] `tests/unit/test_lanczos.py` (a)–(e) and `tests/unit/test_lanczos_rfo.py` (a)–(i) pass.
+- [x] Slices 01–03's tests and all existing unit tests still pass unchanged.
+- [x] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
   `uv run ruff format --check .`, `uv run mypy`.
 
 ## Source material
