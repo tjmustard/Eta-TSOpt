@@ -19,6 +19,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-06 [field-note] (agent:hyper-execute, slice 04-b0-lanczos) Spec test 8(a) needs tol_abs=0, tol_rel=0 to reach the exact lowest eigenpair at max_iter=n: with the defaults Lanczos stops at residual ~1e-2|theta| and theta1 is off by ~1e-3 (n=12, 30). anchors: none
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.4.0.5) AC1 on slice 04 B0: sample 35/40 own 34/40 (matches prototype); calibration 166/200 + 198/200 = 0.9100 vs prototype 165 + 198 = 0.9075 (shipped B0 differs by one run); both clear the 0.75 bar, nothing tuned; two tests ~2.8 s. anchors: none
 
+- 2026-12-06 [lead] TJ answered Q4 (CI-NEB spring units) at release, verbatim: "Ha, as written" (advisor row qitem-20261206215250-fe15ac56). K_SPRING stays 0.1 Eh/Å² as built; no re-run needed. TJ approved v0.4.0 ("I approve Eta-TSOpt v0.4.0 readme changes"; "A: push main (Rec)"), and main was pushed to ba209f0.
+
 ## Errata (lead, mission close; the audited specs are left as written)
 
 - Resolve's prototype evidence P2/P2b/P2c (AC2 figures and "band fragile, 8/18") used an inverse Kabsch rotation and interpolated to a misaligned product. It is withdrawn and corrected by P2r in R1 (820d290). EVIDENCE.md marks it WRONG/WITHDRAWN. ADR-0031's original rationale ("band measured fragile") rested on it; R3 amended the body, and its standing is TJ's at the lore batch.
