@@ -24,6 +24,7 @@ from eta_tsopt.library import (
     hyb_label,
     parse_key,
 )
+from eta_tsopt.library.matcher import _pick_dihedral
 
 pytestmark = pytest.mark.usefixtures("no_network")
 
@@ -225,6 +226,75 @@ def test_key_invariance(name: str) -> None:
         a, b = sorted(descriptors(symbols, base, item.primitive.atoms))
         assert item.key.startswith(a) and item.key.endswith(b)
         assert parse_key(item.key).kind == "bond"
+
+
+def _graph_with_hydrogens(
+    heavy_edges: list[tuple[int, int]], hydrogens: dict[int, int], first_h: int
+) -> tuple[list[tuple[int, int]], int]:
+    """Append hydrogen edges to a heavy-atom edge list; return the edges and the atom count."""
+    edges = list(heavy_edges)
+    n = first_h
+    for carbon, count in hydrogens.items():
+        for _ in range(count):
+            edges.append((carbon, n))
+            n += 1
+    return edges, n
+
+
+def _pick_under_permutations(
+    edges: list[tuple[int, int]],
+    desc: list[str],
+    forming: tuple[int, int],
+) -> tuple[set[str], tuple[int, ...] | None]:
+    """Pick the dihedral across ``forming`` for 50 seeded renumberings; return keys, first atoms."""
+    n = len(desc)
+    rng = np.random.default_rng(SEED)
+    keys: set[str] = set()
+    identity_atoms: tuple[int, ...] | None = None
+    for trial in range(51):
+        perm = list(range(n)) if trial == 0 else [int(v) for v in rng.permutation(n)]
+        adj: list[set[int]] = [set() for _ in range(n)]
+        for a, b in edges:
+            adj[perm[a]].add(perm[b])
+            adj[perm[b]].add(perm[a])
+        renamed = [""] * n
+        for old, new in enumerate(perm):
+            renamed[new] = desc[old]
+        pick = _pick_dihedral(adj, adj, renamed, perm[forming[0]], perm[forming[1]])
+        assert pick is not None
+        keys.add(pick[1])
+        if trial == 0:
+            identity_atoms = pick[0]
+    return keys, identity_atoms
+
+
+def test_dihedral_pick_is_numbering_independent() -> None:
+    """The dihedral key across a forming bond does not depend on atom numbering (replan R2)."""
+    # Norbornene from cyclopentadiene (C1-C5, C5 the CH2) + ethylene (C6, C7); atom 0 is unused.
+    edges, n = _graph_with_hydrogens(
+        [(1, 2), (2, 3), (3, 4), (4, 5), (5, 1), (6, 7), (1, 6), (4, 7)],
+        {1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 2},
+        first_h=8,
+    )
+    desc = ["X_none_cn0", *["C_sp2_cn3"] * 4, "C_sp3_cn4", "C_sp2_cn3", "C_sp2_cn3"]
+    desc += ["H_s_cn1"] * (n - len(desc))
+    # The smallest cycle through (1, 6) has 5 atoms and runs through the CH2 bridge.
+    for forming in ((1, 6), (4, 7)):
+        keys, _ = _pick_under_permutations(edges, desc, forming)
+        assert keys == {"C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp3_cn4"}
+
+    # The Diels-Alder graph: cyclohexene ring C0-C5 with its hydrogens.
+    edges, n = _graph_with_hydrogens(
+        [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0)],
+        {0: 2, 1: 1, 2: 1, 3: 2, 4: 2, 5: 2},
+        first_h=6,
+    )
+    desc = ["C_sp2_cn3"] * 6 + ["H_s_cn1"] * (n - 6)
+    golden = "C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3"
+    for forming, atoms in (((0, 5), (1, 0, 5, 4)), ((3, 4), (2, 3, 4, 5))):
+        keys, identity_atoms = _pick_under_permutations(edges, desc, forming)
+        assert keys == {golden}
+        assert identity_atoms == atoms
 
 
 # ----------------------------------------------------------------- rejection and tables

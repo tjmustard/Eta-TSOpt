@@ -136,21 +136,75 @@ def _adjacency(n: int, edges: frozenset[Edge]) -> list[set[int]]:
     return adj
 
 
-def _ring_tag(adj: Sequence[set[int]], i: int, j: int) -> str:
-    """Return the tag of the smallest cycle through bond (i, j): a BFS path that avoids the bond."""
-    seen = {i: 0}
-    queue = deque([i])
+def _distances(
+    adj: Sequence[set[int]], start: int, *, skip_bond: Edge | None = None, skip: Sequence[int] = ()
+) -> dict[int, int]:
+    """Return BFS edge counts from ``start``, avoiding one bond and/or some atoms."""
+    seen = {start: 0}
+    queue = deque([start])
     while queue:
         u = queue.popleft()
         for w in sorted(adj[u]):
-            if {u, w} == {i, j} or w in seen:
+            if w in seen or w in skip or (skip_bond is not None and {u, w} == set(skip_bond)):
                 continue
             seen[w] = seen[u] + 1
             queue.append(w)
-    if j not in seen:
+    return seen
+
+
+def _ring_size(adj: Sequence[set[int]], i: int, j: int) -> int | None:
+    """Return the size of the smallest cycle through bond (i, j), or ``None`` if there is none."""
+    path = _distances(adj, i, skip_bond=(i, j)).get(j)
+    return None if path is None else path + 1
+
+
+def _ring_tag(adj: Sequence[set[int]], i: int, j: int) -> str:
+    """Return the tag of the smallest cycle through bond (i, j): a BFS path that avoids the bond."""
+    size = _ring_size(adj, i, j)
+    if size is None:
         return "acyclic"
-    size = seen[j] + 1
     return f"ring{size}" if size < _MAX_RING else "ring7plus"
+
+
+def _pick_dihedral(
+    adj_union: Sequence[set[int]],
+    adj_product: Sequence[set[int]],
+    desc: Sequence[str],
+    i: int,
+    j: int,
+) -> tuple[tuple[int, ...], str] | None:
+    """Pick the dihedral (k, i, j, m) a forming bond (i, j) couples, or ``None``.
+
+    With s the size of the smallest cycle through (i, j) in the union graph, a candidate has k a
+    product neighbour of i other than j and m one of j other than i, k != m, and the shortest
+    k-m path in the union graph with i and j removed has exactly s - 3 edges: k, i, j and m lie
+    on a smallest cycle. Of the candidates the one with the smallest canonical key wins, then the
+    smallest atom tuple in the key's orientation. The key therefore does not depend on atom
+    numbering. A bond with no cycle, a 3-ring, or no candidate gives ``None``.
+
+    Args:
+        adj_union: Adjacency of the reactant-and-product graph.
+        adj_product: Adjacency of the product graph.
+        desc: The descriptor string of every atom.
+        i: First atom of the forming bond.
+        j: Second atom of the forming bond.
+
+    Returns:
+        ``(atoms in the key's orientation, key)``, or ``None``.
+    """
+    size = _ring_size(adj_union, i, j)
+    if size is None or size < 4:
+        return None
+    best: tuple[str, tuple[int, ...]] | None = None
+    for k in adj_product[i] - {j}:
+        reach = _distances(adj_union, k, skip=(i, j))
+        for m in adj_product[j] - {i}:
+            if k == m or reach.get(m) != size - 3:
+                continue
+            atoms, key = _oriented((k, i, j, m), (desc[k], desc[i], desc[j], desc[m]))
+            if best is None or (key, atoms) < best:
+                best = (key, atoms)
+    return None if best is None else (best[1], best[0])
 
 
 @dataclass(frozen=True)
@@ -221,12 +275,10 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
     The bonds are the forming and the breaking ones. Each pair of active bonds that share exactly
     one atom c, with outer atoms o1 and o2, couples the angle (o1, c, o2) unless (o1, o2) is
     bonded in the union of the two graphs (a closed triangle). Each forming bond whose ring tag is
-    ``ring4`` or larger couples one dihedral (k, i, j, m): k runs over the sorted product
-    neighbours of i other than j, m over those of j other than i, k != m, and the first pair whose
-    bonds (k, i) and (m, j) both lie in a ring of the union graph is taken. (The spec names only
-    (k, i); without (m, j) a hydrogen on j that sorts first would be picked, and the key would
-    depend on the atom numbering.) Angle and dihedral keys are in the orientation
-    ``schema.canonical_order`` gives.
+    ``ring4`` or larger couples at most one dihedral (k, i, j, m) on a smallest cycle through it,
+    the one with the smallest canonical key (see ``_pick_dihedral``), so the key does not depend
+    on atom numbering. Angle and dihedral keys are in the orientation ``schema.canonical_order``
+    gives.
 
     A descriptor reads ``{elem}_{hyb}_cn{cn}`` with ``cn`` counted in the reactant. A bond key is
     ``{A}--{action}:{ring}--{B}`` with the descriptors sorted as strings and the ring tag taken
@@ -285,22 +337,10 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
     for i, j in forming:
         if ring_of[(i, j)] in ("acyclic", "ring3"):
             continue
-        pick = next(
-            (
-                (k, m)
-                for k in sorted(adj_p[i] - {j})
-                for m in sorted(adj_p[j] - {i})
-                if k != m
-                and _ring_tag(adj_u, k, i) != "acyclic"
-                and _ring_tag(adj_u, m, j) != "acyclic"
-            ),
-            None,
-        )
-        if pick is None:
-            continue
-        k, m = pick
-        atoms, key = _oriented((k, i, j, m), (desc[k], desc[i], desc[j], desc[m]))
-        dihedral_atoms[atoms] = _active("dihedral", atoms, key, None)
+        pick = _pick_dihedral(adj_u, adj_p, desc, i, j)
+        if pick is not None:
+            atoms, key = pick
+            dihedral_atoms[atoms] = _active("dihedral", atoms, key, None)
 
     return ReactionDiff(
         forming=forming,
