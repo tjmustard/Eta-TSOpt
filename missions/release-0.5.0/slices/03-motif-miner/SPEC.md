@@ -10,7 +10,7 @@ intent: "Add miner.py and its CLI: deterministic MotifEntry statistics (median, 
 depends_on: [OPR.0.5.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/miner.py, src/eta_tsopt/library/__main__.py, pyproject.toml, uv.lock, tests/unit/test_motif_miner.py]
@@ -157,10 +157,10 @@ The output is byte-deterministic and holds statistics and provenance only. Also 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `pyproject.toml` (the extra and the dev group), `uv lock`, the dev licence gate.
-- [ ] `miner.py`: readers, `mine`, the CLI.
-- [ ] Write `tests/unit/test_motif_miner.py`.
-- [ ] Run the targeted tests, then the oracle, then `tools/licence_gate.py --profile dev`.
+- [x] `pyproject.toml` (the extra and the dev group), `uv lock`, the dev licence gate.
+- [x] `miner.py`: readers, `mine`, the CLI.
+- [x] Write `tests/unit/test_motif_miner.py`.
+- [x] Run the targeted tests, then the oracle, then `tools/licence_gate.py --profile dev`.
 
 ## 4. The Negative Space (Constraints)
 

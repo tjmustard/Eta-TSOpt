@@ -19,12 +19,16 @@ dependencies = [
     "networkx>=3.2",
 ]
 
+[project.optional-dependencies]
+mining = ["h5py>=3.10"]
+
 [dependency-groups]
 dev = [
     "pytest",
     "ruff",
     "mypy",
     "types-PyYAML",
+    "h5py>=3.10",
 ]
 
 [tool.hatch.build.targets.wheel]
