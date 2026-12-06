@@ -6,7 +6,7 @@ status: active
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
-intent: "Add AC1 (Q1-A): B0 from 20 seeded random starts per Muller-Brown saddle with zero Hessian calls, no convergence away from a saddle, at least 30 of 40 reaching a saddle and both reached, plus a 200-per-saddle calibration test."
+intent: "Add AC1 (TJ: Q1-A): B0 from 20 seeded random starts (radius 0.4, unitless) per Muller-Brown saddle with zero Hessian calls, no convergence away from a saddle, at least 30 of 40 reaching a saddle and both reached, plus a 200-per-saddle calibration test."
 depends_on: [OPR.0.4.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
@@ -25,7 +25,8 @@ hacf_legacy_order: null
 ## Intent
 
 Add AC1 as a light unit test. B0 (`GeodesicLanczosRFO`) runs from 20 seeded random starts in the
-0.4 disk around each Müller-Brown saddle. It must:
+disk of radius 0.4 around each Müller-Brown saddle. Müller-Brown is unitless, so the radius is 0.4,
+not 0.4 Å. It must:
 - make zero Hessian calls;
 - never report convergence away from a tabulated saddle;
 - reach a saddle in at least 30 of 40 runs, reaching both saddles.
@@ -36,9 +37,12 @@ Q1-A.
 **Ledger node:** `saddle_search` (tests only). The design annex is
 `missions/release-0.4.0/SPEC.md` §5.8 and §8 AC1. Everything needed is restated here.
 
-**Open question (Q1, row `qitem-20261206193730-db451963f2980667`).** This slice is compiled on Q1-A.
-If TJ answers B (strict, own saddle) or C (≥ 90 %), only this slice replans. If the measured rate is
-below his threshold, that goes back to him (F11), never to a seed change.
+**TJ's decision (Q1).** Row `qitem-20261206193730-db451963f2980667`, relayed by
+`qitem-20261206202521-1c55cc39`, 12-06 ~19:40Z, verbatim: **"A: ≥75% any saddle (Rec)"**. This
+matches the compile.
+- **The advisor's note (in the question TJ saw):** Müller-Brown is unitless, so write the radius as
+  0.4, not 0.4 Å. Replan R2 applies that wording here and in the mission. Nothing else changes.
+- **A measured rate below his threshold** goes back to him (F11), never to a seed change.
 
 ## 1. The Confidence Mandate
 
@@ -53,10 +57,9 @@ below his threshold, that goes back to him (F11), never to a seed change.
 The prototype ran the 400 calibration runs in 2 s.
 
 **What holds it below 10.**
-- Q1 is OPEN (compiled on A).
 - The shipped B0 is slice 04's, not the prototype.
 
-Questions to reach 10: Q1 (already on its row).
+Questions to reach 10: none open.
 
 ## Mini-requirements
 
@@ -99,7 +102,7 @@ Questions to reach 10: Q1 (already on its row).
 - **Clean room.** **DO NOT** inspect, read, list, grep, copy or reference anything under
   `~/Documents/GitHub/Eta_Scripts/`, nMAP or TJ's thesis code, or ask any seat or tool to.
 - **The pins.**
-  - **DO NOT** change the seeds (20261206, 1), the counts (20, 200), the 0.4 disk, the 1e-3 saddle
+  - **DO NOT** change the seeds (20261206, 1), the counts (20, 200), the radius 0.4 (unitless), the 1e-3 saddle
     tolerance, the 30/40 or the 0.75 threshold.
   - **DO NOT** assert the own-saddle rate.
   - **A measured miss is not tuned away.** If a threshold fails with slice 04's B0, stop and report
@@ -132,7 +135,7 @@ N/A (non-visual slice).
 
 ## Status
 
-- compiled
+- compiled (wording replan R2)
 
 ## Dependencies
 

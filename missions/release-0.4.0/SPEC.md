@@ -26,7 +26,7 @@ Add the two blind literature baselines. **B0**, `GeodesicLanczosRFO`, is a Hessi
 > - **§5 is the design annex.** Every slice is compiled from it. A builder who finds a slice silent
 >   on a point reads §5.
 > - **Findings.** Each one's decision is in §2.3, keyed `F1`–`F21`.
-> - **TJ's open questions.** Q1–Q4 are OPEN. The mission is compiled on the recommended answers.
+> - **TJ's questions.** Q1, Q2 and Q3 are answered (Q1 A, Q2 A, Q3 C) and applied by replans R1 and R2 (§2.4). Q4 is OPEN and gates nothing.
 >   §2.2 names the one slice each other answer would replan.
 > - **Prototype.** Resolve's throwaway prototypes are in `~/.hacf/ts-hacf/drafts/release-0.4.0/proto/`
 >   (`EVIDENCE.md`), summarised in §5.12. The drafts are preserved beside it.
@@ -75,10 +75,10 @@ prototyped (§5.12):
   35/40. On a 21- and a 39-dimensional bath it converges with partial Krylov spaces.
 
 **What holds it below 10.**
-- Q1–Q4 are OPEN with TJ (away until 12-12). Each touches one slice (§2.2).
+- Q4 is OPEN with TJ and gates nothing. Q1–Q3 are answered and applied (§2.2, §2.4).
 - The prototypes are not the shipped code.
 
-Questions needed to reach 10: Q1, Q2, Q3 (Q4 gates nothing). They are already on rows; none is new.
+Questions needed to reach 10: none open that gates a slice (Q4 gates nothing). Q1–Q3 are answered (§2.2).
 
 ### 2.1 The person's decisions (binding for this mission; quoted)
 
@@ -106,9 +106,9 @@ answer reopens. The other slices stand under every answer.
 
 | Q | Decision | Row | Compiled as | A non-Rec answer replans |
 |---|---|---|---|---|
-| Q1 | The AC1 Müller-Brown reading | `qitem-20261206193730-db451963f2980667` | **A (Rec):** 20 seeded starts per saddle in the 0.4 disk. **Pass:** zero Hessian calls; no `converged=True` run away from both tabulated saddles; ≥ 75 % of the 40 runs reach a saddle; both saddles reached. The own-saddle rate is printed. | **B (strict) or C (≥ 90 %): slice 05 only.** <br>• B fails by measurement (§5.12 P3: own-saddle 82 % and 90 %). <br>• C fails the pinned seed (35/40 = 87.5 %; seeds 1–3: 37–38/40). <br>Either way the replan changes AC1's assertion and constants only, and returns to TJ if the measured rate is below his threshold (F11). |
+| Q1 | The AC1 Müller-Brown reading | `qitem-20261206193730-db451963f2980667` | **ANSWERED: "A: ≥75% any saddle (Rec)"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202521-1c55cc39`). It matches the compile: 20 seeded starts per saddle in a disk of **radius 0.4 (Müller-Brown is unitless: 0.4, not 0.4 Å, per the advisor's note)**. **Pass:** zero Hessian calls; no `converged=True` run away from both tabulated saddles; ≥ 75 % of the 40 runs reach a saddle; both saddles reached. The own-saddle rate is printed. | Settled. R2 (§2.4) changed only the radius wording in slice 05. A measured rate below 75 % goes back to TJ (F11). |
 | Q2 | The AC2 Diels-Alder fixture | `qitem-20261206193732-cc66615dd9ac518a` | **ANSWERED: "A: swapped-H case (Rec)"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202523-a8e14e45`, with the advisor's caveat "AC2 proves no collision only"). <br>**Replan R1 (§2.4):** the figures he saw came from an inverted-Kabsch prototype. The swapped map is now all four CH2 pairs reversed, which is his question's wording, because C3 alone overlaps only at some seeds. Linear 0.441 Å, IDPP 1.722 Å. <br>The correction was sent as `update-for-tj` `qitem-20261206202845-49170f33a3a65a57`. | **B or C: slice 02 only.** Corrected fact for B: the nearest-H map's linear minimum is 1.151 Å (not 1.296), seed-independent. |
-| Q3 | Where B0's HVP displaces | `qitem-20261206193733-a8c9515fea2648e0` | **A (Rec):** Cartesian central difference along d = B⁺U_r u, mapped back with the curvature term (§5.3). | **B or C: slice 04 only.** The HVP function and US-002's tolerance change; the Lanczos, the model and the loop do not. The red team recommends against C (F14). |
+| Q3 | Where B0's HVP displaces | `qitem-20261206193733-a8c9515fea2648e0` | **ANSWERED: "C: B, fall back to A"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202525-1b5b575f`). Not the Rec; the red team advised against it (F14); his call stands. <br>**Replan R2 (§2.4, §5.3):** each product displaces in the weighted internals (ε = 1e-4), taking B⁺ at each displaced point. If either back-transformation fails, that product alone uses the Cartesian path (A). There is no ε/2 retry. Both paths are logged per product (`hvp_paths`, `n_hvp_fallbacks`), and both are tested, including a forced failure. They agree within 1e-5 relative (measured ≤ 1.8e-6, P5). | Settled. Slice 04 only, as compiled. |
 | Q4 | k_spring 0.1 Ha/Å² or eV/Å² | `qitem-20261206194431-eb007997566b0cdc` | **A (Rec):** `K_SPRING = 0.1` Eh/Å², a constructor argument. | **B: slice 03's default only** (one constant), plus an AC3 re-run. AC3 passes with either value (§5.12 P1: 2.51e-3 vs 2.66e-3 Å). C ships A. **Gates nothing.** |
 
 **No new question for TJ.** F4 (AC3 vs the P-RFO's collinear weakness) is not his:
@@ -138,20 +138,21 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 | F11 | medium | **Resolved.** <br>• **Measured on B0 itself** (§5.12 P3, P4): 90.75 % of 400 starts reach a saddle, and the pinned 40-run sample gives 35/40. <br>• **Durable.** Slice 05 adds a calibration test: 200 starts per saddle (rng 1), rates printed, ≥ 75 % asserted. <br>• **No goal-post move.** If the built B0 measures below TJ's threshold, that goes back to TJ, never to a seed change. The seeds are fixed in this spec. | §8 AC1, slice 05 |
 | F12 | medium | **Resolved.** The full `find_ts_b1` signature and its defaults, the `converged` semantics, and `diagnostics["neb"]` as scalars and lists only (exact keys, §5.6). | §5.6, slice 03 |
 | F13 | medium | **Resolved.** <br>• **Weight:** w = d⁻⁴ on the **current** distance, differentiated (Smidstrup's form). The analytic gradient is checked against central differences. <br>• **Near-coincident atoms:** a linear image with a pair < 1e-3 Å is perturbed by 1e-2 Å along a seeded direction before L-BFGS, and recorded in `perturbed_images`. <br>• **Identical endpoints** (aligned RMSD < 1e-8 Å) raise `ValueError`. <br>• **NEB tangent of zero length:** the central difference R_{i+1} − R_{i−1}, else the previous tangent. <br>• **Alignment:** a new public `kabsch_align` returns rotated coordinates. | §5.5, US-006, slice 01 |
-| F14 | medium | **Resolved for v0.4.0 (parameters exposed); real-calculator tuning out of scope.** <br>• `hvp_epsilon` (1e-4 Å) and `lanczos_tol_abs` (1e-4) are constructor arguments. `lanczos_residual` is reported per step. <br>• The xtb noise floor (σ/ε ≈ 1e-2) is a documented known limit in §7 R4. <br>• Tuning on noisy calculators is the v0.9.3 benchmark's, because v0.4.0 runs analytic surfaces only. | §5.3, §7 R4 |
+| F14 | medium | **Resolved for v0.4.0 (parameters exposed); real-calculator tuning out of scope.** <br>• `hvp_epsilon` (1e-4, weighted internal), `hvp_epsilon_cartesian` (1e-4 Å, fallback) and `lanczos_tol_abs` (1e-4) are constructor arguments (R2). `lanczos_residual` is reported per step. <br>• The xtb noise floor (σ/ε ≈ 1e-2) is a documented known limit in §7 R4. <br>• Tuning on noisy calculators is the v0.9.3 benchmark's, because v0.4.0 runs analytic surfaces only. | §5.3, §7 R4 |
 | F15 | low | **Resolved: the handoff's per-image 2-norm.** <br>• Climbing starts when max over interior images of ‖F⊥,i‖₂ < 0.15 eV/Å. <br>• The band's final test is the climbing image's largest component (the package's `fmax` convention). <br>• Prototype with the 2-norm: CI 2.4e-3 to 2.7e-3 Å from the saddle. | §5.6 |
-| F16 | low | **Resolved.** §5 states each unit. <br>• The HVP step is 1e-4 **Å Cartesian** (Q3-A), not the handoff's internal ε. <br>• The Lanczos residual is in Eh per (weighted internal unit)². <br>• IDPP `gtol` is in Å⁻³. | §5.3, §5.5 |
+| F16 | low | **Resolved.** §5 states each unit. <br>• The HVP step is 1e-4 in **weighted internal units**, the handoff's ε (TJ's Q3-C, R2). The per-product fallback is 1e-4 **Å Cartesian**. <br>• The Lanczos residual is in Eh per (weighted internal unit)². <br>• IDPP `gtol` is in Å⁻³. | §5.3, §5.5 |
 | F17 | low | **Resolved.** The curvature term comes from the public `coords.hessian_to_internal(x, zeros, g)`, computed once per macro-step. Nothing in `lanczos.py` calls a private coordinate method. | §5.3 |
 | F18 | low | **Resolved.** <br>• `generate.py` pins the recipe (§5.7): RDKit ETKDG seed 20261206, MMFF, and the placement. <br>• Each XYZ comment line records the RDKit version, the seed, the map and the swapped CH2s (C0,C3,C4,C5; R1). <br>• `bonds.json` holds both bond graphs, and a test re-derives them from the XYZ with RDKit. | §5.7, slice 02 |
 | F19 | low | **Resolved.** `np.array_equal` on `path` and `energies_eh` for serial vs thread (US-008), and vs process in the smoke test. | slice 03 |
 | F20 | low | **Resolved.** The prototypes live in `proto/`, and the AC2 figures are reproduced there (P2). Slice 02's builder regenerates the fixture and reports the figures. | §5.12, slice 02 |
-| F21 | low | **Resolved.** Each constraint is in §6 and tested where observable: <br>• B0 tests use a calculator that **raises** on `hessian=True`; <br>• no primitive rebuild between an HVP's two displacements (moot under Q3-A, which displaces in Cartesian); <br>• NEB endpoints bit-identical; <br>• tests write only under `tmp_path`; <br>• no host markers in the new tests. | §6, slices 03, 04 |
+| F21 | low | **Resolved.** Each constraint is in §6 and tested where observable: <br>• B0 tests use a calculator that **raises** on `hessian=True`; <br>• no primitive rebuild between a macro-step's build and its HVPs, which is live under Q3-C (R2). It is tested by a `build`-counting wrapper (slice 04, 9(a6)); <br>• NEB endpoints bit-identical; <br>• tests write only under `tmp_path`; <br>• no host markers in the new tests. | §6, slices 03, 04 |
 
 ### 2.4 Replans
 
 | R | Slice | Trigger | Change | Evidence | Commit trailer |
 |---|---|---|---|---|---|
 | R1 | 02-ac2-diels-alder (OPR.0.4.0.2) | The builder's stop (`qitem-20261206202128-d083f009`): the figures did not reproduce (swapped C3 linear 1.446 Å; nearest ratio 7.40). Cause: resolve's P2 prototype `kabsch()` applied V D Uᵀ, the inverse rotation for row vectors. A second difference: it interpolated towards that misaligned product, not `kabsch_align` on all atoms. | <br>• **Fixture:** the swapped map is all four CH2 pairs reversed (TJ's "A", in his question's words). The C3-only swap overlaps only at some seeds (bimodal), so it is not principled. <br>• **AC2:** asserts collision-free only, and states the advisor's caveat in the test docstrings. The ratio bound ≤ 6 is replaced by regression guards at 1.1 × the 31-seed maximum, rounded up to 0.5 (nearest 8.5, swapped 10.5). <br>• **§5.7, §5.12, §7 R2/R8, §8 AC2** updated; §5.5 (slice 01, audited) left as is. <br>• **For the lead (not this slice):** §5.5's and ADR-0031's "band measured fragile" is withdrawn (P2r). The band converges on the nearest map (ratio ≈ 1.5), while the shipped independent images jump (ratio 7.4). Changing IDPP would be a new slice. <br>• **Other evidence:** P1 (AC3), P3 and P4 (B0/AC1) never used the faulty Kabsch and are unaffected. | `proto/EVIDENCE.md` P2r; `p2r_sweep.py`, `p2r_reversed_sweep.out`, `p2r_diagnose.out`, `p2r_band.out` | `HACF-Replan-Of: OPR.0.4.0.2` |
+| R2 | 04-b0-lanczos (OPR.0.4.0.4); 05-ac1-mb (OPR.0.4.0.5), wording only | TJ's answers (12-06 ~19:40Z). Q3 = **"C: B, fall back to A"** (relay `qitem-20261206202525-1b5b575f`), not the Rec. Q1 = **"A: ≥75% any saddle (Rec)"** (relay `qitem-20261206202521-1c55cc39`), with the advisor's note to write the radius as 0.4, not 0.4 Å. Lead row `qitem-20261206202701-37c1e7e0`. | **Slice 04: the HVP.** <br>• Internal first, at ε = 1e-4 weighted, taking B⁺ at each displaced point. Both back-transforms run before any gradient. <br>• A per-product Cartesian fallback (the old A), with no ε/2 retry. <br>• `hvp_paths` and `n_hvp_fallbacks`; the constant `HVP_EPSILON_CARTESIAN` and the argument `hvp_epsilon_cartesian`. <br>• F21's no-rebuild rule specified and tested. <br>• US-002 tests both paths, their agreement within 1e-5 relative, and a forced failure (one side, both sides, in a run). <br>**Slice 05:** the radius is written as 0.4 (unitless). <br>**Unchanged:** the Lanczos, the model, the loop and the verdicts. <br>**Annex:** §2.2, §2.3 (F14, F16, F21), §5.1, §5.3, §5.4, §5.12 P5, §5.13 T1/T8, §7 R1/R3, §8 AC1 and US-002. ADR-0028 amended (PROPOSED). | `proto/p5_hvp_internal.py`, `.out`; `EVIDENCE.md` P5 | `HACF-Replan-Of: OPR.0.4.0.4` |
 
 ## 3. Scope
 
@@ -193,7 +194,7 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 | ID | User Story | Acceptance Criteria | Priority | Slice |
 |---|---|---|---|---|
 | US-001 | Lanczos lowest pair | **`lanczos_lowest(matvec, v0, *, max_iter, tol_abs, tol_rel)`** returns a `LanczosResult` (§5.3). <br>• **Random symmetric matrices** (n ≤ 30, seeded, gapped): at full dimension, θ₁ matches `eigvalsh` to 1e-8 and \|v·v_exact\| > 1 − 1e-8. <br>• **An exact-eigenvector start** breaks down in 1 iteration (`converged`, residual 0). <br>• **A degenerate λ_min** still converges to it. <br>• **A partial space** (max_iter 4 < n = 30) gives θ₁ ≥ λ₁ − 1e-12 (an upper bound) and θ₂ ≥ λ₂ − 1e-12. <br>• A zero, non-finite or wrongly shaped `v0` raises `ValueError`. | must | 04 |
-| US-002 | Hessian-free HVP | **The HVP** (Q3-A) agrees with `U_rᵀ hessian_to_internal(x, H_exact, g) U_r · u` to 1e-5 relative. <br>• **Surfaces:** LEPS (`GeodesicInternals`, bent) and MB (`CartesianCoordinates(1, False)`). <br>• **Cost:** exactly 2 gradient calls per product, and 0 Hessian calls. | must | 04 |
+| US-002 | Hessian-free HVP | **The HVP (TJ's Q3-C, R2):** internal first, with a per-product Cartesian fallback. Both paths agree with `U_rᵀ hessian_to_internal(x, H_exact, g) U_r · u`, and with each other, to 1e-5 relative (P5: ≤ 1.7e-6). <br>• **Surfaces:** LEPS bent and a Morse-7 cluster (`GeodesicInternals`, rotation-invariant), and MB (`CartesianCoordinates(1, False)`). <br>• **Forced back-transform failure:** the Cartesian path, with no ε/2 retry. <br>• **Logged:** `hvp_paths` and `n_hvp_fallbacks`. <br>• **Cost:** exactly 2 gradient calls per product, and 0 Hessian calls. <br>• **F21:** no rebuild during a macro-step's HVPs. | must | 04 |
 | US-003 | B0 search | **`GeodesicLanczosRFO(coords, …).optimize(objective, x0)`** returns a `TSResult`: <br>• `method_used="lanczos_rfo"`, `tier_used="none"`, `n_hess_calls == 0`; <br>• the §5.4 diagnostics; <br>• `stop_reason ∈ LANCZOS_STOP_REASONS`. <br>**Failures:** a calculator or coordinate failure never raises; it gives `converged=False` with its reason and the last good point. <br>**Tests:** F1 bath; F2 eigenvector; F10 rollback. | must | 04 |
 | US-004 | Honest verdicts | **`converged=True`** iff `gmax ≤ fmax` and θ₁ < 0 at that point, with no proven index ≥ 2. <br>• A converged θ₁ ≥ 0 at `gmax ≤ fmax` gives `not_a_saddle`. <br>• θ₂ < 0 gives `higher_order_saddle`. <br>• **Tests:** bowl → `not_a_saddle`; index-2 origin → `higher_order_saddle`. | must | 04 |
 | US-005 | AC1 | Müller-Brown random starts (§8 AC1; Q1-A), plus the 200-per-saddle calibration (F11). | must | 05 |
@@ -221,11 +222,14 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 ### 5.1 Units and conventions
 - **Units.** Everything is in Å, Hartree, Eh/Å and Eh/Å² (ADR-0006).
   - `HARTREE_EV` from `eta_tsopt.units` converts the handoff's eV thresholds once.
-  - Müller-Brown is one particle with 1 Å and 1 Eh, so "0.4 Å" is 0.4 surface units, and its
+  - Müller-Brown is unitless: one particle, with lengths read as Å and energies as Eh by convention.
+    The handoff's "0.4 Å" start radius is written **0.4** (TJ's Q1 relay, R2), and its
     `fmax` is `FMAX_SURFACE` (1e-4).
 - **Constants** (module level, `Final`):
   - **`lanczos.py`:**
-    - `HVP_EPSILON = 1e-4` Å, the Cartesian step;
+    - `HVP_EPSILON = 1e-4` weighted internal units, the primary step (Q3-C, R2);
+    - `HVP_EPSILON_CARTESIAN = 1e-4` Å, the per-product fallback step;
+    - `HVP_PATHS = ("internal", "cartesian")`;
     - `MAX_LANCZOS = 6` products per macro-step;
     - `LANCZOS_TOL_REL = 1e-2`;
     - `LANCZOS_TOL_ABS = 1e-4` Eh per (weighted internal unit)²;
@@ -265,13 +269,30 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
   - `gmax = max|bᵀ U_r g_r|`, the P-RFO's measure;
   - C_r = U_rᵀ `coords.hessian_to_internal(x, zeros(3N, 3N), g)` U_r, the curvature term through the
     public API (F17), once per macro-step.
-- **The HVP (Q3-A, OPEN).** For a reduced u:
-  - d = T u, h = ‖d‖, d̂ = d/h;
-  - A u = U_rᵀ b⁺ᵀ [(g(x + ε d̂) − g(x − ε d̂)) · h/(2ε)] + C_r u, with ε = `hvp_epsilon` (Å,
-    Cartesian; F16);
-  - exactly 2 `objective.at` calls, never `hessian=True`, and no back-transformation, so it cannot
-    fail on coordinates;
-  - it equals U_rᵀ H_q U_r u with H_q = b⁺ᵀ(H_x − K)b⁺ (ADR-0007) to O(ε²).
+- **The HVP (TJ's Q3-C: internal first, Cartesian fallback; replan R2).** For a reduced u (length
+  `rank`), with n = ‖u‖ and û = u/n:
+  - **The non-redundant projection.** The weighted internal direction is δ = U_r û, which lies in
+    range(b) by construction. No full-length internal vector is displaced.
+  - **The internal path** (the handoff's formula; ε = `hvp_epsilon`, weighted internal units):
+    - r± = `coords.step_cartesian(x, ±ε δ / coords.weights)`, **both before any gradient call**;
+    - if both converged, A u = n · U_rᵀ (b⁺(r₊.x)ᵀ g(r₊.x) − b⁺(r₋.x)ᵀ g(r₋.x)) / (2ε), with
+      b⁺ = `coords.b_pinv` **at each displaced point**. That carries the curvature term, so no C_r is
+      added.
+  - **The fallback, for that product only,** when either side has `converged` False:
+    - d = T u, h = ‖d‖, d̂ = d/h;
+    - A u = U_rᵀ b⁺ᵀ [(g(x + ε_c d̂) − g(x − ε_c d̂)) · h/(2ε_c)] + C_r u, with ε_c =
+      `hvp_epsilon_cartesian` (Å).
+    - **No ε/2 retry.** The failed attempt spent no gradient calls, and it is counted in
+      `n_hvp_fallbacks`.
+  - **Every product** costs exactly 2 `objective.at` calls and never `hessian=True`. Its path is
+    logged in `hvp_paths`.
+  - **F21.** No `coords.build` happens between a macro-step's build and its last HVP.
+  - **Accuracy** (P5, ε = 1e-4). Both paths equal U_rᵀ H_q U_r u, with H_q = b⁺ᵀ(H_x − K)b⁺
+    (ADR-0007), to O(ε²): internal ≤ 1.7e-6 and Cartesian ≤ 3.3e-7 relative on rotation-invariant
+    surfaces. The stated agreement tolerance is 1e-5.
+    - **Rejected:** holding B⁺ at the base point. It misses K (0.40 and 0.052).
+    - **Not a test surface for the internal path:** a non-rotation-invariant energy in internals
+      (7–12 % floor).
 - **`lanczos_lowest(matvec, v0, *, max_iter, tol_abs=LANCZOS_TOL_ABS, tol_rel=LANCZOS_TOL_REL)`.**
   - **The iteration.** Lanczos with full reorthogonalisation (classical Gram-Schmidt, twice) on
     q₁ = v0/‖v0‖. After product k it forms the tridiagonal T_k, θ = `eigh(T_k)`, and the Ritz
@@ -303,7 +324,7 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
     [0.75, 1.25], on predicted = g_r·s + ½ sᵀH_r′s.
   - **The move.** `coords.step_cartesian(x, U_r step / coords.weights)`, counting unconverged
     back-transformations in `backtransform_fallbacks`.
-- **Noise (F14).** `hvp_epsilon` and `lanczos_tol_abs` are constructor arguments. The analytic
+- **Noise (F14).** `hvp_epsilon`, `hvp_epsilon_cartesian` and `lanczos_tol_abs` are constructor arguments. The analytic
   surfaces need neither changed.
 
 ### 5.4 B0: verdicts, guard, results (US-003, US-004; F3, F7, F10)
@@ -329,8 +350,10 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 - **Diagnostics.** `base_diagnostics(…)` (with `n_hessian_refreshes=0`) plus:
   - **Per macro-step lists:** `lambda_min` (θ₁), `lambda_2` (θ₂ or nan), `lanczos_iterations`,
     `lanczos_converged`, `lanczos_residual`, `n_hvp_gradient_calls`, `mode_overlap` (|c_k·c_{k−1}|
-    in Cartesian; a jump at a degenerate λ is expected) and `min_singular_value`.
-  - **Scalars:** `n_rejected`, `initial_hessian="model"`, `hvp_epsilon` and `seed`.
+    in Cartesian; a jump at a degenerate λ is expected), `min_singular_value` and `hvp_paths` (each
+    product's path, from `HVP_PATHS`).
+  - **Scalars:** `n_rejected`, `n_hvp_fallbacks`, `initial_hessian="model"`, `hvp_epsilon`,
+    `hvp_epsilon_cartesian` and `seed`.
 - **`TSResult`.**
   - `converged = stop_reason == "converged"`, `irc_verified=False`, `imaginary_freq_cm1=None`.
   - The counts are deltas of the objective's counters.
@@ -608,20 +631,29 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
   - **MB, 200 per saddle:** 165/200 and 198/200 reach a saddle (90.75 %), own 163 and 181, 0
     elsewhere, 0 Hessian calls, 2 s for 400 runs.
   - **The bath** at n = 21 and 39: all converged, 3.3–3.6 gradient calls per step.
+- **P5, the Q3-C HVP (R2; `p5_hvp_internal.py`, `.out`).** The maximum relative error against the exact reduced
+  product, at ε = 1e-4, internal / Cartesian:
+  - MB 1.4e-7 / 1.4e-7;
+  - MB + bath n = 21 (Cartesian) 2.5e-8 / 2.5e-8;
+  - LEPS bent (geodesic) 1.7e-6 / 3.3e-7;
+  - Morse-7 (geodesic, rank 15) 1.2e-6 / 2.1e-8.
+
+  Both are O(ε²) over ε = 1e-3 to 1e-5. Back-transforms take 2–3 iterations, with 0 failures, at
+  2 gradient calls per product. B⁺ held at the base is wrong (0.40 and 0.052).
 - **P4, the AC1 sample.** Seed 20261206: 35/40, both saddles reached, 0 elsewhere. Seeds 1–3:
   38, 38, 37.
 
 ### 5.13 Trade-off log
 | R | Trade-off | Chosen | Lore |
 |---|---|---|---|
-| T1 | B0 placement, HVP space, model | own loop beside the P-RFO; Q3-A Cartesian HVP (OPEN); projected replacement on a Bofill Cartesian model, re-derived per step | ADR-0028 (F2, Q3) |
+| T1 | B0 placement, HVP space, model | own loop beside the P-RFO; TJ's Q3-C HVP: internal first (B⁺ at the displaced points), per-product Cartesian fallback, logged (R2); projected replacement on a Bofill Cartesian model, re-derived per step | ADR-0028 (F2, Q3) |
 | T2 | B0 verdicts and guard | converged = gmax ≤ fmax ∧ θ₁ < 0; θ₂ < 0 → `higher_order_saddle`; `not_a_saddle` on a converged θ₁ ≥ 0 only; sign guard with full rollback, ≤ 8 consecutive | ADR-0029 (F3, F9, F10) |
 | T3 | Stop vocabulary vs ADR-0008 | per-method exported constants extending ADR-0008 | ADR-0030 (F7) |
 | T4 | IDPP: paper's band vs independent images | independent L-BFGS-B (handoff), continuity reported and guarded. R1: "band measured fragile" withdrawn (P2r); raised to the lead | ADR-0031 (F5, F13) |
 | T5 | CI-NEB mechanics | Cartesian images, improved tangent, FIRE, 2-norm switch, CI fixed once, worker-built objectives, one pool per run | ADR-0032 (F6, F8, F15) |
 | T6 | B1 contract and AC3 strictness | P-RFO unchanged; converged = P-RFO flag, verified TS = converged ∧ irc_verified; AC3 asserts band convergence and CI distance | ADR-0033 (F4, F12) |
 | T7 | AC2 fixture | in-repo RDKit generator, seed 20261206; swapped = all four CH2 reversed (Q2-A answered; R1) | ADR-0034 (F18, Q2) |
-| T8 | AC1 and the release gate | Q1-A (OPEN) with fixed seeds and a 200-per-saddle calibration; all ACs are light unit tests; the gate in §5.11 | ADR-0035 (F11, Q1) |
+| T8 | AC1 and the release gate | Q1-A (answered; radius 0.4, unitless) with fixed seeds and a 200-per-saddle calibration; all ACs are light unit tests; the gate in §5.11 | ADR-0035 (F11, Q1) |
 
 ### 5.14 Execution order (the slices)
 1. **01-idpp** (OPR.0.4.0.1). `kabsch_align`, `IDPPInterpolator`, `IDPPPath`, and US-006. No open
@@ -676,12 +708,15 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 ## 7. Risks & Mitigation
 - **R1, MB random starts** do not all reach their own saddle, for any method.
   - **Mitigation:** Q1-A's reading, measured on B0 (P3, P4) with fixed seeds and a calibration test.
-  - **Residual:** TJ may choose B or C (slice 05 replans).
+  - **Settled:** TJ chose A (§2.2).
 - **R2, AC2's premise depends on the atom map** (P2r: the all-CH2-reversed map overlaps at 0.44–0.54 Å
   at all 31 seeds; single-CH2 swaps are bimodal; the conformer is effectively seed-independent).
   - **Mitigation:** the pinned recipe and seed, the recorded provenance, and the builder's
     stop-and-report rule.
-- **R3, the HVP's displacement space** is Q3. A is the compiled answer; slice 04 replans under B or C.
+- **R3, two HVP paths for one quantity** (TJ's Q3-C). They agree only to O(ε²), about 2e-6, so a Lanczos run that mixes
+  them sees a slightly inconsistent operator.
+  - **Mitigation:** the path is logged per product, fallbacks are counted per run, and the agreement
+    within 1e-5 is tested (slice 04, 9(a)).
 - **R4, the HVP noise floor on real calculators (F14).** Gradient noise σ ≈ 1e-6 Eh/Å gives
   σ/ε ≈ 1e-2 in the HVP, above `LANCZOS_TOL_ABS`.
   - **Effect:** Lanczos would hit its cap each step and the θ₁ sign near an inflection would be
@@ -708,7 +743,7 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
   not fixed. That is the trust rule's behaviour, shared with the P-RFO.
 
 ## 8. Success Metrics
-1. **AC1 (B0, Müller-Brown; Q1-A).** In 40 seeded runs (§5.8):
+1. **AC1 (B0, Müller-Brown; TJ's Q1-A).** In 40 seeded runs (§5.8), starting within radius 0.4 (unitless):
    - every run has `n_hess_calls == 0`;
    - no run reports `converged=True` farther than 1e-3 from both tabulated saddles;
    - ≥ 30 of 40 converge to a saddle;
@@ -743,8 +778,8 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 | OPR.0.4.0.1 | slices/01-idpp | Create neb_idpp.py with kabsch_align and IDPPInterpolator: the Smidstrup 2014 IDPP objective minimised independently per image by L-BFGS-B with zero calculator calls, returning IDPPPath with per-image convergence and a continuity ratio, proven by mechanics tests. |
 | OPR.0.4.0.2 | slices/02-ac2-diels-alder | Commit a seeded RDKit generator and its Diels-Alder fixture (nearest-H map, and the swapped map with all four CH2 pairs reversed) and prove AC2 (TJ: Q2-A): linear interpolation overlaps below 1.2 A on the swapped map while every IDPP image stays above 1.2 A on both maps; collision-free only, with a ratio regression guard (replan R1). |
 | OPR.0.4.0.3 | slices/03-ci-neb-b1 | Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, worker-built objectives on serial/thread/process), NEBResult and find_ts_b1 (IDPP, CI-NEB, unchanged P-RFO and IRC), export the B1 names, and prove AC3 on LEPS from the collinear minima. |
-| OPR.0.4.0.4 | slices/04-b0-lanczos | Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hessian-free Lanczos lowest pair from Cartesian finite-difference HVPs (Q3-A), projected-replacement model, P-RFO step, honest verdicts and a Lanczos-sign guard with rollback, proven by Lanczos, HVP, bath and verdict tests. |
-| OPR.0.4.0.5 | slices/05-ac1-mb | Add AC1 (Q1-A): B0 from 20 seeded random starts per Muller-Brown saddle with zero Hessian calls, no convergence away from a saddle, at least 30 of 40 reaching a saddle and both reached, plus a 200-per-saddle calibration test. |
+| OPR.0.4.0.4 | slices/04-b0-lanczos | Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hessian-free Lanczos lowest pair from internal-first finite-difference HVPs with a per-product Cartesian fallback (TJ: Q3-C; replan R2), projected-replacement model, P-RFO step, honest verdicts and a Lanczos-sign guard with rollback, proven by Lanczos, HVP, bath and verdict tests. |
+| OPR.0.4.0.5 | slices/05-ac1-mb | Add AC1 (TJ: Q1-A): B0 from 20 seeded random starts (radius 0.4, unitless) per Muller-Brown saddle with zero Hessian calls, no convergence away from a saddle, at least 30 of 40 reaching a saddle and both reached, plus a 200-per-saddle calibration test. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

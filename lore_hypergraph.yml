@@ -1405,7 +1405,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0028-b0-owns-its-loop-beside-the-p-rfo-cartesian-finite-differenc.md
-  content_sha256: 6ee067198a6865999ec9b53100d942df495585942e1edb8933c269c5ed8ec800
+  content_sha256: 436a9051dbf0ca5e026c77d9684be5f9fc3bcbf980fcebbb7533b881f4f982f8
   anchors:
     components:
     - saddle_search
