@@ -536,3 +536,14 @@ nodes:
     reviewed_at: '2026-12-05T17:33:05+00:00'
     reviewed_by: audit:OPR.0.2.0.5
     summary: patched description
+- id: probe
+  dimension: Module
+  status: dirty
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on: []
+    implements: []
+    member_of:
+    - eta_tsopt

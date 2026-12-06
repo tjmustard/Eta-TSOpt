@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 21
+  ADR: 27
   STORY: 6
   CANON: 0
 nodes:
@@ -1068,3 +1068,257 @@ nodes:
     by: agent
     warrant: null
     ref: 04-scanners
+- id: ADR-0022
+  type: decision
+  title: Relaxed probe projects onto the active rows (B_A^T)^+ g_x; rigid keeps the
+    handoff formula
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0022-relaxed-probe-projects-onto-the-active-rows-b-a-t-g-x-rigid.md
+  content_sha256: aac97fea39e4a512c24e78bf86c75f3f3495efd285620f66f946432866f3394d
+  anchors:
+    components:
+    - coordinates
+    files:
+    - src/eta_tsopt/coords/geodesic.py
+    symbols: []
+  planned:
+    components:
+    - probe
+    files:
+    - src/eta_tsopt/probe/subspace_2n.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T00:32:20+00:00'
+    source: missions/release-0.3.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T00:32:20+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.3.0/SPEC.md
+- id: ADR-0023
+  type: decision
+  title: Probe relaxations at FMAX_SCAN/10 scaled with delta; noise estimate and decision
+    margin reported
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0023-probe-relaxations-at-fmax-scan-10-scaled-with-delta-noise-es.md
+  content_sha256: 8839817708701f7b6af4b49b4fe72217d4941a17732dda2051f1cf27a70fe2a0
+  anchors:
+    components:
+    - minimizer
+    - scanner
+    files:
+    - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/scan/bisection.py
+    symbols: []
+  planned:
+    components:
+    - probe
+    files:
+    - src/eta_tsopt/probe/subspace_2n.py
+  relates_to:
+  - ADR-0019
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T00:32:20+00:00'
+    source: missions/release-0.3.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T00:32:20+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.3.0/SPEC.md
+- id: ADR-0024
+  type: decision
+  title: Probe re-evaluates each relaxed endpoint for its gradient; call counts booked
+    per task
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0024-probe-re-evaluates-each-relaxed-endpoint-for-its-gradient-ca.md
+  content_sha256: 4b96f054c5dd9f252bfadeb8d24ccb439ac637e927c8a384dafb225188422f04
+  anchors:
+    components:
+    - minimizer
+    - calculators_core
+    files:
+    - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/opt/objective.py
+    symbols: []
+  planned:
+    components:
+    - probe
+    files:
+    - src/eta_tsopt/probe/subspace_2n.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T00:32:20+00:00'
+    source: missions/release-0.3.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T00:32:20+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.3.0/SPEC.md
+- id: ADR-0025
+  type: decision
+  title: 'Rotamer-slip guard: Kabsch on active atoms, pair and x0 triggers, retry
+    from x0 at delta/2 up to 3 times'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0025-rotamer-slip-guard-kabsch-on-active-atoms-pair-and-x0-trigge.md
+  content_sha256: 01d7211b097a335b863a30751655989c89e7724878202a37153903adad5b4975
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - probe
+    files:
+    - src/eta_tsopt/probe/subspace_2n.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T00:32:20+00:00'
+    source: missions/release-0.3.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T00:32:20+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.3.0/SPEC.md
+- id: ADR-0026
+  type: decision
+  title: AC1 on GFN2-xTB is an acceptance_xtb release-gate test, run through the host
+    queue with ETA_TSOPT_REQUIRE_XTB=1
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0026-ac1-on-gfn2-xtb-is-an-acceptance-xtb-release-gate-test-run-t.md
+  content_sha256: 720e49c24d7c94eb907c29239201760b77a203dd984726abf7367fcb3aaec26f
+  anchors:
+    components:
+    - external_calculators
+    files:
+    - src/eta_tsopt/calculators/xtb_cli.py
+    - pyproject.toml
+    symbols: []
+  planned:
+    components:
+    - probe
+    files:
+    - tests/acceptance/test_ac1_sn2_xtb.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T00:32:21+00:00'
+    source: missions/release-0.3.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T00:32:21+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.3.0/SPEC.md
+- id: ADR-0027
+  type: decision
+  title: 'Probe run(): trust-limited Case A jump, Case B scan along sigma v_min, P-RFO
+    after both; Case B direction open (Q4)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0027-probe-run-trust-limited-case-a-jump-case-b-scan-along-sigma.md
+  content_sha256: e6d15a7dbd42670fe8ded70dd836ef3832c18c3d4f51d3e4a4d8dd8dd5c803f7
+  anchors:
+    components:
+    - saddle_search
+    - scanner
+    files:
+    - src/eta_tsopt/opt/prfo.py
+    - src/eta_tsopt/scan/bisection.py
+    symbols: []
+  planned:
+    components:
+    - probe
+    files:
+    - src/eta_tsopt/probe/subspace_2n.py
+  relates_to:
+  - ADR-0016
+  - ADR-0018
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T00:32:21+00:00'
+    source: missions/release-0.3.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T00:32:21+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.3.0/SPEC.md
