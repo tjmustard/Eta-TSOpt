@@ -2,7 +2,7 @@
 id: OPR.0.4.0.5
 slice: 05-ac1-mb
 mission: release-0.4.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add AC1 (TJ: Q1-A): B0 from 20 seeded random starts (radius 0.4, unitle
 depends_on: [OPR.0.4.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [tests/unit/test_ac1_lanczos_mb.py]

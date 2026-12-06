@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: AC1 to_saddle=35/40 own=34/40 elsewhere=0 hess=0 both=True; AC1cal saddle1=166/200 saddle2=198/200 rate=0.9100
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
