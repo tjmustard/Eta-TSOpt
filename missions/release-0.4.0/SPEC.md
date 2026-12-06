@@ -68,7 +68,9 @@ fixture, with no Hessian request anywhere in B0.
 **Score: 9/10.** Every red-team finding has a decision (§2.3). The numbers the slices pin were
 prototyped (§5.12):
 - **AC3** passes from collinear minima with no P-RFO change, at 8 settings of K and spring.
-- **AC2's fixture** reproduces the architect's figures: linear 0.444 Å, IDPP 1.768 Å.
+- **AC2's fixture** (corrected by replan R1, §2.4): with all four CH2 pairs reversed, linear 0.441 Å
+  and IDPP 1.722 Å, holding at 31/31 seeds. The first figures (0.444 / 1.768) came from a prototype
+  with an inverted Kabsch.
 - **B0 itself** on Müller-Brown: 90.75 % of 400 starts reach a saddle; the pinned AC1 sample gives
   35/40. On a 21- and a 39-dimensional bath it converges with partial Krylov spaces.
 
@@ -95,7 +97,7 @@ The standing rules in that row also bind:
 - F4: AC3 needs no P-RFO change;
 - F5: IDPP follows the handoff's per-image L-BFGS, not the paper's band;
 - the B0 rates that bear on Q1;
-- the seed-dependence that bears on Q2.
+- the seed-dependence that bears on Q2. **Withdrawn by R1:** that claim, and F5's "band fragile", came from the inverted-Kabsch prototype; corrected in `qitem-20261206202845-49170f33a3a65a57`.
 
 ### 2.2 TJ's open questions (compiled on the recommendation; none blocks the row)
 
@@ -105,7 +107,7 @@ answer reopens. The other slices stand under every answer.
 | Q | Decision | Row | Compiled as | A non-Rec answer replans |
 |---|---|---|---|---|
 | Q1 | The AC1 Müller-Brown reading | `qitem-20261206193730-db451963f2980667` | **A (Rec):** 20 seeded starts per saddle in the 0.4 disk. **Pass:** zero Hessian calls; no `converged=True` run away from both tabulated saddles; ≥ 75 % of the 40 runs reach a saddle; both saddles reached. The own-saddle rate is printed. | **B (strict) or C (≥ 90 %): slice 05 only.** <br>• B fails by measurement (§5.12 P3: own-saddle 82 % and 90 %). <br>• C fails the pinned seed (35/40 = 87.5 %; seeds 1–3: 37–38/40). <br>Either way the replan changes AC1's assertion and constants only, and returns to TJ if the measured rate is below his threshold (F11). |
-| Q2 | The AC2 Diels-Alder fixture | `qitem-20261206193732-cc66615dd9ac518a` | **A (Rec):** the swapped-H map on diene terminus C3. Linear < 1.2 Å and IDPP > 1.2 Å on all 9 images; IDPP > 1.2 Å on the nearest-H map too. | **B or C: slice 02 only** (the generator's map and AC2's assertions). B drops the linear-overlap assertion. Note for TJ: at the pinned seed the nearest-H linear minimum is 1.296 Å, but at seeds 7 and 11 it is 1.09 and 0.52 Å (§5.12 P2). |
+| Q2 | The AC2 Diels-Alder fixture | `qitem-20261206193732-cc66615dd9ac518a` | **ANSWERED: "A: swapped-H case (Rec)"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202523-a8e14e45`, with the advisor's caveat "AC2 proves no collision only"). <br>**Replan R1 (§2.4):** the figures he saw came from an inverted-Kabsch prototype. The swapped map is now all four CH2 pairs reversed, which is his question's wording, because C3 alone overlaps only at some seeds. Linear 0.441 Å, IDPP 1.722 Å. <br>The correction was sent as `update-for-tj` `qitem-20261206202845-49170f33a3a65a57`. | **B or C: slice 02 only.** Corrected fact for B: the nearest-H map's linear minimum is 1.151 Å (not 1.296), seed-independent. |
 | Q3 | Where B0's HVP displaces | `qitem-20261206193733-a8c9515fea2648e0` | **A (Rec):** Cartesian central difference along d = B⁺U_r u, mapped back with the curvature term (§5.3). | **B or C: slice 04 only.** The HVP function and US-002's tolerance change; the Lanczos, the model and the loop do not. The red team recommends against C (F14). |
 | Q4 | k_spring 0.1 Ha/Å² or eV/Å² | `qitem-20261206194431-eb007997566b0cdc` | **A (Rec):** `K_SPRING = 0.1` Eh/Å², a constructor argument. | **B: slice 03's default only** (one constant), plus an AC3 re-run. AC3 passes with either value (§5.12 P1: 2.51e-3 vs 2.66e-3 Å). C ships A. **Gates nothing.** |
 
@@ -127,7 +129,7 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 | F2 | high | **Resolved: projected replacement, re-derived each macro-step.** <br>• **Where the model lives.** It lives in Cartesian, H_x, and is updated only by Bofill on accepted steps. <br>• **The step model.** Each macro-step takes H_r = U_rᵀ hessian_to_internal(x, H_x, g) U_r, symmetrised, then H_r′ = P H_r P + λ_min v vᵀ with P = I − v vᵀ. <br>• **Never written back.** H_r′ never goes back to Cartesian, so no rigid block is ever defined. <br>• **Test.** v is an eigenvector of H_r′ with eigenvalue λ_min to 1e-10. | §5.3, US-003, slice 04 |
 | F3 | high | **Resolved: (a) and (b).** <br>• **`converged=True`** means `gmax ≤ fmax` and the lowest Ritz value θ₁ < 0. A Ritz value bounds its eigenvalue from above, so this proves **at least one** negative mode, not exactly one. <br>• **Proven index ≥ 2.** At such a point a second Ritz value θ₂ < 0 proves λ₂ < 0 (Cauchy interlacing), and B0 stops `converged=False`, `higher_order_saddle`. θ₂ is reported. <br>• **The docstring** says the index is verified only by `IRCVerifier`. <br>• **Tests:** <br>  – index-2 at the origin of −x² − 2y² + 5z² gives `higher_order_saddle`; <br>  – a bowl gives `not_a_saddle`; <br>  – the degenerate −x² − y² + 5z² gives `converged` (Krylov sees one copy of a repeated eigenvalue), which pins the documented limit. <br>• **The wording.** No "never lies" or index claim is left in this spec. Q1's pass criterion ("never claims convergence at a non-saddle") stays true as AC1 asserts it on MB: 0 of 400 prototype runs converged elsewhere. TJ is told the general meaning (§2.1). | §5.4, US-004, slice 04 |
 | F4 | high | **Resolved: AC3 can pass as drafted; no P-RFO change (§5.12 P1).** <br>• **Measured.** From the collinear minima the band converges and the climbing image lands 1.5e-3 to 7e-3 Å from the saddle, at K ∈ {4, 5, 8, 9, 10, 15} and both springs. That is inside the P-RFO's collinear basin (±0.05 Å). P-RFO converges to ≤ 3e-4 Å and IRC verifies. <br>• **(a)** AC3 also asserts `neb.converged`, the climbing image within 0.02 Å of the saddle, and `irc_verified`. A pass is not luck. <br>• **(b)** `find_ts_b1`'s `converged` is the P-RFO's flag (the package-wide meaning). The docstring says a B1 TS is verified only when `converged and irc_verified`. IRC runs only after a converged P-RFO. <br>• **(c)** The P-RFO's collinear weakness is pre-existing and out of scope. It is in §7 R6 and goes to the lead as a note for v0.6.0. <br>• **Not TJ's:** the handoff's AC3 holds unchanged, with no bent start. | §5.6, §5.8, US-009, slice 03 |
-| F5 | high | **Resolved: (b), independent images, by measurement (§5.12 P2).** <br>• **The paper's band failed here.** On the IDPP surface it did not converge in 8 of 18 prototype cases: V_IDPP → 0 as all distances grow, so a momentum optimiser runs off. <br>• **Seeding it from the independent images changes nothing:** the perpendicular forces are already ~0 there. <br>• **Independent per-image L-BFGS-B** (the handoff's text) converged in every case, at ≥ 1.74 Å. <br>• **Continuity** is reported as `max_adjacent_rmsd_ratio` and asserted ≤ 6 on the fixture (measured 1.65 nearest, 3.71 swapped). <br>• The label is now **[resolve]**, and §5.5 says it is not the paper's band. TJ is told. | §5.5, US-006, US-007, slices 01, 02 |
+| F5 | high | **Resolved: (b), independent images, the handoff's per-image L-BFGS** (built and audited in slice 01). <br>• **R1 correction (§2.4, §5.12 P2r):** the first compile's "band failed in 8/18" and its continuity figures came from an inverted-Kabsch prototype. Re-measured: the paper's band converges on the nearest map at 3/3 seeds (ratio ≈ 1.5), and in 14/18 cases overall. All 4 failures are on swapped maps. <br>• **Independent images** clear every collision (≥ 1.72 Å, 31/31 seeds), but flip a CH2 hydrogen between two neighbouring images (ratio 7.4 nearest, 8.6 swapped). <br>• **AC2** asserts collision-free only, with ratio regression guards of 8.5 and 10.5, and no smoothness claim. <br>• Whether to move IDPP to the band is raised to the lead (R1). It would be a new slice; slice 01 is audited. | §5.5, US-006, US-007, slices 01, 02 |
 | F6 | high | **Resolved: the ADR-0024 pattern.** <br>• Each image evaluation is a module-level task that builds its own `Objective` in the worker and returns `(energy, gradient, n_grad_calls)`. <br>• The band sums the returned counts. <br>• US-008 asserts equal `n_grad_calls` for serial, thread and process. | §5.6, slice 03 |
 | F7 | medium | **Resolved: extend ADR-0008 explicitly, per method** (ADR-0030, PROPOSED; §5.13 T3). <br>• `LANCZOS_STOP_REASONS` and `NEB_STOP_REASONS` are exported constants, and every result is tested against them. <br>• B1's `TSResult` stop reason stays in ADR-0008's set: the P-RFO's reason, or `calculator_error` from the band. The band's own reason goes in `diagnostics["neb"]["stop_reason"]`. <br>• `minimize.STOP_REASONS` is unchanged. <br>• The draft's "None is contradicted" is corrected in §5.10. | §5.4, §5.6, §5.10 |
 | F8 | medium | **Resolved.** <br>• One pool per `optimize()` call, `spawn` context, closed in `finally`. <br>• The process smoke test runs `max_iter=3`. <br>• **Budget:** the v0.4.0 tests add ≤ 30 s to `uv run pytest tests/unit` on this host. Each slice reports its tests' time. | §5.6, slice 03 |
@@ -140,10 +142,16 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 | F15 | low | **Resolved: the handoff's per-image 2-norm.** <br>• Climbing starts when max over interior images of ‖F⊥,i‖₂ < 0.15 eV/Å. <br>• The band's final test is the climbing image's largest component (the package's `fmax` convention). <br>• Prototype with the 2-norm: CI 2.4e-3 to 2.7e-3 Å from the saddle. | §5.6 |
 | F16 | low | **Resolved.** §5 states each unit. <br>• The HVP step is 1e-4 **Å Cartesian** (Q3-A), not the handoff's internal ε. <br>• The Lanczos residual is in Eh per (weighted internal unit)². <br>• IDPP `gtol` is in Å⁻³. | §5.3, §5.5 |
 | F17 | low | **Resolved.** The curvature term comes from the public `coords.hessian_to_internal(x, zeros, g)`, computed once per macro-step. Nothing in `lanczos.py` calls a private coordinate method. | §5.3 |
-| F18 | low | **Resolved.** <br>• `generate.py` pins the recipe (§5.7): RDKit ETKDG seed 20261206, MMFF, and the placement. <br>• Each XYZ comment line records the RDKit version, the seed, the map and the swapped CH2 (C3). <br>• `bonds.json` holds both bond graphs, and a test re-derives them from the XYZ with RDKit. | §5.7, slice 02 |
+| F18 | low | **Resolved.** <br>• `generate.py` pins the recipe (§5.7): RDKit ETKDG seed 20261206, MMFF, and the placement. <br>• Each XYZ comment line records the RDKit version, the seed, the map and the swapped CH2s (C0,C3,C4,C5; R1). <br>• `bonds.json` holds both bond graphs, and a test re-derives them from the XYZ with RDKit. | §5.7, slice 02 |
 | F19 | low | **Resolved.** `np.array_equal` on `path` and `energies_eh` for serial vs thread (US-008), and vs process in the smoke test. | slice 03 |
 | F20 | low | **Resolved.** The prototypes live in `proto/`, and the AC2 figures are reproduced there (P2). Slice 02's builder regenerates the fixture and reports the figures. | §5.12, slice 02 |
 | F21 | low | **Resolved.** Each constraint is in §6 and tested where observable: <br>• B0 tests use a calculator that **raises** on `hessian=True`; <br>• no primitive rebuild between an HVP's two displacements (moot under Q3-A, which displaces in Cartesian); <br>• NEB endpoints bit-identical; <br>• tests write only under `tmp_path`; <br>• no host markers in the new tests. | §6, slices 03, 04 |
+
+### 2.4 Replans
+
+| R | Slice | Trigger | Change | Evidence | Commit trailer |
+|---|---|---|---|---|---|
+| R1 | 02-ac2-diels-alder (OPR.0.4.0.2) | The builder's stop (`qitem-20261206202128-d083f009`): the figures did not reproduce (swapped C3 linear 1.446 Å; nearest ratio 7.40). Cause: resolve's P2 prototype `kabsch()` applied V D Uᵀ, the inverse rotation for row vectors. A second difference: it interpolated towards that misaligned product, not `kabsch_align` on all atoms. | <br>• **Fixture:** the swapped map is all four CH2 pairs reversed (TJ's "A", in his question's words). The C3-only swap overlaps only at some seeds (bimodal), so it is not principled. <br>• **AC2:** asserts collision-free only, and states the advisor's caveat in the test docstrings. The ratio bound ≤ 6 is replaced by regression guards at 1.1 × the 31-seed maximum, rounded up to 0.5 (nearest 8.5, swapped 10.5). <br>• **§5.7, §5.12, §7 R2/R8, §8 AC2** updated; §5.5 (slice 01, audited) left as is. <br>• **For the lead (not this slice):** §5.5's and ADR-0031's "band measured fragile" is withdrawn (P2r). The band converges on the nearest map (ratio ≈ 1.5), while the shipped independent images jump (ratio 7.4). Changing IDPP would be a new slice. <br>• **Other evidence:** P1 (AC3), P3 and P4 (B0/AC1) never used the faulty Kabsch and are unaffected. | `proto/EVIDENCE.md` P2r; `p2r_sweep.py`, `p2r_reversed_sweep.out`, `p2r_diagnose.out`, `p2r_band.out` | `HACF-Replan-Of: OPR.0.4.0.2` |
 
 ## 3. Scope
 
@@ -190,7 +198,7 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 | US-004 | Honest verdicts | **`converged=True`** iff `gmax ≤ fmax` and θ₁ < 0 at that point, with no proven index ≥ 2. <br>• A converged θ₁ ≥ 0 at `gmax ≤ fmax` gives `not_a_saddle`. <br>• θ₂ < 0 gives `higher_order_saddle`. <br>• **Tests:** bowl → `not_a_saddle`; index-2 origin → `higher_order_saddle`. | must | 04 |
 | US-005 | AC1 | Müller-Brown random starts (§8 AC1; Q1-A), plus the 200-per-saddle calibration (F11). | must | 05 |
 | US-006 | IDPP path | **`IDPPInterpolator(n_images=9).interpolate(x_r, x_p)`** returns an `IDPPPath` (§5.5). <br>• The reactant row is bit-identical to `x_r`, and the product row is `kabsch_align(x_p, x_r)`. <br>• Collinear H3 gives the straight line to 1e-6 Å. <br>• No calculator is involved. <br>• The gradient matches central differences to 1e-6 relative. <br>• Near-coincident and identical-endpoint cases (F13). <br>• Shape and atom-count errors raise `ValueError`. | must | 01 |
-| US-007 | AC2 | Diels-Alder collision test (§8 AC2; Q2-A), with continuity ≤ 6 (F5) and fixture provenance (F18). | must | 02 |
+| US-007 | AC2 | Diels-Alder collision test (§8 AC2; Q2-A answered), collision-free only, with ratio regression guards (8.5 nearest, 10.5 swapped; F5, R1) and fixture provenance (F18). | must | 02 |
 | US-008 | CI-NEB | **`ClimbingImageNEB(…).optimize(calculator, template, path)`** relaxes the interior images (§5.6). <br>• It switches once, on the 2-norm criterion; the climbing image is fixed thereafter. <br>• Endpoints are evaluated once and come back bit-identical. <br>• It returns an `NEBResult`. <br>• **Executors:** serial, thread and process give `array_equal` paths and energies and equal counts (F6, F19). <br>• **Errors:** a calculator error gives `calculator_error`. | must | 03 |
 | US-009 | B1 and AC3 | **`find_ts_b1(…)`** (§5.6) runs IDPP → NEB → P-RFO (`initial_mode` = the climbing tangent) → IRC. <br>• It returns one `TSResult` whose counts sum the NEB and the P-RFO. <br>• AC3 (§8). | must | 03 |
 | US-010 | Exports and docs | **Exports:** the new names come from `eta_tsopt.opt`. <br>**Docstrings:** each public function has a Google docstring naming its units and its published method. | must | 03, 04 |
@@ -435,11 +443,11 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
   a verified TS only when `converged and irc_verified`. A non-converged band is still handed to the
   P-RFO, as the handoff says, and recorded in `diagnostics["neb"]`.
 
-### 5.7 The Diels-Alder fixture (US-007; Q2-A OPEN; F18, F20)
+### 5.7 The Diels-Alder fixture (US-007; Q2-A answered; F18, F20; replan R1)
 - **`tests/data/diels_alder/generate.py`.** It is committed, runs with `uv run python`, imports
   RDKit (BSD, a base dependency), and is not imported by any test. It writes `reactant.xyz`,
   `product_swapped.xyz`, `product_nearest.xyz` and `bonds.json`, in one atom order.
-- **The recipe, pinned as in prototype P2:**
+- **The recipe** (R1: re-measured as P2r with the audited `kabsch_align`):
   1. **The molecules.** Reactant `Chem.AddHs(Chem.MolFromSmiles("C=CC=C.C=C"))` and product
      `Chem.AddHs(Chem.MolFromSmiles("C1C=CCCC1"))`.
      - The heavy atoms are C0..C5 in both: diene C0=C1–C2=C3, ethylene C4=C5, and new bonds C0–C5
@@ -455,22 +463,26 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
        C0–C5 = C3–C4 = 2.8 Å.
      - **Second MMFF.** MMFF with C0–C5 and C3–C4 held at 2.8 Å and the torsion at 0°.
      - **The restraints** are force constant 1e4 and `maxIts` 10000.
-  3. **The product.** Embed with the same seed, MMFF, then `kabsch_align` onto the reactant on the
-     six carbons.
+  3. **The product.** Embed with the same seed, MMFF, then the proper row-vector Kabsch fit onto the
+     reactant on the six carbons (x ← (x − p̄)(U Vᵀ) + q̄, the `kabsch_align` convention; never V Uᵀ).
   4. **The maps.**
      - **Nearest.** For each CH2, the order of its two H that minimises their summed displacement
        from the reactant's.
-     - **Swapped** (Q2-A). The nearest map with the two H of **C3** exchanged.
+     - **Swapped** (Q2-A, R1). The nearest map with the two H of **each** CH2 (C0, C3, C4, C5)
+       exchanged.
   5. **The XYZ comment lines** record `rdkit=<version> seed=20261206 map=<nearest|swapped>
-     swapped_ch2=C3 generator=tests/data/diels_alder/generate.py`.
+     swapped_ch2=C0,C3,C4,C5 generator=tests/data/diels_alder/generate.py`.
   6. **`bonds.json`** holds the reactant and product bond lists (sorted index pairs).
 - **Non-bonded.** Pairs bonded in neither graph.
-- **Expected values** (P2, the builder re-measures and reports them):
+- **Expected values** (P2r at seed 20261206; the builder re-measures and reports them):
 
-  | Map | Linear min | IDPP min | Continuity ratio |
-  |---|---|---|---|
-  | swapped | 0.444 Å | 1.768 Å | 3.71 |
-  | nearest | 1.296 Å | 1.772 Å | 1.65 |
+  | Map | Linear min | IDPP min | Continuity ratio | 31 seeds |
+  |---|---|---|---|---|
+  | swapped (all four CH2) | 0.441 Å | 1.722 Å | 8.56 | linear 0.437–0.543, ratio 8.55–9.53 |
+  | nearest | 1.151 Å | 1.768 Å | 7.40 | linear 1.141–1.165, ratio 7.35–7.46 |
+
+  The overlap is a CH2's two H passing through each other. IDPP clears it by flipping one H between
+  two neighbouring images. AC2 claims collision-free only (the advisor's caveat).
 
   If the re-measured swapped linear minimum is not below 1.2 Å, the builder stops and reports.
   That is a Q2 matter, not a seed change.
@@ -585,11 +597,13 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
   - **The P-RFO** (`initial_mode` = tangent) converges 7e-6 to 3e-4 Å from it, and IRC verifies
     (−1580 cm⁻¹, ends (0.742, 2.568) and the mirror).
   - **The 2-norm switch** gives 2.4e-3 to 2.7e-3 Å.
-- **P2, AC2 (F5, F18).** RDKit 2026.09.3, seed 20261206.
-  - **Linear minimum:** nearest 1.296 Å; swapped C3 0.444 Å.
-  - **Independent IDPP:** 1.772 / 1.768 Å, ratio 1.65 / 3.71.
-  - **Other seeds:** nearest linear 1.090 and 0.523 Å.
-  - **The band** failed in 8/18 cases.
+- **P2, AC2: WITHDRAWN (R1).** Its `kabsch()` was the inverse rotation; the figures 0.444/1.296/
+  3.71/1.65, the seed-dependence and "band 8/18 failed" are void.
+- **P2r, AC2 corrected (F5, F18).** RDKit 2026.09.3, audited `kabsch_align`, 31 seeds.
+  - **Nearest:** linear 1.141–1.165 Å, IDPP ≥ 1.768 Å, ratio 7.35–7.46.
+  - **Swapped, all four CH2:** linear 0.437–0.543 Å, IDPP ≥ 1.722 Å, ratio 8.55–9.53.
+  - **Single-CH2 swaps** are bimodal with the seed (e.g. C3: 1.446 or about 0.50 Å).
+  - **The band** (corrected) converges in 14/18 cases, 3/3 on nearest (ratio ≈ 1.5).
 - **P3, B0.**
   - **MB, 200 per saddle:** 165/200 and 198/200 reach a saddle (90.75 %), own 163 and 181, 0
     elsewhere, 0 Hessian calls, 2 s for 400 runs.
@@ -603,10 +617,10 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 | T1 | B0 placement, HVP space, model | own loop beside the P-RFO; Q3-A Cartesian HVP (OPEN); projected replacement on a Bofill Cartesian model, re-derived per step | ADR-0028 (F2, Q3) |
 | T2 | B0 verdicts and guard | converged = gmax ≤ fmax ∧ θ₁ < 0; θ₂ < 0 → `higher_order_saddle`; `not_a_saddle` on a converged θ₁ ≥ 0 only; sign guard with full rollback, ≤ 8 consecutive | ADR-0029 (F3, F9, F10) |
 | T3 | Stop vocabulary vs ADR-0008 | per-method exported constants extending ADR-0008 | ADR-0030 (F7) |
-| T4 | IDPP: paper's band vs independent images | independent L-BFGS-B (handoff), continuity reported and bounded; band measured fragile | ADR-0031 (F5, F13) |
+| T4 | IDPP: paper's band vs independent images | independent L-BFGS-B (handoff), continuity reported and guarded. R1: "band measured fragile" withdrawn (P2r); raised to the lead | ADR-0031 (F5, F13) |
 | T5 | CI-NEB mechanics | Cartesian images, improved tangent, FIRE, 2-norm switch, CI fixed once, worker-built objectives, one pool per run | ADR-0032 (F6, F8, F15) |
 | T6 | B1 contract and AC3 strictness | P-RFO unchanged; converged = P-RFO flag, verified TS = converged ∧ irc_verified; AC3 asserts band convergence and CI distance | ADR-0033 (F4, F12) |
-| T7 | AC2 fixture | in-repo RDKit generator, seed 20261206, swapped C3 (Q2-A OPEN) | ADR-0034 (F18, Q2) |
+| T7 | AC2 fixture | in-repo RDKit generator, seed 20261206; swapped = all four CH2 reversed (Q2-A answered; R1) | ADR-0034 (F18, Q2) |
 | T8 | AC1 and the release gate | Q1-A (OPEN) with fixed seeds and a 200-per-saddle calibration; all ACs are light unit tests; the gate in §5.11 | ADR-0035 (F11, Q1) |
 
 ### 5.14 Execution order (the slices)
@@ -663,8 +677,8 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 - **R1, MB random starts** do not all reach their own saddle, for any method.
   - **Mitigation:** Q1-A's reading, measured on B0 (P3, P4) with fixed seeds and a calibration test.
   - **Residual:** TJ may choose B or C (slice 05 replans).
-- **R2, AC2's premise depends on the atom map and the conformer** (P2: nearest-map linear 1.296 Å
-  at the pinned seed, 0.52 Å at another).
+- **R2, AC2's premise depends on the atom map** (P2r: the all-CH2-reversed map overlaps at 0.44–0.54 Å
+  at all 31 seeds; single-CH2 swaps are bimodal; the conformer is effectively seed-independent).
   - **Mitigation:** the pinned recipe and seed, the recorded provenance, and the builder's
     stop-and-report rule.
 - **R3, the HVP's displacement space** is Q3. A is the compiled answer; slice 04 replans under B or C.
@@ -686,10 +700,10 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
   minimum.
   - **Mitigation:** the IRC runs and gives `irc_verified=False`. The docstring says a verified TS
     needs both flags, and `diagnostics["neb"]` records the band's reason.
-- **R8, the IDPP path concentrates a CH2 rotation** between adjacent images (ratio 3.71 on the
-  swapped map).
-  - **Bound:** ≤ 6 in AC2, and the CI-NEB relaxes it.
-  - **Not done:** the paper's band (fragile here, F5).
+- **R8, the independent-image IDPP path flips a CH2 hydrogen** between two adjacent images (ratio
+  7.40 nearest, 8.56 swapped; one gap of about 0.9 Å RMSD among gaps of about 0.09 Å; P2r).
+  - **Guard:** 8.5 / 10.5 in AC2, as a regression guard only; the CI-NEB relaxes the band.
+  - **Open with the lead (R1):** the corrected band is smooth on the nearest map (ratio ≈ 1.5).
 - **R9, B0 at saddle 1 of MB loses 16 % of starts to `min_trust_radius`** (P3). It is reported,
   not fixed. That is the trust rule's behaviour, shared with the P-RFO.
 
@@ -706,7 +720,10 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
    - **swapped map:** the linear path's minimum non-bonded distance is < 1.2 Å on some interior
      image, and every IDPP interior image has every non-bonded distance > 1.2 Å;
    - **nearest map:** every IDPP interior image is > 1.2 Å;
-   - `max_adjacent_rmsd_ratio` ≤ 6 on both maps;
+   - all IDPP images converged, and `max_adjacent_rmsd_ratio` ≤ 8.5 (nearest) and ≤ 10.5 (swapped),
+     as regression guards, not a smoothness claim;
+   - the swapped map is all four CH2 pairs reversed (R1). The test docstrings say AC2 proves no
+     collision only, not that the path is chemically sensible or smooth;
    - zero calculator calls (no calculator exists in the call).
 3. **AC3 (B1, LEPS).** From the two relaxed minima, `find_ts_b1` gives:
    - `diagnostics["neb"]["converged"]` and the climbing image within 0.02 Å of the saddle on both
@@ -724,7 +741,7 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 | id | slice | intent |
 |---|---|---|
 | OPR.0.4.0.1 | slices/01-idpp | Create neb_idpp.py with kabsch_align and IDPPInterpolator: the Smidstrup 2014 IDPP objective minimised independently per image by L-BFGS-B with zero calculator calls, returning IDPPPath with per-image convergence and a continuity ratio, proven by mechanics tests. |
-| OPR.0.4.0.2 | slices/02-ac2-diels-alder | Commit a seeded RDKit generator and its Diels-Alder fixture (nearest-H and C3-swapped maps) and prove AC2: linear interpolation overlaps below 1.2 A on the swapped map while every IDPP image stays above 1.2 A on both maps with bounded continuity (Q2-A). |
+| OPR.0.4.0.2 | slices/02-ac2-diels-alder | Commit a seeded RDKit generator and its Diels-Alder fixture (nearest-H map, and the swapped map with all four CH2 pairs reversed) and prove AC2 (TJ: Q2-A): linear interpolation overlaps below 1.2 A on the swapped map while every IDPP image stays above 1.2 A on both maps; collision-free only, with a ratio regression guard (replan R1). |
 | OPR.0.4.0.3 | slices/03-ci-neb-b1 | Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, worker-built objectives on serial/thread/process), NEBResult and find_ts_b1 (IDPP, CI-NEB, unchanged P-RFO and IRC), export the B1 names, and prove AC3 on LEPS from the collinear minima. |
 | OPR.0.4.0.4 | slices/04-b0-lanczos | Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hessian-free Lanczos lowest pair from Cartesian finite-difference HVPs (Q3-A), projected-replacement model, P-RFO step, honest verdicts and a Lanczos-sign guard with rollback, proven by Lanczos, HVP, bath and verdict tests. |
 | OPR.0.4.0.5 | slices/05-ac1-mb | Add AC1 (Q1-A): B0 from 20 seeded random starts per Muller-Brown saddle with zero Hessian calls, no convergence away from a saddle, at least 30 of 40 reaching a saddle and both reached, plus a 200-per-saddle calibration test. |
