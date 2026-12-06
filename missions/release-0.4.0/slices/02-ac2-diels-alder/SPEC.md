@@ -2,7 +2,7 @@
 id: OPR.0.4.0.2
 slice: 02-ac2-diels-alder
 mission: release-0.4.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Commit a seeded RDKit generator and its Diels-Alder fixture (nearest-H 
 depends_on: [OPR.0.4.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: ["tests/data/diels_alder/**", tests/unit/test_ac2_idpp_diels_alder.py]

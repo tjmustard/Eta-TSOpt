@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: AC2 swapped linear_min=0.441 idpp_min=1.722 ratio=8.56; nearest idpp_min=1.768 ratio=7.40; 3 passed, 759 unit, fixture byte-reproducible
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
