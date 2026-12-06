@@ -10,7 +10,7 @@ intent: "Add AC1 (TJ: Q1-A): B0 from 20 seeded random starts (radius 0.4, unitle
 depends_on: [OPR.0.4.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [tests/unit/test_ac1_lanczos_mb.py]
@@ -92,10 +92,10 @@ Questions to reach 10: none open.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `tests/unit/test_ac1_lanczos_mb.py`: the helper (set-up, starts, classification) and the two
+- [x] `tests/unit/test_ac1_lanczos_mb.py`: the helper (set-up, starts, classification) and the two
   tests.
-- [ ] Run them, and record the two printed lines and the time in the slice progress.
-- [ ] Run the oracle.
+- [x] Run them, and record the two printed lines and the time in the slice progress.
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
