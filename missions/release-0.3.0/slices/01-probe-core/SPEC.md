@@ -2,7 +2,7 @@
 id: OPR.0.3.0.1
 slice: 01-probe-core
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Create eta_tsopt.probe with Subspace2NProber.probe(): stencil, rigid an
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: probe
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n.py, tests/unit/probe_surfaces.py]

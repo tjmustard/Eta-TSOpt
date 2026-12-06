@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: chain relaxed H_active vs Schur 1.76e-6 (<=1e-4); LEPS 3.87e-3 ratio 4.0; 712 unit tests, ruff, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

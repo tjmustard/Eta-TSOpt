@@ -538,17 +538,72 @@ nodes:
     summary: patched description
 - id: probe
   dimension: Module
-  status: dirty
-  description: ''
-  inputs: []
-  outputs: []
+  status: clean
+  description: >-
+    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slice OPR.0.3.0.1.
+    subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
+    FMAX_PROBE = FMAX_SCAN/10, slip, curvature and jump limits) and the vocabularies
+    PROBE_MODES (rigid, relaxed), PROBE_EXECUTORS (serial, thread, process), PROBE_DECISIONS
+    (prfo_jump, scan, higher_order), PROBE_STOP_REASONS and RUN_OUTCOMES; frozen read-only
+    records ProbeTask, ProbeResult and ProbeRun (probe plus ScanResult/TSResult/jump
+    coords). Subspace2NProber validates its settings and the probe arguments with
+    ValueError before any evaluation (kinds bond/angle/dihedral, duplicates, angle
+    above LINEAR_ANGLE_DEG or displaced out of (0, limit], picklable calculator for
+    process). probe() displaces each of N active primitives by +/-delta (dihedrals
+    wrapped into (-pi, pi]), seeds with GeodesicInternals.enforce, in relaxed mode
+    pre-relaxes x0 and relaxes every task with the active primitives frozen (GeodesicMinimizer),
+    and evaluates the gradient on its own Objective per task (module-level _run_task,
+    spawn-safe). It projects the gradient both by the active rows of B (relaxed) and
+    the full pseudo-inverse (rigid, the handoff's), assembles H_active by central
+    differences keyed by (index, sign), symmetrises, takes eigh, fixes the sign of
+    v_min on the lowest-index largest component, and decides scan / prfo_jump / higher_order.
+    Calculator, coordinate and relaxation failures return converged=False with finished
+    tasks and call counts kept; other exceptions propagate. Diagnostics carry asymmetry,
+    noise, decision margin, lambda_2 flag and ts_version. Not yet implemented: the
+    rotamer-slip guard (slip fields fixed at 0/None, one round; slice 02) and ProbeRun-producing
+    run() (slice 03). Tests: test_subspace_2n.py (US-001 to US-008, US-014 to US-016:
+    LEPS and C5-chain value tests against the Schur complement); probe_surfaces.py
+    holds test-only primitives, a quadratic C5 chain calculator and a z-matrix builder.
+  inputs:
+  - data_type: Molecule, InternalPrimitive, TSResult; CalculatorError, CoordinateError
+    source_id: core_contract
+  - data_type: Objective (calculator and template; energies and gradients), CalculatorProtocol
+    source_id: calculators_core
+  - data_type: GeodesicInternals (enforce, values, B matrix, pseudo-inverse), LINEAR_ANGLE_DEG
+    source_id: coordinates
+  - data_type: frozen-primitive relaxations (GeodesicMinimizer, MinimizeResult)
+    source_id: minimizer
+  - data_type: FMAX_SCAN, ScanResult
+    source_id: scanner
+  - data_type: starting geometry, active primitives, product active values, probe
+      settings
+    external: caller
+  outputs:
+  - data_type: ProbeResult (H_active, eigenvalues, v_min, decision, tasks, call counts,
+      diagnostics)
+    external: caller
+  - data_type: ProbeTask, ProbeRun records and probe constants
+    external: caller
   edges:
-    depends_on: []
+    depends_on:
+    - calculators_core
+    - coordinates
+    - core_contract
+    - minimizer
+    - scanner
     implements: []
     member_of:
     - eta_tsopt
   files:
+  - src/eta_tsopt/probe/*
+  - src/eta_tsopt/probe/__init__.py
+  - src/eta_tsopt/probe/subspace_2n.py
   - tests/unit/test_subspace_2n.py
   - tests/unit/probe_surfaces.py
   provenance:
     last_slice: OPR.0.3.0.1
+  review:
+    reviewed_at: '2026-12-06T01:52:54+00:00'
+    reviewed_by: audit:OPR.0.3.0.1
+    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
+      edges.member_of
