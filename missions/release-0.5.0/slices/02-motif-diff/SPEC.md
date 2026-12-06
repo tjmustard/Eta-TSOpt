@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: library
 parent: eta_tsopt
-hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/matcher.py, "tests/data/sn2_cl_ch3cl/**", "tests/data/pd_phcl/**", tests/unit/test_motif_diff.py]
+hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/matcher.py, src/eta_tsopt/library/schema.py, tests/unit/test_motif_schema_r1.py, "tests/data/sn2_cl_ch3cl/**", "tests/data/pd_phcl/**", tests/unit/test_motif_diff.py]
 hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
 lore_refs: [ADR-0034, ADR-0036, ADR-0041]
 hacf_legacy_source: null
@@ -47,6 +47,8 @@ Diels-Alder and Pd.
   | DA | 0.789 | 1.273 |
   | Pd | 0.782 | 1.132 |
 
+- **Replan R1 (mission §2.4)** adds two `schema.py` rules and their tests (item 9). They are
+  prototyped against slice 01's tests (`proto/r1/r1_probe.out`).
 - **What holds it below 10.** The Pd product's non-bonded margin of 1.132 is the thinnest. If the
   built generator lands below 1.10, stop and report: do not move atoms by hand.
 
@@ -71,9 +73,16 @@ Diels-Alder and Pd.
      strings.
    - **Angle (a, b, c):** `"{d_a}--{d_b}--{d_c}"`.
    - **Dihedral (a, b, c, d):** `"{d_a}--{d_b}--{d_c}--{d_d}"`.
-   - **Canonical form,** for angles and dihedrals: the orientation (forward or reversed) whose
-     descriptor tuple is smaller, ties broken by the smaller atom-index tuple. The primitive's
-     `atoms` are stored in that same orientation.
+   - **Canonical form,** for angles and dihedrals (replan R1): the orientation (forward or
+     reversed) whose **tuple of descriptor strings** is smaller, compared with Python's tuple
+     ordering of `str`. This is `schema.canonical_order` (item 9); the emitter calls it and
+     never re-implements the comparison.
+     - **String order on purpose.** It is the rule bond keys already use (A ≤ B as strings).
+       Under it, `C_sp3_cn4` < `C_sp_cn2` and `Pd_sd_cn10` < `Pd_sd_cn9`. That is a canonical
+       form, not a chemical order.
+     - **Ties.** When the forward and reversed string tuples are equal, both give the same key.
+       The smaller atom-index tuple then decides only the primitive's atom order.
+     - The primitive's `atoms` are stored in the key's orientation.
    - **Every key** passes slice 01's `parse_key`.
 5. **`diff_reactant_product(symbols, x_r, x_p) -> ReactionDiff`.**
    - **Validation.** `ValueError` if:
@@ -170,11 +179,52 @@ Diels-Alder and Pd.
      each raise `ValueError`.
    - **`test_hyb_table`:** the table of item 2, including Pd → `sd`, Cl cn0 → `none`, H → `s`.
 8. **Exports.** `diff_reactant_product`, `ReactionDiff`, `ActivePrimitive`, `covalent_graph`,
-   `hyb_label` and `HYB_LABELS`, from `eta_tsopt.library`.
+   `hyb_label`, `HYB_LABELS` and `canonical_order`, from `eta_tsopt.library`.
+9. **Replan R1: two rules added to slice 01's `library/schema.py`.** Slice 01 is audited; these
+   are its only allowed edits, made here. Nothing else in `schema.py` changes.
+   - **(a) `canonical_order(tokens: Sequence[str]) -> tuple[str, ...]`.** It returns
+     `min(t, t[::-1])` for `t = tuple(tokens)`. It is public and documented as the single
+     definition of key orientation.
+   - **(b) `parse_key`.** For an angle or dihedral key, it raises `ValueError` naming the kind
+     and "not canonical (reversal)" when `tuple(key.split("--")) != canonical_order(...)`.
+     - Bond keys are unchanged.
+     - The docstring states the rule.
+     - The loader and `MotifEntry`'s validator already call `parse_key`, so both inherit it.
+   - **(c) The citation rule, TJ's "cited priors".** In `_check_entry_records`, every entry must
+     carry at least one `lit` or `mined` record. In the synthetic load, a `synthetic` record
+     also counts.
+     - **Otherwise** it raises `ValueError` "`<key>`: needs a lit or mined record". This applies
+       whatever the value of `approved`.
+     - So an `approved`-only entry is refused in both loads.
+     - The `MotifTable` docstring states the rule.
+   - **The prototype** (`proto/r1/`, PROTOTYPE): patching (a)–(c) in at runtime,
+     - slice 01's `test_motif_schema.py` and `test_motif_lookup.py` passed unchanged (108);
+     - the auditor's reversed angle was refused;
+     - an approved-only entry was refused under both loads and both `approved` values.
+10. **Replan R1 tests,** in a new file `tests/unit/test_motif_schema_r1.py`. Slice 01's test
+    files are not edited.
+    - `test_parse_key_refuses_a_reversed_angle_and_dihedral`:
+      - `Cl_term_cn1--C_sp3_cn4--Cl_none_cn0` is refused, and its reverse (the golden angle)
+        accepted;
+      - a non-palindromic dihedral is refused in one orientation and accepted in the other;
+      - the golden DA dihedral is accepted.
+    - `test_canonical_order_is_string_order`:
+      - `canonical_order(("Pd_sd_cn9", "C_sp3_cn4", "Pd_sd_cn10"))` returns the reverse;
+      - an `sp`/`sp3` pair is ordered as strings;
+      - a palindrome returns itself.
+    - `test_table_refuses_a_reversed_key_and_both_orientations`: a table holding the reversed
+      angle fails to construct, so the two orientations can never load as two entries.
+    - `test_approved_only_entry_is_refused`: an entry whose only record is `approved` is refused
+      by the shipped and the synthetic load, with `approved` False and True.
+    - `test_emitted_keys_are_canonical`: every angle and dihedral key `diff_reactant_product`
+      emits on the three fixtures equals `"--".join(canonical_order(key.split("--")))`.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `matcher.py`: graph, descriptors, ring tag, keys, coupled set, diff.
+- [ ] Replan R1 first: `schema.py` edits (a)–(c) and `test_motif_schema_r1.py`; then run
+  slice 01's two test files and the new one.
+- [ ] `matcher.py`: graph, descriptors, ring tag, keys (through `canonical_order`), coupled set,
+  diff.
 - [ ] The two generators. Run each once, commit its outputs, and record the printed margins in
   progress.
 - [ ] Write `tests/unit/test_motif_diff.py`.
@@ -195,7 +245,10 @@ Diels-Alder and Pd.
   - **Stop and report** to the lead if a set or a key differs from item 7, or a margin fails.
 - **Files.**
   - **DO NOT** edit `tests/data/diels_alder/`, `coords/`, `types.py` or any existing `src/`
-    module except `library/__init__.py`.
+    module except `library/__init__.py`, and `library/schema.py` for item 9's edits (a)–(c)
+    only.
+  - **DO NOT** edit slice 01's test files (`test_motif_schema.py`, `test_motif_lookup.py`,
+    `conftest.py`). If one fails under item 9, stop and report.
   - **DO NOT** write to `tests/fixtures/`.
   - **DO NOT** let a test run RDKit or a generator.
 - **The key format.** **DO NOT** emit `concerted`, and **DO NOT** add a charge field to keys.
@@ -207,6 +260,9 @@ Diels-Alder and Pd.
 - [ ] The three `test_ac2_*` tests pass. Their qa proof records the three `PASSED` lines and the
   three `AC2 …` lines.
 - [ ] The margin, provenance, invariance, rejection and hyb tests pass.
+- [ ] **Replan R1.** The five `test_motif_schema_r1.py` tests pass, and slice 01's
+  `test_motif_schema.py` and `test_motif_lookup.py` pass unedited
+  (`git diff --exit-code de00403 -- tests/unit/test_motif_schema.py tests/unit/test_motif_lookup.py`).
 - [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
   `uv run ruff format --check .`, `uv run mypy`.
 
@@ -234,4 +290,5 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.5.0.1 (01-motif-schema): `parse_key`, used to validate every emitted key.
+- OPR.0.5.0.1 (01-motif-schema): `parse_key`, used to validate every emitted key. Replan R1
+  adds `canonical_order` and two rules to its `schema.py` (item 9).

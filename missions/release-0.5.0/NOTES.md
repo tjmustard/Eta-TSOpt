@@ -13,6 +13,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 - 2026-12-06 - mission scaffolded.
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.5.0.1) ensure-node skipped tests/unit/conftest.py (owned by core_contract), so the library node lists 4 files and the no_network fixture sits on core_contract; the spec leaves angle and dihedral canonical order unenforced in parse_key (only bonds check A <= B), since the tie-break needs atom indices a key does not carry. anchors: none
+- 2026-12-06 [field-note] (agent:hyper-resolve, slice OPR.0.5.0.2) Replan R1: ADR-0036's 'descriptor tuple' is pinned as the tuple of descriptor strings (str order, schema.canonical_order), enforced in parse_key; ADR-0039's citation rule now requires a lit or mined record per entry (approved is never a citation). Mission §2.4 R1. anchors: ADR-0036, ADR-0039
 
 ## Lore capture
 

@@ -177,6 +177,12 @@ standing risk. Part B (the per-section analysis) is folded in where it raised a 
 - **AC2 also asserts** the coupled angle and dihedral set.
 - **The SN2 charge** of −1 is set in the GFN2 template.
 
+### 2.4 Replans
+
+| R | Slices changed | Trigger | Change | Evidence | Trailer |
+|---|---|---|---|---|---|
+| R1 | 02-motif-diff (OPR.0.5.0.2); 05-shipped-priors (OPR.0.5.0.5). 01-motif-schema (OPR.0.5.0.1, audited) is not re-opened. | Slice 01's audit (`qitem-20261206230418-2ed9839b`, PASS at de00403) found two spec gaps; the lead's row is `qitem-20261206230441-cc6d5f87`. **(1)** Reversal-canonical angle and dihedral keys (§5.2, ADR-0036) were never carried into `parse_key`: a reversed key parsed, missed at every lookup level, and both orientations loaded as two entries. **(2)** A shipped table accepted an entry whose only record was `approved`, under either `approved` value. TJ's go ("Go, cited priors (Rec)") forbids an uncited value. | **Gap 1, the comparison pinned.** Orientation is the smaller **tuple of descriptor strings** (Python `str` order), the rule bond keys already use. So `C_sp3_cn4` < `C_sp_cn2` and `Pd_sd_cn10` < `Pd_sd_cn9`: a canonical form, not a chemical order. When the forward and reversed tuples are equal, both give the same key, and the atom-index tie decides only the primitive's atom order. One function, `schema.canonical_order`, is used by `parse_key` and by slice 02's emitter. <br>**Gap 2.** Every entry needs a `lit` or `mined` record (`synthetic` also counts in the synthetic load), whatever `approved` is. `check_priors` checks the same per entry (`FAIL:uncited`). <br>**Where.** Both code changes are in slice 02 (item 9): exactly three edits to `library/schema.py`, namely (a) `canonical_order`, (b) the reversal check in `parse_key`, (c) the citation check in `_check_entry_records`, each with its docstring. Tests go in a new `tests/unit/test_motif_schema_r1.py` (item 10). Slice 01's test files are **not** edited and must pass unchanged. Slice 05 adds the tool check and two test cases. <br>**Annex:** §5.2, §5.7, §5.15. No pin, value, citation or golden key changes; the golden angle and dihedral keys are already canonical. Slices 03 and 04 are unchanged. | `proto/r1/r1_patch.py`, `r1_probe.py`, `r1_probe.out` (PROTOTYPE): with the rules patched in, slice 01's two test files pass (108), the auditor's reversed angle is refused, and an approved-only entry is refused under both loads and both `approved` values. | `HACF-Replan-Of: OPR.0.5.0.1` |
+
 ## 3. Scope
 
 ### 3.1 In scope
@@ -290,9 +296,16 @@ standing risk. Part B (the per-section analysis) is folded in where it raised a 
   BFS shortest path from i to j that avoids the edge (i, j), plus one. It maps to `acyclic`,
   `ring3` … `ring6` or `ring7plus`.
 - **Angle key.** `"{A}--{B}--{C}"`, with vertex B. The canonical form is the one of (A, B, C) and
-  (C, B, A) whose descriptor tuple is smaller, with ties broken by the atom-index tuple. Only
-  reversal is allowed (Part B).
-- **Dihedral key.** `"{A}--{B}--{C}--{D}"`, reversal only, the same tie rule.
+  (C, B, A) whose **tuple of descriptor strings** is smaller in Python `str` order (replan R1).
+  Only reversal is allowed (Part B).
+  - **Ties.** When the two tuples are equal, so are the keys, and the atom-index tuple then
+    decides only the primitive's atom order.
+  - **One function.** `schema.canonical_order(tokens)` is the single definition. `parse_key`
+    refuses a non-canonical angle or dihedral key, so the loader does too, and slice 02's emitter
+    calls the same function.
+  - **The order is string order,** as for bonds: `sp` < `sp2` < `sp3` holds, but `C_sp3_cn4` <
+    `C_sp_cn2`, and `cn10` sorts before `cn9`. That is a canonical form, not a chemical order.
+- **Dihedral key.** `"{A}--{B}--{C}--{D}"`, reversal only, the same rule.
 - **Telling kinds apart.** A bond key contains `:`, an angle key has 3 descriptors and a dihedral
   key 4. `schema.py` parses and validates all three.
 - **The coupled set** (US-003; Part B):
@@ -504,6 +517,8 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
   - `capture` (file name under the sources folder), `sha256` (of that file), `retrieved` (date);
   - optional `note`.
 - **The shipped load checks:**
+  - **at least one `lit` or `mined` record per entry, whatever `approved` is** (replan R1; in the
+    synthetic load a `synthetic` record also counts). An `approved` record is never a citation;
   - the scheme and fields;
   - a well-formed DOI and sha256;
   - `median_val == quote` after unit conversion (tolerance 1e-9);
@@ -551,7 +566,8 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
   - every mined key below the floor.
 - **`tools/check_priors.py --table <json> --sources <dir> [--mined <dir>]`** (exit 0 = pass). For
   each entry:
-  - **every entry:** its provenance parses, and none is `synthetic`;
+  - **every entry:** its provenance parses, none is `synthetic`, and it has at least one `lit` or
+    `mined` record (else `FAIL:uncited`; replan R1);
   - **`lit`:** the capture exists and its sha256 matches. For `table_text`, the tool finds the
     quote in the captured XML: it locates the table by its label and the row and column named in
     the locator, after stripping tags. For `figure_image` it prints `CHECK-BY-EYE <capture>
@@ -723,7 +739,8 @@ figures are **prototype**.
 1. **01-motif-schema** (OPR.0.5.0.1). `schema.py`: `MotifEntry`, provenance, `MotifTable`,
    lookup, the `no_network` fixture. **Q4** (default only).
 2. **02-motif-diff** (OPR.0.5.0.2, after 01). `matcher.py`, the SN2 and Pd generators and
-   fixtures, AC2 with the golden keys.
+   fixtures, AC2 with the golden keys. **Replan R1 first:** `canonical_order` and the two
+   `schema.py` rules.
 3. **03-motif-miner** (OPR.0.5.0.3, after 02). `miner.py`, h5py, AC1. **Q3** (the slope rule).
 4. **04-tier15-seed** (OPR.0.5.0.4, after 02). `seed.py`, the surrogate, the test table, AC3 on
    the surrogate and the GFN2 acceptance test. **Q3-C, Q4-B, Q5.**

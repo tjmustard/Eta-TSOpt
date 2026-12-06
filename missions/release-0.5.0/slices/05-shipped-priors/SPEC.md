@@ -114,6 +114,9 @@ a replan. Do not build the Rec over an answered non-Rec.
      <dir>]`.
    - **It loads** the table with `MotifTable.load(..., allow_synthetic=False)`. Failure exits 1
      with the error.
+   - **Per entry (replan R1):** the entry carries at least one `lit` or `mined` record, else
+     `FAIL:uncited`. Since slice 02 the load already refuses such a table, and the tool exits 1
+     on that. The tool also checks it per entry, so the gate does not rest on the load alone.
    - **Per entry, per record:**
      - **`lit`:** `<sources>/<capture>` exists and its sha256 equals the record's.
        - For `table_text`: parse the XML with `xml.etree.ElementTree`, find the `table-wrap`
@@ -153,7 +156,10 @@ a replan. Do not build the Rec over an answered non-Rec.
      - a changed quote gives `FAIL`;
      - a changed byte in the capture gives `FAIL` (sha);
      - a `figure_image` record gives `by-eye`;
-     - a mined record without `--mined` gives `FAIL`.
+     - a mined record without `--mined` gives `FAIL`;
+     - **replan R1:**
+       - a table holding an `approved`-only entry makes the tool exit 1;
+       - its per-entry check, called directly on such an entry, returns `FAIL:uncited`.
 7. **The Transition1x run (Q1-A, Q2-A; host job below eta).** Start only after TJ's Q1 answer is A
    (§1, "Before you build"). Otherwise leave items 6–7 out, say so in progress, and the mined count is 0.
    - **The paths** are outside the repo: data `~/.hacf/ts-hacf/data/transition1x/`, output
