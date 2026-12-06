@@ -2,7 +2,7 @@
 id: OPR.0.4.0.4
 slice: 04-b0-lanczos
 mission: release-0.4.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hess
 depends_on: [OPR.0.4.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/lanczos.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_lanczos.py, tests/unit/test_lanczos_rfo.py, tests/unit/test_package.py]

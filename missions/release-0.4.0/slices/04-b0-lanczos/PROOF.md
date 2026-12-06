@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: B0 Q3-C HVP within 1e-5 on MB/LEPS/Morse-7, n=21 bath 4/4 converged with 0 Hessian calls; 836 unit passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

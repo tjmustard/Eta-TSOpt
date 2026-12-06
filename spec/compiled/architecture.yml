@@ -126,7 +126,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -157,12 +157,12 @@ nodes:
     passes CalculatorError through; read-only template and calculator properties (the
     bound objects); read-only counters n_grad_calls, n_hess_calls, n_fd_gradient_runs
     and last_hessian_method; not thread-safe. opt/__init__.py exports Objective, ObjectiveValue
-    and re-exports GeodesicMinimizer, MinimizeResult, FMAX_PHYSICAL, FMAX_SURFACE
-    (node minimizer), GeodesicPRFOOptimizer, IRCVerifier, IRCReport and from opt/neb_idpp.py
-    IDPPInterpolator, IDPPPath, IDPPBandInterpolator, IDPPBandPath, IDPPSeed, idpp_seed,
-    IDPP_SEED_METHODS, ClimbingImageNEB, NEBResult, NEB_STOP_REASONS, find_ts_b1,
-    kabsch_align (node saddle_search). Tests: protocol conformance, MB/LEPS references,
-    FD derivative checks, Objective counting and validation, the eta-shaped list engine.
+    and re-exports the minimizer names (GeodesicMinimizer, MinimizeResult, FMAX_PHYSICAL,
+    FMAX_SURFACE) and the saddle_search names (GeodesicPRFOOptimizer, IRCVerifier,
+    IRCReport; the IDPP, CI-NEB and find_ts_b1 names of opt/neb_idpp.py; GeodesicLanczosRFO,
+    LanczosResult, lanczos_lowest, LANCZOS_STOP_REASONS of opt/lanczos.py). Tests:
+    protocol conformance, MB/LEPS references, FD derivative checks, Objective counting
+    and validation, eta-shaped list engine.
   inputs:
   - data_type: Molecule, EvalResult, units conversions, CalculatorError hierarchy
     source_id: core_contract
@@ -186,12 +186,12 @@ nodes:
   provenance:
     last_slice: 04-b0-lanczos
   review:
-    reviewed_at: '2026-12-06T20:59:06+00:00'
-    reviewed_by: audit:OPR.0.4.0.3
+    reviewed_at: '2026-12-06T21:11:14+00:00'
+    reviewed_by: audit:OPR.0.4.0.4
     summary: patched description
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -252,8 +252,8 @@ nodes:
   provenance:
     last_slice: 04-b0-lanczos
   review:
-    reviewed_at: '2026-12-06T20:59:06+00:00'
-    reviewed_by: audit:OPR.0.4.0.3
+    reviewed_at: '2026-12-06T21:11:14+00:00'
+    reviewed_by: audit:OPR.0.4.0.4
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
@@ -326,7 +326,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -384,12 +384,12 @@ nodes:
   provenance:
     last_slice: 04-b0-lanczos
   review:
-    reviewed_at: '2026-12-06T20:59:06+00:00'
-    reviewed_by: audit:OPR.0.4.0.3
+    reviewed_at: '2026-12-06T21:11:14+00:00'
+    reviewed_by: audit:OPR.0.4.0.4
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -409,34 +409,37 @@ nodes:
   - tests/unit/test_lanczos.py
   - tests/unit/test_lanczos_rfo.py
   description: >-
-    Saddle search, IDPP, CI-NEB/B1, IRC (5.5-5.8). prfo.py: bofill_update; GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
+    Saddle search, IDPP, CI-NEB/B1, B0 Lanczos-RFO, IRC. prfo.py: bofill_update; GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
     one exact Hessian then Bofill, uphill on the followed mode, trust by rho, refreshes,
     index guard; Calculator/CoordinateError never raise. irc.py: rigid_mode_basis,
     kabsch_rmsd, IRCReport, IRCVerifier(...).verify(objective,x_ts) (one Hessian,
     one mode below cutoff, both sides GeodesicMinimizer-relaxed to distinct ends),
     attach. neb_idpp.py: kabsch_align; K_IMAGES=9; IDPPInterpolator->IDPPPath (Smidstrup
-    2014, per-image L-BFGS-B, collision nudge); IDPPBandInterpolator->IDPPBandPath
-    (band on V_IDPP, improved tangent, FIRE, 0.05 A move); idpp_seed->IDPPSeed (band
-    default, per-image fallback); no calculator calls. CI-NEB: K_SPRING=0.1 Eh/A^2
-    (Q4 open), CI_SWITCH_FPERP 0.15 eV/A, FMAX_CI 0.05 eV/A, NEB_EXECUTORS, NEB_STOP_REASONS;
-    _evaluate_image builds its own Objective per image and returns its count; ClimbingImageNEB(*,k_spring,ci_switch_fperp,fmax_ci,max_iter=1000,dt0,dt_max,max_atom_step=0.1,executor
+    2014, L-BFGS-B); IDPPBandInterpolator->IDPPBandPath (band on V_IDPP, improved
+    tangent, FIRE, 0.05 A move); idpp_seed->IDPPSeed (band default, per-image fallback);
+    no calculator calls. CI-NEB: K_SPRING=0.1 Eh/A^2 (Q4 open), CI_SWITCH_FPERP 0.15
+    eV/A, FMAX_CI 0.05 eV/A, NEB_EXECUTORS, NEB_STOP_REASONS; _evaluate_image builds
+    its own Objective per image and returns its count; ClimbingImageNEB(*,k_spring,ci_switch_fperp,fmax_ci,max_iter=1000,dt0,dt_max,max_atom_step=0.1,executor
     serial|thread|process,max_workers).optimize(calculator,template,path)->NEBResult:
     Cartesian images, improved tangent, 2-norm perpendicular switch to a fixed climbing
-    image (FIRE reset), FIRE, one spawn/thread pool per run, endpoints evaluated once,
-    calculator_error keeps the last evaluated band. find_ts_b1(...)->TSResult: idpp_seed,
-    CI-NEB, P-RFO from the climbing image on its tangent, IRC if converged; method_used
-    idpp_ci_neb_prfo; diagnostics idpp and neb; a band error returns converged=False,
-    tier none. Tests: P-RFO, IRC, stall, AC3 MB, AC5 LEPS, IDPP, AC2 DA, band IDPP,
-    CI-NEB mechanics, AC3 B1 LEPS.
+    image (FIRE reset), FIRE, endpoints evaluated once, calculator_error keeps the
+    last evaluated band. find_ts_b1(...)->TSResult: idpp_seed, CI-NEB, P-RFO from
+    the climbing image on its tangent, IRC if converged; method_used idpp_ci_neb_prfo;
+    diagnostics idpp and neb; a band error returns converged=False, tier none. lanczos.py
+    (B0, Q3-C): lanczos_lowest->LanczosResult; FD HVP internal-first (B+ at displaced
+    points), per-product Cartesian fallback, no retry; GeodesicLanczosRFO.optimize->TSResult:
+    no Hessian, projected replacement in the Bofill model, P-RFO step, sign guard+rollback,
+    hvp_paths, n_hvp_fallbacks. Tests: P-RFO, IRC, stall, AC3/AC5, IDPP, AC2, band,
+    CI-NEB, B1, Lanczos, B0.
   inputs:
   - data_type: Objective (energy Eh, gradient Eh/A, Hessian Eh/A^2; call counters,
       template), CalculatorProtocol
     source_id: calculators_core
-  - data_type: CoordinateSystem (build, hessian_to_internal, step_cartesian, weights,
-      min_singular_value)
+  - data_type: CoordinateSystem (build, b_pinv, hessian_to_internal, step_cartesian,
+      weights, min_singular_value)
     source_id: coordinates
-  - data_type: reduced_basis, rfo_min_step, base_diagnostics, FMAX_PHYSICAL, TRUST_RADIUS_MAX,
-      GeodesicMinimizer, MinimizeResult
+  - data_type: reduced_basis/ReducedBasis, rfo_min_step, base_diagnostics, FMAX_PHYSICAL,
+      TRUST_RADIUS_MAX/MIN, GeodesicMinimizer, MinimizeResult
     source_id: minimizer
   - data_type: TSResult, Molecule, HARTREE_EV, CalculatorError/CoordinateError
     source_id: core_contract
@@ -462,12 +465,12 @@ nodes:
   provenance:
     last_slice: 04-b0-lanczos
   review:
-    reviewed_at: '2026-12-06T20:59:06+00:00'
-    reviewed_by: audit:OPR.0.4.0.3
+    reviewed_at: '2026-12-06T21:11:14+00:00'
+    reviewed_by: audit:OPR.0.4.0.4
     summary: patched description, inputs
 - id: scanner
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -540,12 +543,12 @@ nodes:
   provenance:
     last_slice: 04-b0-lanczos
   review:
-    reviewed_at: '2026-12-06T20:59:06+00:00'
-    reviewed_by: audit:OPR.0.4.0.3
+    reviewed_at: '2026-12-06T21:11:14+00:00'
+    reviewed_by: audit:OPR.0.4.0.4
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: needs_review
+  status: clean
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -617,6 +620,6 @@ nodes:
   provenance:
     last_slice: 04-b0-lanczos
   review:
-    reviewed_at: '2026-12-06T20:59:06+00:00'
-    reviewed_by: audit:OPR.0.4.0.3
+    reviewed_at: '2026-12-06T21:11:14+00:00'
+    reviewed_by: audit:OPR.0.4.0.4
     summary: reviewed; nothing patched
