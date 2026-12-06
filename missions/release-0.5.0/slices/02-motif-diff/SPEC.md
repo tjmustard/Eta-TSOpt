@@ -10,7 +10,7 @@ intent: "Add matcher.py (the 1.30 covalent graph, diff_reactant_product with for
 depends_on: [OPR.0.5.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/matcher.py, src/eta_tsopt/library/schema.py, tests/unit/test_motif_schema_r1.py, "tests/data/sn2_cl_ch3cl/**", "tests/data/pd_phcl/**", tests/unit/test_motif_diff.py]
@@ -221,14 +221,14 @@ Diels-Alder and Pd.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Replan R1 first: `schema.py` edits (a)–(c) and `test_motif_schema_r1.py`; then run
+- [x] Replan R1 first: `schema.py` edits (a)–(c) and `test_motif_schema_r1.py`; then run
   slice 01's two test files and the new one.
-- [ ] `matcher.py`: graph, descriptors, ring tag, keys (through `canonical_order`), coupled set,
+- [x] `matcher.py`: graph, descriptors, ring tag, keys (through `canonical_order`), coupled set,
   diff.
-- [ ] The two generators. Run each once, commit its outputs, and record the printed margins in
+- [x] The two generators. Run each once, commit its outputs, and record the printed margins in
   progress.
-- [ ] Write `tests/unit/test_motif_diff.py`.
-- [ ] Run the targeted tests, then the oracle.
+- [x] Write `tests/unit/test_motif_diff.py`.
+- [x] Run the targeted tests, then the oracle.
 
 ## 4. The Negative Space (Constraints)
 

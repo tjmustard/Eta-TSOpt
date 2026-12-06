@@ -1,0 +1,6 @@
+{
+ "atoms": 21,
+ "charge": 0,
+ "multiplicity": 1,
+ "recipe": "PhCl and PH3 ETKDG+MMFF; Pd-P, Pd-C, Pd-Cl from covalent radii; R: Pd at (0,0,4.0), P13 +x, P17 -x; P: Pd at origin, C1 on +x, Cl0 on +y, P13 -x, P17 -y"
+}

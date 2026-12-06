@@ -1,0 +1,6 @@
+{
+ "atoms": 6,
+ "charge": -1,
+ "multiplicity": 1,
+ "recipe": "CH3Cl ETKDG+MMFF, C at origin, C->Cl1 along +z; R adds Cl5 at (0,0,-3.5); P = sigma_z(R) with atoms 1 and 5 exchanged"
+}

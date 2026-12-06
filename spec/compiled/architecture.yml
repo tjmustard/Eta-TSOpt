@@ -628,7 +628,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif-indexed TS prior package (eta_tsopt.library), slice OPR.0.5.0.1. schema.py
     holds data contracts only and never builds, averages or defaults a value. Constants
@@ -663,8 +663,13 @@ nodes:
   - src/eta_tsopt/library/schema.py
   - tests/unit/test_motif_schema.py
   - tests/unit/test_motif_lookup.py
+  - src/eta_tsopt/library/matcher.py
+  - tests/unit/test_motif_schema_r1.py
+  - tests/unit/test_motif_diff.py
+  - tests/data/sn2_cl_ch3cl/*
+  - tests/data/pd_phcl/*
   provenance:
-    last_slice: OPR.0.5.0.1
+    last_slice: OPR.0.5.0.2
   review:
     reviewed_at: '2026-12-06T23:02:58+00:00'
     reviewed_by: audit:OPR.0.5.0.1

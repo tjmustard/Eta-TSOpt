@@ -106,12 +106,32 @@ def _parse_descriptor(token: str) -> Descriptor:
     return (m.group(1), m.group(2), int(m.group(3)))
 
 
+def canonical_order(tokens: Sequence[str]) -> tuple[str, ...]:
+    """Return the canonical orientation of an angle or dihedral's descriptor tokens.
+
+    This is the single definition of key orientation: of the forward and the reversed tuple of
+    descriptor strings, the one that is smaller under Python's tuple ordering of ``str``. It is
+    string order on purpose, the rule bond keys already use (``A <= B``); it is a canonical
+    form, not a chemical order. A palindrome returns itself.
+
+    Args:
+        tokens: The descriptor strings in one orientation.
+
+    Returns:
+        ``min(t, t[::-1])`` for ``t = tuple(tokens)``.
+    """
+    forward = tuple(tokens)
+    return min(forward, forward[::-1])
+
+
 def parse_key(key: str) -> ParsedKey:
     r"""Parse and validate a motif key.
 
     The forms are ``"{A}--{action}:{ring}--{B}"`` (bond, with ``A <= B`` as strings),
     ``"{A}--{B}--{C}"`` (angle, vertex B) and ``"{A}--{B}--{C}--{D}"`` (dihedral). A descriptor
-    matches ``^([A-Z][a-z]?)_(s|sd|none|term|sp|sp2|sp3)_cn(\d+)$``.
+    matches ``^([A-Z][a-z]?)_(s|sd|none|term|sp|sp2|sp3)_cn(\d+)$``. An angle or dihedral key
+    must be in the orientation ``canonical_order`` gives, so the two orientations of one motif
+    can never both be keys; a bond key is unchanged.
 
     Args:
         key: The motif key.
@@ -120,7 +140,8 @@ def parse_key(key: str) -> ParsedKey:
         The parsed key.
 
     Raises:
-        ValueError: On any other form, or a bond key whose descriptors are not in canonical order.
+        ValueError: On any other form, a bond key whose descriptors are not in canonical order,
+            or an angle or dihedral key that is not canonical (reversal).
     """
     parts = key.split("--")
     if ":" in key:
@@ -134,10 +155,12 @@ def parse_key(key: str) -> ParsedKey:
         if a > b:
             raise ValueError(f"bond key {key!r} is not canonical (A <= B required)")
         return ParsedKey("bond", descriptors, action, ring)
-    if len(parts) == 3:
-        return ParsedKey("angle", tuple(_parse_descriptor(p) for p in parts), None, None)
-    if len(parts) == 4:
-        return ParsedKey("dihedral", tuple(_parse_descriptor(p) for p in parts), None, None)
+    if len(parts) in (3, 4):
+        kind: Literal["angle", "dihedral"] = "angle" if len(parts) == 3 else "dihedral"
+        chain = tuple(_parse_descriptor(p) for p in parts)
+        if tuple(parts) != canonical_order(parts):
+            raise ValueError(f"{kind} key {key!r} is not canonical (reversal)")
+        return ParsedKey(kind, chain, None, None)
     raise ValueError(f"invalid motif key {key!r}")
 
 
@@ -348,6 +371,9 @@ def _check_entry_records(entry: MotifEntry, *, allow_synthetic: bool) -> None:
     key = entry.motif_key
     if "synthetic" in schemes and not allow_synthetic:
         raise ValueError(f"{key}: a synthetic record is not allowed in a shipped table")
+    cited = ("lit", "mined", "synthetic") if allow_synthetic else ("lit", "mined")
+    if not any(s in cited for s in schemes):
+        raise ValueError(f"{key}: needs a lit or mined record")
     if entry.approved and "approved" not in schemes:
         raise ValueError(f"{key}: approved=True needs an 'approved' provenance record")
     for rec in records:
@@ -402,8 +428,11 @@ class MotifTable:
     ``ValueError`` on a duplicate key, a ``synthetic`` record, ``approved=True`` without an
     ``approved`` record, a ``mined`` record whose ``n`` differs from ``sample_count``, a ``mined``
     entry with fewer than ``MIN_SHIPPED_MINED_SAMPLES`` samples (a stated rule, not a cited
-    value), a ``lit`` entry whose ``median_val`` differs from its ``quote`` by more than 1e-9
-    after unit conversion (degrees to radians), a ``lit`` entry with ``sample_count != 1`` or
+    value), an entry with no ``lit`` or ``mined`` record (TJ's cited priors: an ``approved``
+    record alone never makes an entry; in the synthetic load a ``synthetic`` record also
+    counts, whatever ``approved`` says), a ``lit`` entry whose ``median_val`` differs from its
+    ``quote`` by more than 1e-9 after unit conversion (degrees to radians), a ``lit`` entry with
+    ``sample_count != 1`` or
     ``iqr_val != 0.0``, and a ``lit`` entry with a bound. With ``allow_synthetic=True``
     ``synthetic`` records are accepted and the shipping floor is skipped; every other check holds.
 
