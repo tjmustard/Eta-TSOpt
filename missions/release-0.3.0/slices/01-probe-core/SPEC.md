@@ -10,7 +10,7 @@ intent: "Create eta_tsopt.probe with Subspace2NProber.probe(): stencil, rigid an
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: probe
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n.py, tests/unit/probe_surfaces.py]
@@ -229,15 +229,15 @@ Subspace2NProber(*, mode="relaxed", deltas=None, executor="serial", max_workers=
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `src/eta_tsopt/probe/__init__.py` and `subspace_2n.py`: the constants, the dataclasses and
+- [x] `src/eta_tsopt/probe/__init__.py` and `subspace_2n.py`: the constants, the dataclasses and
   constructor validation.
-- [ ] The stencil, the seeds and the task function (both modes), with the projections.
-- [ ] The executors, the assembly by key, the spectrum, the sign, the decision and the noise
+- [x] The stencil, the seeds and the task function (both modes), with the projections.
+- [x] The executors, the assembly by key, the spectrum, the sign, the decision and the noise
   diagnostics.
-- [ ] Failures (US-008) and the diagnostics.
-- [ ] `tests/unit/probe_surfaces.py` (the chain surface, the Z-matrix helper and the LEPS `X()`).
-- [ ] `tests/unit/test_subspace_2n.py`: US-001..US-004, US-006..US-008, US-014..US-016.
-- [ ] Run the oracle.
+- [x] Failures (US-008) and the diagnostics.
+- [x] `tests/unit/probe_surfaces.py` (the chain surface, the Z-matrix helper and the LEPS `X()`).
+- [x] `tests/unit/test_subspace_2n.py`: US-001..US-004, US-006..US-008, US-014..US-016.
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

@@ -547,3 +547,8 @@ nodes:
     implements: []
     member_of:
     - eta_tsopt
+  files:
+  - tests/unit/test_subspace_2n.py
+  - tests/unit/probe_surfaces.py
+  provenance:
+    last_slice: OPR.0.3.0.1

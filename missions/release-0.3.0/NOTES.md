@@ -12,6 +12,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-12-06 - mission scaffolded.
+- 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.1) Chain rigid vs Schur measures 2.242e-2 with the full-pinv projection the spec requires; the quoted prototype 2.5e-2 is the active-rows projection (lead ruling A, qitem-20261206011309-3fa8d95fa2364a29). anchors: none
+- 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.1) For slice 02: probe() passes self._fmax to every task and n_rounds is fixed at 1; the guard must scale fmax by delta over the starting delta and count rounds. _assemble already takes the last round per (index, sign). anchors: none
+- 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.1) GeodesicMinimizer returns calculator and coordinate failures as stop reasons, not exceptions, so the probe maps them. Pool tasks return failures instead of raising (CoordinateRankError would not unpickle), and arrays unpickled from a child are writeable until rebuilt. anchors: none
 
 ## Lore capture
 
