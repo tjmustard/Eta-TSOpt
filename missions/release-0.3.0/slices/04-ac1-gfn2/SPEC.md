@@ -10,7 +10,7 @@ intent: "Add AC1 (TJ Q2 B): Cl- + CH3Cl on GFN2-xTB, relaxed probe from a pinned
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: probe
 parent: eta_tsopt
 hacf_touches: [tests/acceptance/test_ac1_sn2_xtb.py, pyproject.toml]
@@ -113,10 +113,10 @@ behind eta. Questions to reach 10: none.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Register `acceptance_xtb` in `pyproject.toml`.
-- [ ] Write `tests/acceptance/test_ac1_sn2_xtb.py` (skip/fail rule, pinned literals, evidence line,
+- [x] Register `acceptance_xtb` in `pyproject.toml`.
+- [x] Write `tests/acceptance/test_ac1_sn2_xtb.py` (skip/fail rule, pinned literals, evidence line,
   asserts).
-- [ ] Run the oracle, then the gate command (host queue) and the missing-xtb check, and quote both.
+- [x] Run the oracle, then the gate command (host queue) and the missing-xtb check, and quote both.
 
 ## 4. The Negative Space (Constraints)
 

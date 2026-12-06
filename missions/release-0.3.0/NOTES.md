@@ -17,6 +17,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.1) GeodesicMinimizer returns calculator and coordinate failures as stop reasons, not exceptions, so the probe maps them. Pool tasks return failures instead of raising (CoordinateRankError would not unpickle), and arrays unpickled from a child are writeable until rebuilt. anchors: none
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.2) The slip x0 trigger measures any motion from x0, so an unrelaxed x0 under pre_relax=False reads as a slip no halving cures; slices 03 and 04 must hand probe() a relaxed x0 or keep pre_relax=True. anchors: none
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.3) run(): P-RFO consumes initial_mode as a Cartesian vector, so the subspace mode goes through pinv(B_active) at the start point; step_cartesian is a class method, so patching it in tests also reaches P-RFO. AC2 deviations 5.1e-4/1.6e-3 A and 6.4e-4/1.9e-4 A. anchors: none
+- 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.3.0.4) AC1 gate passed on xtb 6.8.0 via the host queue: angle 0.0000 deg, eigenvalues -0.131158,0.321859, decision prfo_jump, 34 grad calls (prototype counted 26; the shipped prober also pre-relaxes and runs +/- tasks). ensure-node skipped pyproject.toml (owned by core_contract), which is expected for the marker edit. anchors: none
 
 ## Lore capture
 

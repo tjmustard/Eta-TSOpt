@@ -55,6 +55,7 @@ files = ["src/eta_tsopt", "tools"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["acceptance_xtb: AC1 on GFN2-xTB; the v0.3.0 release gate (ETA_TSOPT_REQUIRE_XTB=1 makes a missing xtb fail)"]
 
 [tool.eta-tsopt.licence-gate]
 # Exact licence gate, run by tools/licence_gate.py with the target env's interpreter.
