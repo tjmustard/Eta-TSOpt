@@ -12,6 +12,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-12-06 - mission scaffolded.
+- 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.4.0.1) IDPP: scipy has no stubs and none may be added, so the import carries type: ignore[import-untyped]; the objective floors d at 1e-12 so a line-search probe at a collision stays finite; the new tests take 0.27 s in all. anchors: none
 
 ## Lore capture
 

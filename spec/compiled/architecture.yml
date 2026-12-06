@@ -389,7 +389,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -402,30 +402,28 @@ nodes:
   - src/eta_tsopt/opt/neb_idpp.py
   - tests/unit/test_idpp.py
   description: >-
-    Saddle search and its end-point check (mission 5.5-5.7). prfo.py: bofill_update(h,
-    d, y) (SR1/PSB mix by phi = (xi.d)^2/(|xi|^2|d|^2), xi = y - Hd; no-op when |xi||d|
-    < 1e-12). GeodesicPRFOOptimizer(coords, *, trust_radius=TRUST_RADIUS_MAX (0, 0.15],
-    fmax=FMAX_PHYSICAL, max_steps=100, max_hessian_refreshes=3, initial_mode=None).optimize(objective,
-    x0) -> TSResult: one exact Hessian at the start, then Bofill updates; partitioned
-    RFO uphill along the followed mode and rfo_min_step along the rest in the reduced
-    basis U_r; follows the mode of largest overlap with the last (initial_mode, else
-    the lowest); step capped at R; R halved for rho < 0.25 or > 1.75 and doubled (to
-    0.15) for 0.75 <= rho <= 1.25. Exact-Hessian refresh when R < 1e-3 or after 3
-    steps without exactly one eigenvalue < -1e-6 (R reset to 0.15). Index guard: a
-    step from a point with exactly one negative eigenvalue to one without is rejected,
-    the search returns there, takes an exact Hessian (a refresh) and sets R <- min(R,
-    L)/2. Stops converged, max_steps or max_hessian_refreshes; CalculatorError/CoordinateError
-    never raise (calculator_error/coordinate_error at the last good point). TSResult
-    method_used='prfo', tier_used='none', irc_verified=False, counter deltas; diagnostics
-    add n_rejected, mode_overlap, followed_eigenvalue, n_negative_eigenvalues, min_singular_value.
-    irc.py: CM1_PER_SQRT_EH_ANG2_AMU (CODATA 2018), rigid_mode_basis(x, masses, rigid_modes
-    'auto'|'none'), kabsch_rmsd(a, b), frozen IRCReport, IRCVerifier(minimizer_factory,
-    *, mode 'frequencies'|'eigenvalues', masses=None (RDKit most common isotope),
-    rigid_modes='auto', displacement=0.15, imag_cutoff_cm1=-50, eig_cutoff=-1e-3,
-    distinct_tol=0.1).verify(objective, x_ts) -> IRCReport: one exact Hessian, exactly
-    one mode below the cutoff, both sides relaxed with GeodesicMinimizer, ends distinct
-    and below the saddle; static attach(result, report) -> TSResult copy. Tests: P-RFO,
-    IRC, minimiser stall, AC3 Mueller-Brown, AC5 LEPS.
+    Saddle search, IDPP seeding, IRC check (5.5-5.7). prfo.py: bofill_update(h,d,y)
+    (SR1/PSB, phi=(xi.d)^2/(|xi|^2|d|^2), xi=y-Hd; no-op if |xi||d|<1e-12). GeodesicPRFOOptimizer(coords,*,trust_radius=TRUST_RADIUS_MAX
+    (0,0.15],fmax=FMAX_PHYSICAL,max_steps=100,max_hessian_refreshes=3,initial_mode=None).optimize(objective,x0)->TSResult:
+    one exact Hessian then Bofill; P-RFO uphill on followed mode (max overlap w/ last;
+    initial_mode else lowest), rfo_min_step on rest in U_r; step<=R; R/2 if rho<0.25
+    or >1.75, 2R (<=0.15) if 0.75<=rho<=1.25. Refresh if R<1e-3 or 3 steps without
+    exactly one eig<-1e-6 (R=0.15). Index guard: a step losing the sole negative eig:
+    rejected, refresh, R<-min(R,L)/2. Stops converged/max_steps/max_hessian_refreshes;
+    Calculator/CoordinateError never raise (calculator_error/coordinate_error at last
+    good x). TSResult method_used='prfo',tier_used='none',irc_verified=False, counter
+    deltas; diagnostics +n_rejected,mode_overlap,followed_eigenvalue,n_negative_eigenvalues,min_singular_value.
+    irc.py: CM1_PER_SQRT_EH_ANG2_AMU (CODATA 2018), rigid_mode_basis(x,masses,rigid_modes
+    'auto'|'none'), kabsch_rmsd(a,b), frozen IRCReport, IRCVerifier(minimizer_factory,*,mode
+    'frequencies'|'eigenvalues',masses=None (RDKit common isotope),rigid_modes='auto',displacement=0.15,imag_cutoff_cm1=-50,eig_cutoff=-1e-3,distinct_tol=0.1).verify(objective,x_ts)->IRCReport:
+    one exact Hessian, exactly one mode below cutoff, both sides GeodesicMinimizer-relaxed
+    to distinct ends below TS; static attach(result,report)->TSResult copy. neb_idpp.py:
+    kabsch_align(mobile,reference) proper-rotation Kabsch fit; K_IMAGES=9, IDPP_GTOL=1e-6
+    A^-3, IDPP_MAXITER=2000; IDPPInterpolator(n_images,*,gtol,maxiter,seed).interpolate(x_r,x_p)->frozen
+    IDPPPath(path (K+2,3N) read-only,converged,n_iter,perturbed_images,max_adjacent_rmsd_ratio):
+    Smidstrup 2014 IDPP, per-image L-BFGS-B from linear start, collision nudge, 0
+    calculator calls. Tests: P-RFO, IRC, minimiser stall, AC3 Mueller-Brown, AC5 LEPS,
+    IDPP.
   inputs:
   - data_type: Objective (energy Eh, gradient Eh/A, Hessian Eh/A^2; call counters,
       template)
@@ -440,6 +438,8 @@ nodes:
     source_id: core_contract
   - data_type: RDKit periodic table (most common isotope masses)
     external: rdkit
+  - data_type: scipy.optimize.minimize (L-BFGS-B for IDPP images)
+    external: scipy
   outputs:
   - data_type: TSResult (saddle geometry, energy, imaginary frequency, irc_verified,
       diagnostics)
@@ -458,9 +458,9 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.1
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-06T20:18:31+00:00'
+    reviewed_by: audit:OPR.0.4.0.1
+    summary: patched description, inputs
 - id: scanner
   dimension: Module
   status: clean
@@ -541,7 +541,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: needs_review
+  status: clean
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -613,6 +613,6 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.1
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
-    summary: patched description
+    reviewed_at: '2026-12-06T20:18:31+00:00'
+    reviewed_by: audit:OPR.0.4.0.1
+    summary: reviewed; nothing patched

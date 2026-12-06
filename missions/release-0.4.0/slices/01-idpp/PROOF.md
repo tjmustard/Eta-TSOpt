@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: IDPP per-image L-BFGS-B built to spec; 756 unit tests, ruff, format, mypy all exit 0; gradient FD worst rel err 1.6e-9
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
