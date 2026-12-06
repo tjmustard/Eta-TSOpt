@@ -97,6 +97,9 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0006](STORIES/STORY-0006-release-v0-2-0-rounding-safe-explicit-initial-step-check-r2.md) Release v0.2.0: rounding-safe explicit initial_step check (R2)
 - [STORY-0007](STORIES/STORY-0007-r1-slip-guard-collinearity-test-uses-the-2nd-singular-value.md) R1: slip guard collinearity test uses the 2nd singular value (OPR.0.3.0.2 replan)
 - [STORY-0008](STORIES/STORY-0008-r2-slice-02-may-make-three-named-edits-to-slice-01-s-test-fi.md) R2: slice 02 may make three named edits to slice 01's test file (OPR.0.3.0.2 replan)
+- [STORY-0009](STORIES/STORY-0009-v0-4-0-replan-r1-ac2-fixture-figures-re-derived-after-an-inv.md) v0.4.0 replan R1: AC2 fixture figures re-derived after an inverted Kabsch prototype
+- [STORY-0010](STORIES/STORY-0010-v0-4-0-replan-r2-b0-hvp-made-internal-first-with-per-product.md) v0.4.0 replan R2: B0 HVP made internal-first with per-product Cartesian fallback (TJ Q3 C)
+- [STORY-0011](STORIES/STORY-0011-v0-4-0-replan-r3-band-idpp-slice-06-added-b1-seeds-through-i.md) v0.4.0 replan R3: band IDPP slice 06 added, B1 seeds through idpp_seed (TJ Q5 A)
 
 ## Where things live
 

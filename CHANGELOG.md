@@ -6,6 +6,25 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+### Added
+
+- Blind Hessian-free Lanczos-RFO saddle search, `GeodesicLanczosRFO` (B0). Each Hessian-vector product is taken internal-first, and a product whose back-transformation fails uses the Cartesian path alone. The diagnostics `hvp_paths` and `n_hvp_fallbacks` record which path each product used.
+- Blind transition-state pipeline `find_ts_b1` (B1). It seeds with band IDPP (per-image IDPP when the band does not converge), runs CI-NEB, then P-RFO, then the IRC check.
+- IDPP interpolation per image, `IDPPInterpolator`, with Kabsch alignment (`kabsch_align`), and as a band, `IDPPBandInterpolator`.
+- `idpp_seed`, which chooses the band seed by default and falls back to per-image IDPP on non-convergence. The method used is logged.
+- Stop vocabularies `LANCZOS_STOP_REASONS` and `NEB_STOP_REASONS`, so each run ends with one named reason.
+
+Known limits, not promised:
+
+- B0 reports `converged` when it finds at least one negative mode. The saddle's index is verified only by the IRC.
+- The band IDPP does not converge on the all-CH2-swapped Diels-Alder map, and the per-image fallback runs there.
+- The Diels-Alder collision test proves no collision only. It does not show that the path is chemically sensible.
+- The P-RFO is weak from far collinear starts.
+
+No benchmark results are claimed for this release.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

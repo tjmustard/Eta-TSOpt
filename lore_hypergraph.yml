@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 35
-  STORY: 8
+  STORY: 11
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -1730,3 +1730,114 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.4.0
+- id: STORY-0009
+  type: story
+  title: 'v0.4.0 replan R1: AC2 fixture figures re-derived after an inverted Kabsch
+    prototype'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0009-v0-4-0-replan-r1-ac2-fixture-figures-re-derived-after-an-inv.md
+  content_sha256: 2f09afea2ff2065eb2cad83a20bbcf38cb413e6fb1674d17057537112270e25c
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T21:20:06+00:00'
+    source: 02-ac2-diels-alder
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T21:20:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 02-ac2-diels-alder
+- id: STORY-0010
+  type: story
+  title: 'v0.4.0 replan R2: B0 HVP made internal-first with per-product Cartesian
+    fallback (TJ Q3 C)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0010-v0-4-0-replan-r2-b0-hvp-made-internal-first-with-per-product.md
+  content_sha256: 83e029c24c01b3aa7b3e1ff3ff4129aee44484d15a1bb6832d7f23002c02af87
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T21:20:07+00:00'
+    source: 04-b0-lanczos
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T21:20:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 04-b0-lanczos
+- id: STORY-0011
+  type: story
+  title: 'v0.4.0 replan R3: band IDPP slice 06 added, B1 seeds through idpp_seed (TJ
+    Q5 A)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0011-v0-4-0-replan-r3-band-idpp-slice-06-added-b1-seeds-through-i.md
+  content_sha256: 8b6568fa721cd7069ceea2854249d2cb9bebb62326acda4a85df88c953b5f67e
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T21:20:08+00:00'
+    source: 06-idpp-band
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T21:20:08+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 06-idpp-band
