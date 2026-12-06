@@ -181,6 +181,7 @@ standing risk. Part B (the per-section analysis) is folded in where it raised a 
 
 | R | Slices changed | Trigger | Change | Evidence | Trailer |
 |---|---|---|---|---|---|
+| R2 | 02-motif-diff (OPR.0.5.0.2), item 5 and item 7. Built at 9a57708, not yet audited. | The builder's deviation 1 (`qitem-20261206231920-00d59bb7`), on the lead's row `qitem-20261206231939-0b0cff36`. Item 5 took the first sorted (k, m) whose (k, i) lay on some ring, so m was the lowest-index neighbour of j. `test_key_invariance` failed on a DA permutation, where an H on j sorted first. The builder added "(m, j) on some ring". | **The rule** (§5.2, slice 02 item 5). The candidates are the (k, m) of P-neighbours, k ≠ m, that lie on a smallest cycle through (i, j): the shortest k–m path in R ∪ P minus {i, j} has s − 3 edges. The pick is the smallest canonical key, then the smallest canonical atom tuple. No candidate means no dihedral. <br>**The builder's rule is not enough.** "(k, i) and (m, j) each on some ring" still lets either atom sit on a ring that does not contain (i, j), and still takes the first by index. In norbornene (cyclopentadiene + ethylene) it gives two different keys under permutation, depending on whether the bridge CH₂ or the sp² carbon sorts first. R2 gives one. So `matcher.py` at 9a57708 does **not** meet R2. That is a finding for slice 02's audit: the builder amends the pick and adds item 7's new test. <br>**Unchanged:** the goldens and atom sets on all three fixtures (DA candidates are exactly (1, 0, 5, 4) and (2, 3, 4, 5)), and slices 01, 03, 04 and 05. <br>**Test added:** `test_dihedral_pick_is_numbering_independent` (graph only). | `proto/r2/r2_dihedral_pick.py`, `.out` (norbornene: builder 2 keys, R2 1 key, over 200 permutations); `r2_fixture.py`, `.out` (the committed fixtures). PROTOTYPE. | `HACF-Replan-Of: OPR.0.5.0.2` |
 | R1 | 02-motif-diff (OPR.0.5.0.2); 05-shipped-priors (OPR.0.5.0.5). 01-motif-schema (OPR.0.5.0.1, audited) is not re-opened. | Slice 01's audit (`qitem-20261206230418-2ed9839b`, PASS at de00403) found two spec gaps; the lead's row is `qitem-20261206230441-cc6d5f87`. **(1)** Reversal-canonical angle and dihedral keys (§5.2, ADR-0036) were never carried into `parse_key`: a reversed key parsed, missed at every lookup level, and both orientations loaded as two entries. **(2)** A shipped table accepted an entry whose only record was `approved`, under either `approved` value. TJ's go ("Go, cited priors (Rec)") forbids an uncited value. | **Gap 1, the comparison pinned.** Orientation is the smaller **tuple of descriptor strings** (Python `str` order), the rule bond keys already use. So `C_sp3_cn4` < `C_sp_cn2` and `Pd_sd_cn10` < `Pd_sd_cn9`: a canonical form, not a chemical order. When the forward and reversed tuples are equal, both give the same key, and the atom-index tie decides only the primitive's atom order. One function, `schema.canonical_order`, is used by `parse_key` and by slice 02's emitter. <br>**Gap 2.** Every entry needs a `lit` or `mined` record (`synthetic` also counts in the synthetic load), whatever `approved` is. `check_priors` checks the same per entry (`FAIL:uncited`). <br>**Where.** Both code changes are in slice 02 (item 9): exactly three edits to `library/schema.py`, namely (a) `canonical_order`, (b) the reversal check in `parse_key`, (c) the citation check in `_check_entry_records`, each with its docstring. Tests go in a new `tests/unit/test_motif_schema_r1.py` (item 10). Slice 01's test files are **not** edited and must pass unchanged. Slice 05 adds the tool check and two test cases. <br>**Annex:** §5.2, §5.7, §5.15. No pin, value, citation or golden key changes; the golden angle and dihedral keys are already canonical. Slices 03 and 04 are unchanged. | `proto/r1/r1_patch.py`, `r1_probe.py`, `r1_probe.out` (PROTOTYPE): with the rules patched in, slice 01's two test files pass (108), the auditor's reversed angle is refused, and an approved-only entry is refused under both loads and both `approved` values. | `HACF-Replan-Of: OPR.0.5.0.1` |
 
 ## 3. Scope
@@ -312,10 +313,14 @@ standing risk. Part B (the per-section analysis) is folded in where it raised a 
   - **Angles:** for every pair of active bonds that share exactly one atom c, with outer atoms o1
     and o2, the angle (o1, c, o2). Skipped when o1–o2 is bonded in R ∪ P: a closed triangle is
     fixed by its bonds.
-  - **Dihedrals:** for each **forming** bond (i, j) whose ring_tag is `ring4`…`ring7plus`, one
-    dihedral (k, i, j, m). k ranges over P-neighbours of i other than j, and m over P-neighbours
-    of j other than i, with k ≠ m. The pair taken is the first in sorted (k, m) order whose k
-    lies on a ring through (k, i) in R ∪ P.
+  - **Dihedrals (replan R2):** for each **forming** bond (i, j) whose ring_tag is
+    `ring4`…`ring7plus` (smallest cycle s), at most one dihedral (k, i, j, m).
+    - **Candidates:** k a P-neighbour of i (≠ j) and m a P-neighbour of j (≠ i), k ≠ m, whose
+      shortest path in R ∪ P minus {i, j} has s − 3 edges. That is, they lie on a smallest cycle
+      through (i, j).
+    - **The pick:** the smallest canonical key, then the smallest canonical atom tuple.
+    - **No candidate:** no dihedral.
+    - **Why:** the key never depends on atom numbering.
 - **Golden keys** (prototype P1, on the §5.3 fixtures):
 
   | Fixture | Primitive | Key |

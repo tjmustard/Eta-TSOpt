@@ -47,6 +47,9 @@ Diels-Alder and Pd.
   | DA | 0.789 | 1.273 |
   | Pd | 0.782 | 1.132 |
 
+- **Replan R2 (mission §2.4)** amends item 5's dihedral pick so that it does not depend on atom
+  numbering. The goldens are unchanged: the DA candidates are exactly (1, 0, 5, 4) and
+  (2, 3, 4, 5) (`proto/r2/r2_fixture.out`).
 - **Replan R1 (mission §2.4)** adds two `schema.py` rules and their tests (item 9). They are
   prototyped against slice 01's tests (`proto/r1/r1_probe.out`).
 - **What holds it below 10.** The Pd product's non-bonded margin of 1.132 is the thinnest. If the
@@ -104,11 +107,22 @@ Diels-Alder and Pd.
    - **Coupled angles:** for each pair of active bonds sharing exactly one atom c, with outer atoms
      o1 and o2, the angle (o1, c, o2) in canonical form. It is skipped if (o1, o2) is bonded in
      R ∪ P (a closed triangle).
-   - **Coupled dihedrals:** for each forming bond (i, j) whose ring tag is `ring4`…`ring7plus`,
-     one dihedral (k, i, j, m), canonical:
-     - k ranges over sorted P-neighbours of i other than j, and m over sorted P-neighbours of j
-       other than i, with k ≠ m;
-     - the first pair in (k, m) order whose ring tag for (k, i) in R ∪ P is not `acyclic` is taken.
+   - **Coupled dihedrals (replan R2):** for each forming bond (i, j) whose ring tag is
+     `ring4`…`ring7plus`, with smallest-cycle size s, at most one dihedral (k, i, j, m):
+     - **Candidates.** k is a P-neighbour of i other than j, and m a P-neighbour of j other than
+       i, with k ≠ m. In the R ∪ P graph with atoms i and j removed, the shortest path from k to
+       m has exactly s − 3 edges. That is, k, i, j and m lie on a smallest cycle through (i, j).
+     - **The pick.** Of the candidates, the one whose canonical key is smallest (string order, as
+       in item 4). Among candidates with that key, the smallest canonical atom tuple. The key is
+       therefore independent of atom numbering; the atoms are too whenever the smallest key has
+       one candidate, as on every fixture here.
+     - **No candidate** (a smallest cycle that leaves i or j only through an R-only bond): no
+       dihedral for that bond. This is not an error.
+     - **Unchanged:** forming bonds that are `acyclic` or `ring3`, and all breaking bonds, couple
+       no dihedral.
+     - **Why.** The rule as compiled took the first sorted (k, m) whose (k, i) lay on some ring.
+       It never constrained m, and it let k sit on a ring that does not contain (i, j). Both
+       depend on numbering: the builder's DA permutation, and norbornene in `proto/r2`.
 6. **Fixtures.** Committed generators run by hand (`uv run python tests/data/<dir>/generate.py`).
    Tests never run them. Each writes `reactant.xyz`, `product.xyz` and `meta.json` next to itself,
    deterministically.
@@ -175,6 +189,14 @@ Diels-Alder and Pd.
        mapped atom sets;
      - swapping the roles of the A/B descriptors gives the same bond key;
      - an angle and a dihedral given reversed give the same key and atoms.
+   - **`test_dihedral_pick_is_numbering_independent`** (replan R2; graph only, no geometry). It
+     calls the dihedral-pick helper directly on hand-built graphs:
+     - **Norbornene,** from cyclopentadiene + ethylene, forming (1, 6) and (4, 7). The smallest
+       cycle through (1, 6) is 5 and runs through the CH₂ bridge. The key is
+       `C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp3_cn4` under 50 seeded permutations.
+     - **The DA graph,** whose key is the golden dihedral key under the same permutations.
+     - **The helper** is private (`_pick_dihedral`). It takes the R ∪ P and P adjacency, the
+       descriptors and (i, j), so it can be tested without geometry.
    - **`test_diff_rejects`:** a shape mismatch, a symbol-count mismatch, NaN, and an identical R/P
      each raise `ValueError`.
    - **`test_hyb_table`:** the table of item 2, including Pd → `sd`, Cl cn0 → `none`, H → `s`.
