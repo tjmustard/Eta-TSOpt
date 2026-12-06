@@ -10,7 +10,7 @@ intent: "Add Subspace2NProber.run(): a trust-limited Case A P-RFO jump or a Case
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: probe
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n_run.py]
@@ -136,10 +136,10 @@ Questions to reach 10: none open.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `run()`: validation, no-branch outcomes, the Case A jump with rescales and the Case B
+- [x] `run()`: validation, no-branch outcomes, the Case A jump with rescales and the Case B
   orientation and scan, then P-RFO.
-- [ ] `tests/unit/test_subspace_2n_run.py`: AC2 (two starts), Case B mechanics, edges (a)–(e).
-- [ ] Run the oracle.
+- [x] `tests/unit/test_subspace_2n_run.py`: AC2 (two starts), Case B mechanics, edges (a)–(e).
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

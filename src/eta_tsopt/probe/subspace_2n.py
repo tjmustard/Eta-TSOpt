@@ -10,6 +10,9 @@ minimises every other degree of freedom with the active primitives frozen, so ``
 approximates the Hessian of the relaxed surface (the Schur complement). Everything is in Angstrom,
 Hartree and radians; with mixed active primitives 1 rad counts as 1 Angstrom.
 
+``run`` acts on the decision: a trust-limited subspace P-RFO jump (Case A) or a bracketed scan
+along the uphill lowest mode (Case B), then ``GeodesicPRFOOptimizer`` seeded with that mode.
+
 Relaxed mode also guards against rotamer slips. After each round, the heavy spectator atoms of
 every pair evaluated in it are compared between ``x+``, ``x-`` and ``x0``. A pair that slipped is
 run again from ``x0`` in the next round, at half its displacement and half the relaxation
@@ -38,8 +41,9 @@ from eta_tsopt.coords.constants import LINEAR_ANGLE_DEG
 from eta_tsopt.errors import CalculatorError, CalculatorRunError, CoordinateError
 from eta_tsopt.opt.minimize import GeodesicMinimizer, MinimizeResult
 from eta_tsopt.opt.objective import Objective, ObjectiveValue
+from eta_tsopt.opt.prfo import GeodesicPRFOOptimizer, _prfo_step
 from eta_tsopt.probe._slip import slip_atom_sets, slip_rmsd_between
-from eta_tsopt.scan import FMAX_SCAN, ScanResult
+from eta_tsopt.scan import FMAX_SCAN, BracketedBisectionScanner, ScanResult
 from eta_tsopt.types import InternalPrimitive, Molecule, TSResult
 
 Vector = NDArray[np.float64]
@@ -406,6 +410,15 @@ def _is_int(value: object) -> bool:
     return isinstance(value, int | np.integer) and not isinstance(value, bool)
 
 
+def _mode_to_cartesian(
+    symbols: Sequence[str], active: tuple[InternalPrimitive, ...], x: Vector, mode: Vector
+) -> Vector:
+    """Return the Cartesian direction of the active-subspace ``mode`` at ``x``."""
+    coords = GeodesicInternals(symbols, active_primitives=active)
+    coords.build(x)
+    return np.asarray(np.linalg.pinv(coords.b_matrix(x)[: len(active)]) @ mode, dtype=np.float64)
+
+
 def _canonical(primitive: InternalPrimitive) -> tuple[str, tuple[int, ...]]:
     atoms = primitive.atoms
     return primitive.kind, min(atoms, atoms[::-1])
@@ -705,6 +718,182 @@ class Subspace2NProber:
             wall_time_sec=time.perf_counter() - started,
             diagnostics=diagnostics,
         )
+
+    def run(
+        self,
+        objective: Objective,
+        x0: ArrayLike,
+        active_primitives: Sequence[InternalPrimitive],
+        *,
+        product_active_values: Sequence[float] | None = None,
+        masses: Sequence[float] | None = None,
+        scanner: BracketedBisectionScanner | None = None,
+        prfo_kwargs: dict[str, Any] | None = None,
+    ) -> ProbeRun:
+        """Probe, then act on the decision.
+
+        ``prfo_jump`` takes a subspace P-RFO jump of at most ``JUMP_TRUST_RADIUS_ANG``, then runs
+        ``GeodesicPRFOOptimizer`` seeded with ``v_min``. ``scan`` scans along the uphill-oriented
+        ``v_min`` with ``k_eff = max(|lambda_min|, MIN_K_EFF)``, then runs P-RFO from the best
+        point if the scan converged. ``higher_order`` and a probe that did not converge stop there.
+
+        Args:
+            objective: Supplies the calculator and the template; its counters are not touched.
+            x0: Starting coordinates in Angstrom, shape ``(3M,)``; never modified.
+            active_primitives: The N reacting bonds, angles and dihedrals.
+            product_active_values: Their values in the product; orients Case B when the gradient
+                does not.
+            masses: Atomic masses in Da for the scan's step cutoff.
+            scanner: The Case B scanner; by default ``BracketedBisectionScanner()``.
+            prfo_kwargs: Keywords of ``GeodesicPRFOOptimizer``, except ``initial_mode`` and
+                ``coords``, which ``run`` sets.
+
+        Returns:
+            The probe, the outcome and whichever of the scan, the search and the jump ran.
+
+        Raises:
+            ValueError: If ``prfo_kwargs`` holds ``initial_mode`` or ``coords``, or an argument of
+                ``probe`` is not allowed.
+        """
+        extra = dict(prfo_kwargs or {})
+        banned = sorted({"initial_mode", "coords"} & extra.keys())
+        if banned:
+            raise ValueError(f"prfo_kwargs cannot set {banned}: run sets them")
+        probe = self.probe(
+            objective, x0, active_primitives, product_active_values=product_active_values
+        )
+        if not probe.converged:
+            return ProbeRun(probe, "probe_not_converged", probe.stop_reason, None, None, None)
+        if probe.decision == "higher_order":
+            return ProbeRun(probe, "higher_order", None, None, None, None)
+
+        symbols = tuple(objective.template.symbols)
+        active = tuple(active_primitives)
+        assert probe.eigenvalues is not None and probe.eigenvectors is not None
+        assert probe.v_min is not None
+
+        if probe.decision == "prfo_jump":
+            return self._case_a(objective, probe, symbols, active, extra)
+        scan_scanner = BracketedBisectionScanner() if scanner is None else scanner
+        return self._case_b(
+            objective, probe, symbols, active, extra, product_active_values, masses, scan_scanner
+        )
+
+    @staticmethod
+    def _search(
+        objective: Objective,
+        symbols: tuple[str, ...],
+        active: tuple[InternalPrimitive, ...],
+        start: Vector,
+        mode: Vector,
+        prfo_kwargs: dict[str, Any],
+    ) -> TSResult:
+        """Run P-RFO from ``start``, first following the active-subspace ``mode``."""
+        optimizer = GeodesicPRFOOptimizer(
+            GeodesicInternals(symbols),
+            initial_mode=_mode_to_cartesian(symbols, active, start, mode),
+            **prfo_kwargs,
+        )
+        calculator: Any = objective.calculator
+        return optimizer.optimize(Objective(calculator, objective.template), start)
+
+    def _case_a(
+        self,
+        objective: Objective,
+        probe: ProbeResult,
+        symbols: tuple[str, ...],
+        active: tuple[InternalPrimitive, ...],
+        prfo_kwargs: dict[str, Any],
+    ) -> ProbeRun:
+        """Jump towards the saddle in the subspace, then P-RFO."""
+        assert probe.eigenvalues is not None and probe.eigenvectors is not None
+        assert probe.v_min is not None
+        n = len(active)
+        x0 = np.asarray(probe.x0_coords)
+        limit = JUMP_TRUST_RADIUS_ANG * (1.0 + 1e-9)
+        dq = _prfo_step(probe.eigenvalues, probe.eigenvectors, np.asarray(probe.g0), 0)
+        try:
+            coords = GeodesicInternals(symbols, active_primitives=active)
+            coords.build(x0)
+            padded = np.zeros(len(coords.primitives))
+            x_jump = x0
+            disp = float("inf")
+            for rescales in range(MAX_JUMP_RESCALES + 1):
+                padded[:n] = dq
+                x_jump = np.asarray(coords.step_cartesian(x0, padded, mask=range(n)).x)
+                disp = float(np.linalg.norm(x_jump - x0))
+                if disp <= limit:
+                    break
+                if rescales < MAX_JUMP_RESCALES:
+                    dq = dq * (JUMP_TRUST_RADIUS_ANG / disp)
+        except CoordinateError as exc:
+            return ProbeRun(probe, "jump_failed", str(exc), None, None, None)
+        if disp > limit:
+            detail = (
+                f"jump displacement {disp:.4g} Å above {JUMP_TRUST_RADIUS_ANG} Å "
+                f"after {MAX_JUMP_RESCALES} rescales"
+            )
+            return ProbeRun(probe, "jump_failed", detail, None, None, None)
+        ts = self._search(objective, symbols, active, x_jump, np.asarray(probe.v_min), prfo_kwargs)
+        return ProbeRun(probe, "ts_search_ran", None, None, ts, x_jump)
+
+    def _case_b(
+        self,
+        objective: Objective,
+        probe: ProbeResult,
+        symbols: tuple[str, ...],
+        active: tuple[InternalPrimitive, ...],
+        prfo_kwargs: dict[str, Any],
+        product: Sequence[float] | None,
+        masses: Sequence[float] | None,
+        scanner: BracketedBisectionScanner,
+    ) -> ProbeRun:
+        """Scan along the uphill ``v_min``, then P-RFO from the best point."""
+        assert probe.eigenvalues is not None and probe.v_min is not None
+        v_min = np.asarray(probe.v_min)
+        sigma, source = self._orientation(probe, active, product)
+        direction = sigma * v_min
+        detail = f"sigma={sigma:+d} from {source}"
+        calculator: Any = objective.calculator
+        scan = scanner.scan(
+            Objective(calculator, objective.template),
+            probe.x0_coords,
+            active,
+            direction.tolist(),
+            masses=masses,
+            k_eff=max(abs(float(probe.eigenvalues[0])), MIN_K_EFF),
+        )
+        if not scan.converged:
+            return ProbeRun(probe, "scan_not_converged", detail, scan, None, None)
+        best = np.asarray(scan.best_coords)
+        ts = self._search(objective, symbols, active, best, direction, prfo_kwargs)
+        return ProbeRun(probe, "ts_search_ran", detail, scan, ts, None)
+
+    @staticmethod
+    def _orientation(
+        probe: ProbeResult,
+        active: tuple[InternalPrimitive, ...],
+        product: Sequence[float] | None,
+    ) -> tuple[int, str]:
+        """Return the sign that points ``v_min`` uphill, and what decided it.
+
+        The gradient decides when ``|g0 . v_min|`` exceeds ``ORIENTATION_TOL``; else the product
+        direction does, if one is given and not orthogonal; else the sign is ``+1``.
+        """
+        assert probe.v_min is not None
+        v_min = np.asarray(probe.v_min)
+        dot = float(np.asarray(probe.g0) @ v_min)
+        if abs(dot) > ORIENTATION_TOL:
+            return (1 if dot > 0.0 else -1), "gradient"
+        if product is not None:
+            delta = np.asarray(product, dtype=np.float64) - np.asarray(probe.q0_active_values)
+            for i, primitive in enumerate(active):
+                if primitive.kind == "dihedral":
+                    delta[i] = np.pi - np.mod(np.pi - delta[i], 2.0 * np.pi)
+            along = float(delta @ v_min)
+            if along != 0.0:
+                return (1 if along > 0.0 else -1), "product"
+        return 1, "default"
 
     def _validate(
         self,

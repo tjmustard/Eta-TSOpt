@@ -538,7 +538,7 @@ nodes:
     summary: patched description
 - id: probe
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-2.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -600,8 +600,9 @@ nodes:
   - tests/unit/test_subspace_2n.py
   - tests/unit/probe_surfaces.py
   - tests/unit/test_subspace_2n_slip.py
+  - tests/unit/test_subspace_2n_run.py
   provenance:
-    last_slice: OPR.0.3.0.2
+    last_slice: OPR.0.3.0.3
   review:
     reviewed_at: '2026-12-06T03:20:49+00:00'
     reviewed_by: audit:OPR.0.3.0.2
