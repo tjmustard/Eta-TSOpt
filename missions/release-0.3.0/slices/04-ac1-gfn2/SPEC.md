@@ -2,7 +2,7 @@
 id: OPR.0.3.0.4
 slice: 04-ac1-gfn2
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add AC1 (TJ Q2 B): Cl- + CH3Cl on GFN2-xTB, relaxed probe from a pinned
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: probe
 parent: eta_tsopt
 hacf_touches: [tests/acceptance/test_ac1_sn2_xtb.py, pyproject.toml]

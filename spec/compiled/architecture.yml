@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -61,9 +61,10 @@ nodes:
     helpers. elements.py: verbatim copy of eta's ELEMENT_SYMBOLS and ATOMIC_NUMBERS
     (Z 1-118). errors.py: the TSOptError hierarchy. Also packaging (pyproject.toml,
     uv.lock, .python-version, py.typed; pyproject.toml also holds the [tool.eta-tsopt.licence-gate]
-    tables that licence_gate reads, and [tool.mypy] files covers src/eta_tsopt and
-    tools), README, the unit tests with the ase session guard, and the hand-written
-    eta-contract fixture under tests/data/eta_contract/.
+    tables that licence_gate reads, [tool.mypy] files covers src/eta_tsopt and tools,
+    and [tool.pytest.ini_options] registers the acceptance_xtb marker for AC1), README,
+    the unit tests with the ase session guard, and the hand-written eta-contract fixture
+    under tests/data/eta_contract/.
   inputs: []
   outputs: []
   edges:
@@ -76,12 +77,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T07:49:31+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
+    summary: patched description
 - id: licence_gate
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
@@ -120,12 +121,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T07:49:31+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -185,12 +186,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T10:24:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
-    summary: patched description
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
+    summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -251,12 +252,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T10:24:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -320,12 +321,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T17:15:02+00:00'
-    reviewed_by: audit:OPR.0.2.0.3
-    summary: patched description, outputs
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
+    summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -383,12 +384,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T17:15:02+00:00'
-    reviewed_by: audit:OPR.0.2.0.3
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -455,12 +456,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T17:15:02+00:00'
-    reviewed_by: audit:OPR.0.2.0.3
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
     summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -533,14 +534,14 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-05T17:33:05+00:00'
-    reviewed_by: audit:OPR.0.2.0.5
-    summary: patched description
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
+    summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: dirty
+  status: clean
   description: >-
-    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-3.
+    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
     FMAX_PROBE = FMAX_SCAN/10, SLIP_RMSD_ANG 0.25, MAX_SLIP_HALVINGS 3, ORIENTATION_TOL
     1e-4, MIN_K_EFF 1e-3, JUMP_TRUST_RADIUS_ANG 0.15, MAX_JUMP_RESCALES 5), vocabularies
@@ -560,7 +561,9 @@ nodes:
     (k_eff = max(|lambda_min|, MIN_K_EFF)) and runs P-RFO from best_coords if converged,
     else scan_not_converged. Tests: test_subspace_2n.py, test_subspace_2n_slip.py,
     test_subspace_2n_run.py (AC2 on LEPS, Case B mechanics without asserting where
-    it lands, edges); probe_surfaces.py holds test surfaces and builders.
+    it lands, edges); probe_surfaces.py holds test surfaces and builders. tests/acceptance/test_ac1_sn2_xtb.py:
+    AC1, the release gate (marker acceptance_xtb): Cl- + CH3Cl on GFN2-xTB, relaxed,
+    v_min within 5 deg of (1,-1)/sqrt2; fails without xtb under ETA_TSOPT_REQUIRE_XTB=1.
   inputs:
   - data_type: Molecule, InternalPrimitive, TSResult; CalculatorError, CoordinateError
     source_id: core_contract
@@ -608,6 +611,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-06T03:53:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.3
-    summary: patched description, inputs, outputs, edges.depends_on
+    reviewed_at: '2026-12-06T04:12:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.4
+    summary: patched description
