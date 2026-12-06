@@ -2,7 +2,7 @@
 id: OPR.0.5.0.2
 slice: 02-motif-diff
 mission: release-0.5.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add matcher.py (the 1.30 covalent graph, diff_reactant_product with for
 depends_on: [OPR.0.5.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/matcher.py, src/eta_tsopt/library/schema.py, tests/unit/test_motif_schema_r1.py, "tests/data/sn2_cl_ch3cl/**", "tests/data/pd_phcl/**", tests/unit/test_motif_diff.py]

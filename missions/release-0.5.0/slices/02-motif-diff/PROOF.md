@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: AC2: 3 PASSED with literal golden keys; 998 unit pass; fixtures byte-reproducible; R2 mutation killed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
