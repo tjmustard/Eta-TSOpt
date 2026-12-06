@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "eta-tsopt"
-version = "0.2.0"
+version = "0.3.0"
 description = "Permissively licensed transition-state guess generator, saddle-point optimizer and benchmark suite; a sister library of Eta-RxnCat."
 license = "MIT"
 license-files = ["LICENSE"]
