@@ -10,7 +10,7 @@ intent: "Create src/eta_tsopt/library/schema.py with MotifEntry (TJ's schema, op
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/schema.py, tests/unit/conftest.py, tests/unit/test_motif_schema.py, tests/unit/test_motif_lookup.py]
@@ -174,11 +174,11 @@ Also add the `no_network` test fixture.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `library/__init__.py` and `schema.py`: the key parser, the provenance parser, `MotifEntry`,
+- [x] `library/__init__.py` and `schema.py`: the key parser, the provenance parser, `MotifEntry`,
   `MotifTable` and lookup.
-- [ ] Add the `no_network` fixture to `tests/unit/conftest.py`.
-- [ ] Write the two test modules.
-- [ ] Run the targeted tests, then the oracle once.
+- [x] Add the `no_network` fixture to `tests/unit/conftest.py`.
+- [x] Write the two test modules.
+- [x] Run the targeted tests, then the oracle once.
 
 ## 4. The Negative Space (Constraints)
 

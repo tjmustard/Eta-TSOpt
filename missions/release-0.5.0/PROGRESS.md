@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.5.0.1 | 01-motif-schema | compiled |  | 2026-12-06T22:41:29+00:00 compiled |
+| OPR.0.5.0.1 | 01-motif-schema | executed |  | 2026-12-06T22:49:38+00:00 executed |
 | OPR.0.5.0.2 | 02-motif-diff | compiled | OPR.0.5.0.1 | 2026-12-06T22:41:36+00:00 compiled |
 | OPR.0.5.0.3 | 03-motif-miner | compiled | OPR.0.5.0.2 | 2026-12-06T22:41:36+00:00 compiled |
 | OPR.0.5.0.4 | 04-tier15-seed | compiled | OPR.0.5.0.2, OPR.0.5.0.3 | 2026-12-06T22:41:46+00:00 compiled |
