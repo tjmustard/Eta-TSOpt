@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: AC3 idpp=band neb=converged ci_dev=1.52e-04 ts_dev=1.52e-04 angle=180.00 irc=True freq=-1578.6 n_grad=569 n_hess=1
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

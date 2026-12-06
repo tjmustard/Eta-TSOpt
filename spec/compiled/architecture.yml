@@ -126,7 +126,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -142,27 +142,27 @@ nodes:
     The eta-shaped calculator protocol, the optimizer-owned Objective and two analytical
     reference surfaces. calculators/base.py: CalculatorProtocol, a runtime_checkable
     typing.Protocol with evaluate(state: Molecule, *, forces=True, hessian=False)
-    -> EvalResult (Eta-RxnCat Engine.evaluate call shape; calculators carry no counters).
-    calculators/analytical.py: MullerBrownCalculator (one atom, 4-term Mueller-Brown
-    in x,y plus k_z*z^2/2, k_z=1000 default; 1 MB unit = 1 Angstrom / 1 Eh; analytic
-    gradient and Hessian) and LEPSCalculator (Sato LEPS for H3, D=4.746 eV, alpha=1.942
-    1/A, r0=0.742 A, S=0.18; analytic derivatives by the chain rule; CalculatorRunError
-    where derivatives are undefined), both reporting forces in Eh/Bohr and a symmetrised
-    Hessian in Eh/Bohr^2 with hessian_method='analytic'; constants MB_SADDLES, MB_MINIMA,
-    LEPS_SADDLE_R_ANG, LEPS_SADDLE_E_EV and helpers muller_brown_state, leps_state.
-    calculators/__init__.py re-exports the protocol and both calculators. opt/objective.py:
-    Objective(calculator, template) binds any eta-shaped calculator to a Molecule;
-    at(x_ang, hessian) builds the state, calls evaluate(forces=True), validates finiteness
-    and shape, converts to Eh/Angstrom and Eh/Angstrom^2 into a frozen ObjectiveValue,
-    re-raises foreign exceptions as chained CalculatorRunError and passes CalculatorError
-    through; read-only template and calculator properties (the bound objects); read-only
-    counters n_grad_calls, n_hess_calls, n_fd_gradient_runs and last_hessian_method;
-    not thread-safe. opt/__init__.py exports Objective and ObjectiveValue, and re-exports
-    GeodesicMinimizer, MinimizeResult, FMAX_PHYSICAL and FMAX_SURFACE from opt/minimize.py
-    (node minimizer), GeodesicPRFOOptimizer from opt/prfo.py and IRCVerifier and IRCReport
-    from opt/irc.py (node saddle_search). Unit tests: protocol conformance, MB and
-    LEPS references and FD derivative checks, Objective counting, validation and the
-    list-returning eta-shaped engine.
+    -> EvalResult (eta Engine.evaluate shape; no counters). calculators/analytical.py:
+    MullerBrownCalculator (one atom, 4-term Mueller-Brown in x,y plus k_z*z^2/2, k_z=1000
+    default; 1 MB unit = 1 Angstrom / 1 Eh; analytic gradient and Hessian) and LEPSCalculator
+    (Sato LEPS for H3, D=4.746 eV, alpha=1.942 1/A, r0=0.742 A, S=0.18; analytic derivatives
+    by the chain rule; CalculatorRunError where derivatives are undefined), both with
+    forces in Eh/Bohr, symmetrised Hessian in Eh/Bohr^2 with hessian_method='analytic';
+    constants MB_SADDLES, MB_MINIMA, LEPS_SADDLE_R_ANG, LEPS_SADDLE_E_EV and helpers
+    muller_brown_state, leps_state. calculators/__init__.py re-exports the protocol
+    and both calculators. opt/objective.py: Objective(calculator, template) binds
+    any eta-shaped calculator to a Molecule; at(x_ang, hessian) builds the state,
+    calls evaluate(forces=True), validates, converts to Eh/A and Eh/A^2 into a frozen
+    ObjectiveValue, re-raises foreign exceptions as chained CalculatorRunError and
+    passes CalculatorError through; read-only template and calculator properties (the
+    bound objects); read-only counters n_grad_calls, n_hess_calls, n_fd_gradient_runs
+    and last_hessian_method; not thread-safe. opt/__init__.py exports Objective, ObjectiveValue
+    and re-exports GeodesicMinimizer, MinimizeResult, FMAX_PHYSICAL, FMAX_SURFACE
+    (node minimizer), GeodesicPRFOOptimizer, IRCVerifier, IRCReport and from opt/neb_idpp.py
+    IDPPInterpolator, IDPPPath, IDPPBandInterpolator, IDPPBandPath, IDPPSeed, idpp_seed,
+    IDPP_SEED_METHODS, ClimbingImageNEB, NEBResult, NEB_STOP_REASONS, find_ts_b1,
+    kabsch_align (node saddle_search). Tests: protocol conformance, MB/LEPS references,
+    FD derivative checks, Objective counting and validation, the eta-shaped list engine.
   inputs:
   - data_type: Molecule, EvalResult, units conversions, CalculatorError hierarchy
     source_id: core_contract
@@ -186,12 +186,12 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.3
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-06T20:59:06+00:00'
+    reviewed_by: audit:OPR.0.4.0.3
+    summary: patched description
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -252,8 +252,8 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.3
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
+    reviewed_at: '2026-12-06T20:59:06+00:00'
+    reviewed_by: audit:OPR.0.4.0.3
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
@@ -326,7 +326,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -384,12 +384,12 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.3
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
+    reviewed_at: '2026-12-06T20:59:06+00:00'
+    reviewed_by: audit:OPR.0.4.0.3
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -406,27 +406,28 @@ nodes:
   - tests/unit/test_ci_neb.py
   - tests/unit/test_ac3_b1_leps.py
   description: >-
-    Saddle search, IDPP seeding, IRC check (5.5-5.7). prfo.py: bofill_update(h,d,y)
-    (SR1/PSB Bofill; no-op if |xi||d|<1e-12). GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
-    one exact Hessian then Bofill; P-RFO uphill on the followed mode (max overlap),
-    rfo_min_step on the rest; trust update by rho; refresh on R<1e-3 or 3 steps without
-    one negative eig; index guard rejects a step losing it. Calculator/CoordinateError
-    never raise (stop reason at last good x). TSResult method_used='prfo', irc_verified=False,
-    counter deltas, diagnostics. irc.py: CM1_PER_SQRT_EH_ANG2_AMU, rigid_mode_basis,
-    kabsch_rmsd, IRCReport, IRCVerifier(...).verify(objective,x_ts): one exact Hessian,
-    exactly one mode below cutoff, both sides GeodesicMinimizer-relaxed to distinct
-    ends; attach(result,report). neb_idpp.py: kabsch_align (proper Kabsch); K_IMAGES=9;
-    IDPPInterpolator(n_images,*,gtol=1e-6,maxiter=2000,seed).interpolate->IDPPPath:
-    Smidstrup 2014 IDPP, per-image L-BFGS-B from linear start, collision nudge. IDPPBandInterpolator(n_images,*,k_spring=1.0,ftol=1e-3,maxiter=2000,seed).interpolate->IDPPBandPath(path,converged,n_iter,fmax,perturbed_images,max_adjacent_rmsd_ratio):
-    images relaxed together on own V_IDPP, improved tangent (Henkelman-Jonsson 2000),
-    NEB force+spring, FIRE (Bitzek 2006), 0.05 A max move. idpp_seed(x_r,x_p,*,band,per_image)->IDPPSeed(path,method
-    'band'|'per_image',band,per_image,ratio): band default, per-image fallback on
-    non-convergence. 0 calculator calls. Tests: P-RFO, IRC, stall, AC3 Mueller-Brown,
-    AC5 LEPS, IDPP, AC2 Diels-Alder (tests/data/diels_alder; no collision only), band
-    IDPP (measured DA non-convergence 1/2).
+    Saddle search, IDPP, CI-NEB/B1, IRC (5.5-5.8). prfo.py: bofill_update; GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
+    one exact Hessian then Bofill, uphill on the followed mode, trust by rho, refreshes,
+    index guard; Calculator/CoordinateError never raise. irc.py: rigid_mode_basis,
+    kabsch_rmsd, IRCReport, IRCVerifier(...).verify(objective,x_ts) (one Hessian,
+    one mode below cutoff, both sides GeodesicMinimizer-relaxed to distinct ends),
+    attach. neb_idpp.py: kabsch_align; K_IMAGES=9; IDPPInterpolator->IDPPPath (Smidstrup
+    2014, per-image L-BFGS-B, collision nudge); IDPPBandInterpolator->IDPPBandPath
+    (band on V_IDPP, improved tangent, FIRE, 0.05 A move); idpp_seed->IDPPSeed (band
+    default, per-image fallback); no calculator calls. CI-NEB: K_SPRING=0.1 Eh/A^2
+    (Q4 open), CI_SWITCH_FPERP 0.15 eV/A, FMAX_CI 0.05 eV/A, NEB_EXECUTORS, NEB_STOP_REASONS;
+    _evaluate_image builds its own Objective per image and returns its count; ClimbingImageNEB(*,k_spring,ci_switch_fperp,fmax_ci,max_iter=1000,dt0,dt_max,max_atom_step=0.1,executor
+    serial|thread|process,max_workers).optimize(calculator,template,path)->NEBResult:
+    Cartesian images, improved tangent, 2-norm perpendicular switch to a fixed climbing
+    image (FIRE reset), FIRE, one spawn/thread pool per run, endpoints evaluated once,
+    calculator_error keeps the last evaluated band. find_ts_b1(...)->TSResult: idpp_seed,
+    CI-NEB, P-RFO from the climbing image on its tangent, IRC if converged; method_used
+    idpp_ci_neb_prfo; diagnostics idpp and neb; a band error returns converged=False,
+    tier none. Tests: P-RFO, IRC, stall, AC3 MB, AC5 LEPS, IDPP, AC2 DA, band IDPP,
+    CI-NEB mechanics, AC3 B1 LEPS.
   inputs:
   - data_type: Objective (energy Eh, gradient Eh/A, Hessian Eh/A^2; call counters,
-      template)
+      template), CalculatorProtocol
     source_id: calculators_core
   - data_type: CoordinateSystem (build, hessian_to_internal, step_cartesian, weights,
       min_singular_value)
@@ -434,7 +435,7 @@ nodes:
   - data_type: reduced_basis, rfo_min_step, base_diagnostics, FMAX_PHYSICAL, TRUST_RADIUS_MAX,
       GeodesicMinimizer, MinimizeResult
     source_id: minimizer
-  - data_type: TSResult, CalculatorError/CoordinateError
+  - data_type: TSResult, Molecule, HARTREE_EV, CalculatorError/CoordinateError
     source_id: core_contract
   - data_type: RDKit periodic table (most common isotope masses)
     external: rdkit
@@ -458,12 +459,12 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.3
   review:
-    reviewed_at: '2026-12-06T20:47:45+00:00'
-    reviewed_by: audit:OPR.0.4.0.6
-    summary: patched description
+    reviewed_at: '2026-12-06T20:59:06+00:00'
+    reviewed_by: audit:OPR.0.4.0.3
+    summary: patched description, inputs
 - id: scanner
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -536,12 +537,12 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.3
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
+    reviewed_at: '2026-12-06T20:59:06+00:00'
+    reviewed_by: audit:OPR.0.4.0.3
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: needs_review
+  status: clean
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -613,6 +614,6 @@ nodes:
   provenance:
     last_slice: OPR.0.4.0.3
   review:
-    reviewed_at: '2026-12-06T20:47:45+00:00'
-    reviewed_by: audit:OPR.0.4.0.6
+    reviewed_at: '2026-12-06T20:59:06+00:00'
+    reviewed_by: audit:OPR.0.4.0.3
     summary: reviewed; nothing patched

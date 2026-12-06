@@ -2,7 +2,7 @@
 id: OPR.0.4.0.3
 slice: 03-ci-neb-b1
 mission: release-0.4.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, w
 depends_on: [OPR.0.4.0.1, OPR.0.4.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/neb_idpp.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_ci_neb.py, tests/unit/test_ac3_b1_leps.py, tests/unit/test_package.py]
