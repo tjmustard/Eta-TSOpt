@@ -46,12 +46,12 @@ here.
 - The Case B mechanics path ran end to end (P5).
 
 **What holds it below 10.**
-- **Q4 is open with TJ** (row `qitem-20261206002434-cf2661c06d1518e2`): Case B along `v_min`
-  lands on the LEPS H–H wall from shoulder starts. This slice builds the handoff's Case B
-  (Q4 option A) and tests its mechanics only. If TJ picks B or C, this slice is replanned.
+- **Q4 is answered** (question `qitem-20261206002434-cf2661c06d1518e2`; TJ, 12-06 ~00:35Z: **"A: as handoff, known limit (Rec)"** (relay `qitem-20261206005741-d6a059a6`)). Case B along
+  `v_min` lands on the LEPS H–H wall from shoulder starts. That is a known limit, recorded for the
+  v0.9.2 benchmark. This slice builds the handoff's Case B and tests its mechanics only.
 - The prototype is not the shipped code.
 
-Questions to reach 10: Q4's answer.
+Questions to reach 10: none open.
 
 ## Mini-requirements
 
@@ -150,7 +150,7 @@ Questions to reach 10: Q4's answer.
 - **Branching.**
   - **DO NOT** branch from a non-converged probe or from `higher_order`.
   - **DO NOT** change Case B's direction rule (σ·v_min, the handoff), or add a re-probe or a
-    product-directed scan: Q4 is open.
+    product-directed scan (TJ Q4: "A: as handoff, known limit (Rec)").
 - **Tests.**
   - **DO NOT** assert where Case B lands.
   - **DO NOT** loosen AC2's 0.02 Å or `decision_margin ≥ 10`.

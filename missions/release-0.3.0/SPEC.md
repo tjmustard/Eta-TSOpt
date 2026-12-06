@@ -79,11 +79,11 @@ prototyped (§5.11):
   and every relaxation converging at the δ-scaled `fmax`.
 
 **What holds it below 10.**
-- Q4 is open with TJ (§2.2). The build follows its recommended option A, which is the handoff as
-  written. If TJ picks B or C, that is a replan of slice 03 only.
+- Q4 is answered (§2.2): TJ, 12-06 ~00:35Z: **"A: as handoff, known limit (Rec)"** (relay `qitem-20261206005741-d6a059a6`). Case B is built as the handoff says, and the LEPS shoulder
+  limit is recorded for the v0.9.2 benchmark.
 - The prototype is not the shipped code.
 
-Questions needed to reach 10: Q4's answer.
+Questions needed to reach 10: none open.
 
 ### 2.1 The person's decisions (binding for this mission; quoted)
 
@@ -102,11 +102,11 @@ and AC1 stays GFN2 alone.
 **Told, not asked.** Under F4, the handoff's relaxed-mode projection was replaced. TJ was told on
 `update-for-tj` row `qitem-20261206002432-c140d5b7a2fc96bb` (no answer needed).
 
-### 2.2 Open questions
+### 2.2 Questions raised at resolve
 
 | Q | Decision | Row | Status | Gates |
 |---|---|---|---|---|
-| Q4 | Case B on LEPS scans along the shoulder's softest mode into the H–H wall (§5.11 P5). **A (Rec):** build Case B as the handoff says, test its mechanics, and leave the direction to the v0.9.2 benchmark. **B:** re-probe at the scan's best point and jump. **C:** scan toward the product target when given. | `qitem-20261206002434-cf2661c06d1518e2` (via `advisor-lead@kernel`) | **OPEN** | Nothing now. The build follows A. B or C would be a replan of slice 03. |
+| Q4 | Case B on LEPS scans along the shoulder's softest mode into the H–H wall (§5.11 P5). **A (Rec):** build Case B as the handoff says, test its mechanics, and leave the direction to the v0.9.2 benchmark. **B:** re-probe at the scan's best point and jump. **C:** scan toward the product target when given. | `qitem-20261206002434-cf2661c06d1518e2` (via `advisor-lead@kernel`) | **ANSWERED: A.** TJ, 12-06 ~00:35Z: **"A: as handoff, known limit (Rec)"** (relay `qitem-20261206005741-d6a059a6`). Test the mechanics; record the LEPS shoulder limit for v0.9.2. | Nothing. |
 
 ### 2.3 Red-team findings: decision per finding
 
@@ -159,7 +159,7 @@ All 10 are **resolved**. None is accepted as a standing risk, and none is out of
   `Objective` and every calculator. A needed change there is a replan.
 - **Linear-bend primitives as actives** (`ValueError`), and Müller-Brown (one atom, no internal
   primitive).
-- **Changing Case B's direction rule** (Q4 open; A = the handoff).
+- **Changing Case B's direction rule** (TJ Q4: "A: as handoff, known limit (Rec)").
 - **README, CHANGELOG and ROADMAP** (the scribe's, at release).
 
 ## 4. User Stories (Atomic)
@@ -318,7 +318,7 @@ probe/subspace_2n.py   constants, ProbeTask, ProbeResult, ProbeRun, Subspace2NPr
 - **P-RFO after a branch** [architect; red team C.2 sound]. P-RFO runs after either branch.
   `prfo_kwargs` may not contain `initial_mode` or `coords` (`ValueError`). Its defaults are
   `GeodesicPRFOOptimizer`'s own.
-- **Q4 (open).** Case B is built as the handoff says, and its tests check mechanics, not the
+- **Q4 (TJ: "A: as handoff, known limit (Rec)").** Case B is built as the handoff says, and its tests check mechanics, not the
   landing point.
 
 ### 5.8 Contracts
@@ -536,8 +536,8 @@ All four touch only the probe package, its tests and (04) `pyproject.toml`'s pyt
 - **Weak slip guard on rings** (F7b; TJ's "confusing on ringed transition states"). When most heavy
   atoms are active, few spectators remain, and a pucker flip of active atoms is absorbed by the fit.
   The x0 trigger helps only with spectators. Tuning is v0.9.x's.
-- **Case B direction (Q4, OPEN).** The shoulder's softest mode can miss the saddle (LEPS: the H–H
-  wall). Built as the handoff says, and v0.9.2 or TJ's Q4 answer decides.
+- **Case B direction (Q4, TJ: A, a known limit).** The shoulder's softest mode can miss the saddle (LEPS: the H–H
+  wall). Built as the handoff says, by TJ's word. The limit goes to the v0.9.2 benchmark.
 - **UMA under `thread`.** Not established, and not claimed.
 - **AC1 timing.** The gate waits behind eta on the host queue, which can delay the release verdict.
   Prototype: 0.65 s of xtb work.
