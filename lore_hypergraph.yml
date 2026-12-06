@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 27
-  STORY: 6
+  STORY: 8
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -1322,3 +1322,77 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.3.0/SPEC.md
+- id: STORY-0007
+  type: story
+  title: 'R1: slip guard collinearity test uses the 2nd singular value (OPR.0.3.0.2
+    replan)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0007-r1-slip-guard-collinearity-test-uses-the-2nd-singular-value.md
+  content_sha256: e63ac525d52e0f0ae4d9761cd55d703083b1ba94f7304ea1be8b287bc6b14583
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T04:15:49+00:00'
+    source: OPR.0.3.0.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T04:15:49+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.2
+- id: STORY-0008
+  type: story
+  title: 'R2: slice 02 may make three named edits to slice 01''s test file (OPR.0.3.0.2
+    replan)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0008-r2-slice-02-may-make-three-named-edits-to-slice-01-s-test-fi.md
+  content_sha256: d7f754467fba8dc3b4610810cadd71db61659c3d38f685a83e727ea6215bc03e
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T04:15:49+00:00'
+    source: OPR.0.3.0.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T04:15:49+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.2

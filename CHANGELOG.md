@@ -6,6 +6,20 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- 2N active-subspace Hessian probe, `Subspace2NProber`. It probes over active coordinates the caller chooses, with plus and minus displacements along each one.
+- Two probe modes: `rigid` and `relaxed`. With `pre_relax=False` the caller must pass a relaxed x0, or the rotamer-slip guard stops the probe with `rotamer_slip_unresolved`.
+- Active-subspace gradient and Hessian, with two diagnostics on each probe: `noise_estimate` and `decision_margin`.
+- Parallel executors: serial, thread and process. All three give bit-identical results.
+- Rotamer-slip guard. It stops with `rotamer_slip_unresolved` when a slip cannot be resolved.
+- `Subspace2NProber.run()` takes one of three branches. `prfo_jump` takes a trust-limited subspace P-RFO jump (Case A). `scan` runs the bracketed scan and then P-RFO (Case B). `higher_order` is reported without a branch.
+- Known limit, accepted by the maintainer: from some LEPS shoulder starts, the Case B scan follows the handoff's direction into the H–H wall and misses the saddle. The v0.9.2 benchmark will judge it.
+
+No benchmark results are claimed for this release.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

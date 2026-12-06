@@ -12,13 +12,14 @@
 </p>
 
 - Ships the molecular contract, the calculators, geodesic coordinates, the licence gate, the P-RFO saddle search and the IRC verifier (v0.1.0);
-- Adds two bracketed bisection scanners that bracket a relaxed-PES ridge to a mass-aware step cutoff and keep the scan trajectory (v0.2.0).
+- Adds two bracketed bisection scanners that bracket a relaxed-PES ridge to a mass-aware step cutoff and keep the scan trajectory (v0.2.0);
+- Adds a parallel 2N active-subspace Hessian probe whose run() takes a P-RFO jump or a bracketed scan (v0.3.0).
 <!-- /hacf:pitch -->
 
-> **Status: v0.2.0 is the current release.** It adds the bracketed bisection scanners to the v0.1.0
-> foundation: the molecular contract, the calculators, the coordinate systems, the geodesic minimizer,
-> the P-RFO saddle search and the IRC verifier. There are still no benchmark results; those come in the
-> v0.9.x series.
+> **Status: v0.3.0 is the current release.** It adds the 2N active-subspace Hessian probing to the
+> v0.1.0 foundation (the molecular contract, the calculators, the coordinate systems, the geodesic
+> minimizer, the P-RFO saddle search and the IRC verifier) and the v0.2.0 bracketed bisection scanners.
+> There are still no benchmark results; those come in the v0.9.x series.
 
 ## Table of Contents
 
@@ -67,6 +68,16 @@
 - **Stop reasons.** Every scan ends with one named reason, such as `converged`, `displacement_limit` or `calculator_error`.
 - **Scan trajectory.** `ScanResult.write_trajectory` writes one XYZ frame per scan point, and `read_trajectory` reads the file back.
 
+### Parallel 2N Active-Subspace Hessian Probing (v0.3.0)
+
+- **2N probe.** `Subspace2NProber` probes over active coordinates the caller chooses, with plus and minus displacements along each one.
+- **Two modes.** `rigid` and `relaxed`. With `pre_relax=False` the caller must pass a relaxed x0, or the probe stops with `rotamer_slip_unresolved`.
+- **Subspace Hessian.** The active-subspace gradient and Hessian come with `noise_estimate` and `decision_margin` diagnostics.
+- **Parallel executors.** Serial, thread and process executors give bit-identical results.
+- **Rotamer-slip guard.** The probe stops with `rotamer_slip_unresolved` when a slip cannot be resolved.
+- **run().** A `prfo_jump` takes a trust-limited subspace P-RFO jump. A `scan` runs the bracketed scan and then P-RFO. `higher_order` is reported without a branch.
+- **Known limit.** From some LEPS shoulder starts, the Case B scan follows the handoff's direction into the H–H wall and misses the saddle. The v0.9.2 benchmark will judge it.
+
 ## Installation
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13.
@@ -108,10 +119,10 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 
 - v0.1.0: Foundation, Calculators & Geodesic P-RFO Core
 - v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
+- v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 
 ### Planned
 
-- v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
 - v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table
 - v0.6.0: Conserved-Core 3D Template Projection & Initial Router

@@ -79,6 +79,8 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0004](STORIES/STORY-0004-replan-r5-add-the-p-rfo-index-guard-to-slice-07.md) Replan R5: add the P-RFO index guard to slice 07
 - [STORY-0005](STORIES/STORY-0005-release-v0-2-0-stop-the-scan-on-a-non-finite-relaxed-energy.md) Release v0.2.0: stop the scan on a non-finite relaxed energy (R1)
 - [STORY-0006](STORIES/STORY-0006-release-v0-2-0-rounding-safe-explicit-initial-step-check-r2.md) Release v0.2.0: rounding-safe explicit initial_step check (R2)
+- [STORY-0007](STORIES/STORY-0007-r1-slip-guard-collinearity-test-uses-the-2nd-singular-value.md) R1: slip guard collinearity test uses the 2nd singular value (OPR.0.3.0.2 replan)
+- [STORY-0008](STORIES/STORY-0008-r2-slice-02-may-make-three-named-edits-to-slice-01-s-test-fi.md) R2: slice 02 may make three named edits to slice 01's test file (OPR.0.3.0.2 replan)
 
 ## Where things live
 
