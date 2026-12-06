@@ -307,7 +307,7 @@ def test_relaxed_counts_and_projection():
 def test_without_pre_relax():
     """``pre_relax=False`` uses ``x0`` as given and spends one call on it."""
     x0 = chain_start()
-    result = chain_probe(pre_relax=False)
+    result = chain_probe(pre_relax=False, slip_rmsd=np.inf)
     assert result.converged, result.diagnostics
     np.testing.assert_array_equal(result.x0_coords, x0)
     assert result.diagnostics["pre_relaxed"] is False
@@ -595,7 +595,7 @@ def test_record_rebuilds_the_hessian_and_is_read_only():
     assert result.active_primitives == LEPS_ACTIVE
     assert result.rotamer_slip_detected is False
     assert result.slip_counts == (0, 0)
-    assert result.spectator_rmsd == (None, None)
+    assert result.spectator_rmsd == ((0.0,) * 3, (0.0,) * 3)
     assert result.wall_time_sec > 0.0
     d = result.diagnostics
     assert d["mode"] == "relaxed"
@@ -603,7 +603,7 @@ def test_record_rebuilds_the_hessian_and_is_read_only():
     assert d["max_workers"] is None
     assert d["n_tasks"] == 4
     assert d["n_rounds"] == 1
-    assert d["slip_alignment"] == "not_applicable"
+    assert d["slip_alignment"] == "no_heavy_spectators"
     assert d["provisional_angle_rule"] is False
     assert d["fmax"] == probe.FMAX_PROBE
     assert d["ts_version"] == eta_tsopt.__version__

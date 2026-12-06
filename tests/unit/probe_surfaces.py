@@ -117,3 +117,43 @@ def chain_zmatrix(q):
     atoms[3] = _place(atoms[0], atoms[1], atoms[2], r23, t123, p0123)
     atoms[4] = _place(atoms[1], atoms[2], atoms[3], r34, t234, p1234)
     return atoms.ravel()
+
+
+TILTED_MID_RAD = -0.5
+"""Barrier top of the tilted chain's double well in phi1234; its wells are at -1.0 and 0.0."""
+
+TILTED_HALF_WIDTH_RAD = 0.5
+TILTED_BARRIER_EH = 2e-4
+TILTED_TILT_EH_PER_ANG = 0.014
+
+
+def tilted_force_constants():
+    """Return the chain's force constants without phi1234, which the double well replaces."""
+    k = chain_force_constants()
+    k[8, :] = k[:, 8] = 0.0
+    return k
+
+
+class TiltedChainSurface:
+    """The chain with phi1234 in a double well that the length r12 tilts.
+
+    ``E = 1/2 d^T K' d + V0 (u^2 - 1)^2 + c (r12 - 1.5) u`` with ``u = (phi1234 - m) / w``.
+    """
+
+    def evaluate(self, state, *, forces=True, hessian=False):
+        """Return the energy and analytic forces."""
+        q, b = chain_internals(state.coords_array().ravel())
+        d = q - CHAIN_Q_STAR
+        d[_PERIODIC] = np.pi - np.mod(np.pi - d[_PERIODIC], 2.0 * np.pi)
+        gradient_q = tilted_force_constants() @ d
+        energy = 0.5 * d @ gradient_q
+        v0, c, w = TILTED_BARRIER_EH, TILTED_TILT_EH_PER_ANG, TILTED_HALF_WIDTH_RAD
+        u = (q[8] - TILTED_MID_RAD) / w
+        energy += v0 * (u * u - 1.0) ** 2 + c * d[1] * u
+        gradient_q[8] += v0 * 4.0 * u * (u * u - 1.0) / w + c * d[1] / w
+        gradient_q[1] += c * u
+        return SimpleNamespace(
+            energy_hartree=float(energy),
+            forces_hartree_per_bohr=-(b.T @ gradient_q).reshape(5, 3) * BOHR_ANGSTROM,
+            hessian_hartree_per_bohr2=None,
+        )

@@ -10,6 +10,11 @@ minimises every other degree of freedom with the active primitives frozen, so ``
 approximates the Hessian of the relaxed surface (the Schur complement). Everything is in Angstrom,
 Hartree and radians; with mixed active primitives 1 rad counts as 1 Angstrom.
 
+Relaxed mode also guards against rotamer slips. After each round, the heavy spectator atoms of
+every pair evaluated in it are compared between ``x+``, ``x-`` and ``x0``. A pair that slipped is
+run again from ``x0`` in the next round, at half its displacement and half the relaxation
+threshold, a limited number of times.
+
 The 2N tasks are independent and run serially, on threads or on spawned processes. Each owns its
 ``Objective`` and ``GeodesicInternals``; only the calculator object is shared. A probe costs about
 one constrained optimisation of wall time only under ``thread`` with at least 2N workers.
@@ -33,6 +38,7 @@ from eta_tsopt.coords.constants import LINEAR_ANGLE_DEG
 from eta_tsopt.errors import CalculatorError, CalculatorRunError, CoordinateError
 from eta_tsopt.opt.minimize import GeodesicMinimizer, MinimizeResult
 from eta_tsopt.opt.objective import Objective, ObjectiveValue
+from eta_tsopt.probe._slip import slip_atom_sets, slip_rmsd_between
 from eta_tsopt.scan import FMAX_SCAN, ScanResult
 from eta_tsopt.types import InternalPrimitive, Molecule, TSResult
 
@@ -263,7 +269,9 @@ class _TaskFailure:
 class _Stop(Exception):
     """Ends a probe with a stop reason."""
 
-    def __init__(self, stop_reason: str, error: str, failed_task: TaskKey | str) -> None:
+    def __init__(
+        self, stop_reason: str, error: str, failed_task: TaskKey | tuple[int, None, int] | str
+    ) -> None:
         super().__init__(error)
         self.stop_reason = stop_reason
         self.error = error
@@ -497,8 +505,9 @@ class Subspace2NProber:
             product_active_values: Their values in the product, recorded in the diagnostics.
 
         Returns:
-            The result. A calculator, coordinate or relaxation failure does not raise: the
-            result has ``converged=False`` and keeps the tasks that finished.
+            The result. A calculator, coordinate or relaxation failure, or a rotamer slip that
+            outlasts its retries, does not raise: the result has ``converged=False`` and keeps
+            the tasks that finished.
 
         Raises:
             ValueError: If an argument is not allowed, an angle is or would be displaced out of
@@ -527,6 +536,12 @@ class Subspace2NProber:
         failures: list[_TaskFailure] = []
         x0_grad_calls = x0_hess_calls = 0
         pre_relaxed = False
+        final_deltas = list(deltas)
+        n_rounds = 0
+        slip_alignment = "not_applicable"
+        slip_counts = [0] * n
+        slipped_ever = False
+        spectator_rmsd: list[tuple[float, float, float] | None] = [None] * n
         stop: _Stop | None = None
         try:
             try:
@@ -552,36 +567,73 @@ class Subspace2NProber:
             finally:
                 x0_grad_calls, x0_hess_calls = start.n_grad_calls, start.n_hess_calls
 
-            jobs = [
-                (
-                    calculator,
-                    template,
-                    symbols,
-                    active,
-                    x,
-                    targets[i, sign],
-                    _TaskSettings(
-                        key=(i, sign, 0),
-                        delta=deltas[i],
-                        mode=self._mode,
-                        # A pair's threshold is fmax times its delta over its starting delta;
-                        # with no retries that ratio is 1.
-                        fmax=self._fmax,
-                        max_relax_steps=self._max_relax_steps,
-                    ),
-                )
-                for i in range(n)
-                for sign in _SIGNS
-            ]
-            for outcome in self._run_round(jobs):
-                if isinstance(outcome, ProbeTask):
-                    # Rebuilt so that arrays unpickled from a child are read-only again.
-                    tasks.append(replace(outcome))
-                else:
-                    failures.append(outcome)
-            if failures:
-                first = failures[0]
-                raise _Stop(first.stop_reason, first.error, first.key)
+            if self._mode == "relaxed":
+                fit, heavy, slip_alignment = slip_atom_sets(symbols, active, x)
+
+            pending = list(range(n))
+            while pending:
+                jobs = [
+                    (
+                        calculator,
+                        template,
+                        symbols,
+                        active,
+                        x,
+                        targets[i, sign],
+                        _TaskSettings(
+                            key=(i, sign, n_rounds),
+                            delta=final_deltas[i],
+                            mode=self._mode,
+                            # A retried pair's threshold shrinks with its delta, so that its
+                            # noise does not grow.
+                            fmax=self._fmax * (final_deltas[i] / deltas[i]),
+                            max_relax_steps=self._max_relax_steps,
+                        ),
+                    )
+                    for i in pending
+                    for sign in _SIGNS
+                ]
+                n_rounds += 1
+                points: dict[tuple[int, int], Vector] = {}
+                for outcome in self._run_round(jobs):
+                    if isinstance(outcome, ProbeTask):
+                        # Rebuilt so that arrays unpickled from a child are read-only again.
+                        tasks.append(replace(outcome))
+                        points[outcome.index, outcome.sign] = outcome.coords
+                    else:
+                        failures.append(outcome)
+                if failures:
+                    first = failures[0]
+                    raise _Stop(first.stop_reason, first.error, first.key)
+                if self._mode == "rigid":
+                    break
+
+                slipped = []
+                for i in pending:
+                    plus, minus = points[i, 1], points[i, -1]
+                    rmsds = (
+                        slip_rmsd_between(minus, plus, fit, heavy),
+                        slip_rmsd_between(plus, x, fit, heavy),
+                        slip_rmsd_between(minus, x, fit, heavy),
+                    )
+                    spectator_rmsd[i] = rmsds
+                    if max(rmsds) > self._slip_rmsd:
+                        slipped.append(i)
+                slipped_ever = slipped_ever or bool(slipped)
+                for i in slipped:
+                    if slip_counts[i] >= self._max_slip_halvings:
+                        worst = max(spectator_rmsd[i] or ())
+                        raise _Stop(
+                            "rotamer_slip_unresolved",
+                            f"pair {i} still slips after {slip_counts[i]} retries, "
+                            f"spectator RMSD {worst:.3f} Angstrom",
+                            (i, None, n_rounds - 1),
+                        )
+                for i in slipped:
+                    slip_counts[i] += 1
+                    final_deltas[i] /= 2.0
+                targets = self._targets(active, q0, tuple(final_deltas))
+                pending = slipped
         except _Stop as exc:
             stop = exc
 
@@ -590,7 +642,7 @@ class Subspace2NProber:
         asymmetry = noise = margin = None
         lambda_2_within: bool | None = None
         if stop is None:
-            h_raw, relax_noise = self._assemble(tasks, deltas)
+            h_raw, relax_noise = self._assemble(tasks, final_deltas)
             h_active = 0.5 * (h_raw + h_raw.T)
             eigenvalues, eigenvectors = np.linalg.eigh(h_active)
             eigenvectors[:, 0] = _fix_sign(eigenvectors[:, 0])
@@ -609,10 +661,10 @@ class Subspace2NProber:
             "executor": self._executor,
             "max_workers": self._max_workers,
             "n_tasks": len(tasks),
-            "n_rounds": 1,
+            "n_rounds": n_rounds,
             "pre_relaxed": pre_relaxed,
             "x0_grad_calls": x0_grad_calls,
-            "slip_alignment": "not_applicable",
+            "slip_alignment": slip_alignment,
             "provisional_angle_rule": any(p.kind != "bond" for p in active),
             "hessian_asymmetry": asymmetry,
             "noise_estimate": noise,
@@ -643,10 +695,10 @@ class Subspace2NProber:
             eigenvalues=eigenvalues,
             eigenvectors=eigenvectors,
             v_min=v_min,
-            deltas=deltas,
-            rotamer_slip_detected=False,
-            slip_counts=(0,) * n,
-            spectator_rmsd=(None,) * n,
+            deltas=tuple(final_deltas),
+            rotamer_slip_detected=slipped_ever,
+            slip_counts=tuple(slip_counts),
+            spectator_rmsd=tuple(spectator_rmsd),
             tasks=tuple(tasks),
             n_grad_calls=x0_grad_calls + sum(t.n_grad_calls for t in spent),
             n_hess_calls=x0_hess_calls + sum(t.n_hess_calls for t in spent),
@@ -748,7 +800,7 @@ class Subspace2NProber:
             return [future.result() for future in futures]
 
     @staticmethod
-    def _assemble(tasks: Sequence[ProbeTask], deltas: tuple[float, ...]) -> tuple[Vector, float]:
+    def _assemble(tasks: Sequence[ProbeTask], deltas: Sequence[float]) -> tuple[Vector, float]:
         """Return the unsymmetrised central-difference Hessian and the relaxation noise.
 
         The tasks are looked up by key, never by the order they finished in; of several rounds

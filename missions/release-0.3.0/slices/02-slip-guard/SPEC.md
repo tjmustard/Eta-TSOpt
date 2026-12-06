@@ -10,7 +10,7 @@ intent: "Add the relaxed-mode rotamer-slip guard (Kabsch on active atoms with an
 depends_on: [OPR.0.3.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: probe
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n_slip.py, tests/unit/probe_surfaces.py, tests/unit/test_subspace_2n.py]
@@ -124,13 +124,13 @@ the seed). Questions to reach 10: none.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] The Kabsch RMSD function and the atom-set and fit-set rules.
-- [ ] Rounds: the guard after each round, re-running slipped pairs from x0 at δ/2 and fmax/2, the
+- [x] The Kabsch RMSD function and the atom-set and fit-set rules.
+- [x] Rounds: the guard after each round, re-running slipped pairs from x0 at δ/2 and fmax/2, the
   cap and the reporting.
-- [ ] `TiltedChainSurface` in `tests/unit/probe_surfaces.py`.
-- [ ] `tests/unit/test_subspace_2n_slip.py`: the RMSD unit tests, AC3, the unresolved case and the
+- [x] `TiltedChainSurface` in `tests/unit/probe_surfaces.py`.
+- [x] `tests/unit/test_subspace_2n_slip.py`: the RMSD unit tests, AC3, the unresolved case and the
   fallbacks.
-- [ ] Run the oracle.
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

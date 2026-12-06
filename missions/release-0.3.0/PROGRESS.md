@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.3.0.1 | 01-probe-core | audited |  | 2026-12-06T01:53:13+00:00 audited |
-| OPR.0.3.0.2 | 02-slip-guard | compiled | OPR.0.3.0.1 | 2026-12-06T00:31:25+00:00 compiled |
+| OPR.0.3.0.2 | 02-slip-guard | executed | OPR.0.3.0.1 | 2026-12-06T02:23:36+00:00 executed |
 | OPR.0.3.0.3 | 03-run-branch | compiled | OPR.0.3.0.2 | 2026-12-06T00:31:25+00:00 compiled |
 | OPR.0.3.0.4 | 04-ac1-gfn2 | compiled | OPR.0.3.0.2 | 2026-12-06T00:31:25+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
