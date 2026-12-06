@@ -109,6 +109,7 @@ answer reopens. The other slices stand under every answer.
 | Q1 | The AC1 Müller-Brown reading | `qitem-20261206193730-db451963f2980667` | **ANSWERED: "A: ≥75% any saddle (Rec)"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202521-1c55cc39`). It matches the compile: 20 seeded starts per saddle in a disk of **radius 0.4 (Müller-Brown is unitless: 0.4, not 0.4 Å, per the advisor's note)**. **Pass:** zero Hessian calls; no `converged=True` run away from both tabulated saddles; ≥ 75 % of the 40 runs reach a saddle; both saddles reached. The own-saddle rate is printed. | Settled. R2 (§2.4) changed only the radius wording in slice 05. A measured rate below 75 % goes back to TJ (F11). |
 | Q2 | The AC2 Diels-Alder fixture | `qitem-20261206193732-cc66615dd9ac518a` | **ANSWERED: "A: swapped-H case (Rec)"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202523-a8e14e45`, with the advisor's caveat "AC2 proves no collision only"). <br>**Replan R1 (§2.4):** the figures he saw came from an inverted-Kabsch prototype. The swapped map is now all four CH2 pairs reversed, which is his question's wording, because C3 alone overlaps only at some seeds. Linear 0.441 Å, IDPP 1.722 Å. <br>The correction was sent as `update-for-tj` `qitem-20261206202845-49170f33a3a65a57`. | **B or C: slice 02 only.** Corrected fact for B: the nearest-H map's linear minimum is 1.151 Å (not 1.296), seed-independent. |
 | Q3 | Where B0's HVP displaces | `qitem-20261206193733-a8c9515fea2648e0` | **ANSWERED: "C: B, fall back to A"** (TJ, 12-06 ~19:40Z; relay `qitem-20261206202525-1b5b575f`). Not the Rec; the red team advised against it (F14); his call stands. <br>**Replan R2 (§2.4, §5.3):** each product displaces in the weighted internals (ε = 1e-4), taking B⁺ at each displaced point. If either back-transformation fails, that product alone uses the Cartesian path (A). There is no ε/2 retry. Both paths are logged per product (`hvp_paths`, `n_hvp_fallbacks`), and both are tested, including a forced failure. They agree within 1e-5 relative (measured ≤ 1.8e-6, P5). | Settled. Slice 04 only, as compiled. |
+| Q5 | B1's IDPP seed: paper's band or per-image (raised by R1) | `qitem-20261206203110-a1a94848929e1364` | **ANSWERED: "A: band + fallback (Rec)"** (TJ, 12-06 ~20:33Z; lead row `qitem-20261206203151-83051920`). <br>**Replan R3 (§2.4):** new slice 06 adds the band IDPP and `idpp_seed` (band by default, per-image on non-convergence, path logged). Slice 03's `find_ts_b1` uses it. The band's non-convergence rate is measured by a test (1/2 on the committed DA pair; prototype 8/36 over the P2r maps) and reported on the 12-12 page. | Settled. |
 | Q4 | k_spring 0.1 Ha/Å² or eV/Å² | `qitem-20261206194431-eb007997566b0cdc` | **A (Rec):** `K_SPRING = 0.1` Eh/Å², a constructor argument. | **B: slice 03's default only** (one constant), plus an AC3 re-run. AC3 passes with either value (§5.12 P1: 2.51e-3 vs 2.66e-3 Å). C ships A. **Gates nothing.** |
 
 **No new question for TJ.** F4 (AC3 vs the P-RFO's collinear weakness) is not his:
@@ -153,6 +154,7 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 |---|---|---|---|---|---|
 | R1 | 02-ac2-diels-alder (OPR.0.4.0.2) | The builder's stop (`qitem-20261206202128-d083f009`): the figures did not reproduce (swapped C3 linear 1.446 Å; nearest ratio 7.40). Cause: resolve's P2 prototype `kabsch()` applied V D Uᵀ, the inverse rotation for row vectors. A second difference: it interpolated towards that misaligned product, not `kabsch_align` on all atoms. | <br>• **Fixture:** the swapped map is all four CH2 pairs reversed (TJ's "A", in his question's words). The C3-only swap overlaps only at some seeds (bimodal), so it is not principled. <br>• **AC2:** asserts collision-free only, and states the advisor's caveat in the test docstrings. The ratio bound ≤ 6 is replaced by regression guards at 1.1 × the 31-seed maximum, rounded up to 0.5 (nearest 8.5, swapped 10.5). <br>• **§5.7, §5.12, §7 R2/R8, §8 AC2** updated; §5.5 (slice 01, audited) left as is. <br>• **For the lead (not this slice):** §5.5's and ADR-0031's "band measured fragile" is withdrawn (P2r). The band converges on the nearest map (ratio ≈ 1.5), while the shipped independent images jump (ratio 7.4). Changing IDPP would be a new slice. <br>• **Other evidence:** P1 (AC3), P3 and P4 (B0/AC1) never used the faulty Kabsch and are unaffected. | `proto/EVIDENCE.md` P2r; `p2r_sweep.py`, `p2r_reversed_sweep.out`, `p2r_diagnose.out`, `p2r_band.out` | `HACF-Replan-Of: OPR.0.4.0.2` |
 | R2 | 04-b0-lanczos (OPR.0.4.0.4); 05-ac1-mb (OPR.0.4.0.5), wording only | TJ's answers (12-06 ~19:40Z). Q3 = **"C: B, fall back to A"** (relay `qitem-20261206202525-1b5b575f`), not the Rec. Q1 = **"A: ≥75% any saddle (Rec)"** (relay `qitem-20261206202521-1c55cc39`), with the advisor's note to write the radius as 0.4, not 0.4 Å. Lead row `qitem-20261206202701-37c1e7e0`. | **Slice 04: the HVP.** <br>• Internal first, at ε = 1e-4 weighted, taking B⁺ at each displaced point. Both back-transforms run before any gradient. <br>• A per-product Cartesian fallback (the old A), with no ε/2 retry. <br>• `hvp_paths` and `n_hvp_fallbacks`; the constant `HVP_EPSILON_CARTESIAN` and the argument `hvp_epsilon_cartesian`. <br>• F21's no-rebuild rule specified and tested. <br>• US-002 tests both paths, their agreement within 1e-5 relative, and a forced failure (one side, both sides, in a run). <br>**Slice 05:** the radius is written as 0.4 (unitless). <br>**Unchanged:** the Lanczos, the model, the loop and the verdicts. <br>**Annex:** §2.2, §2.3 (F14, F16, F21), §5.1, §5.3, §5.4, §5.12 P5, §5.13 T1/T8, §7 R1/R3, §8 AC1 and US-002. ADR-0028 amended (PROPOSED). | `proto/p5_hvp_internal.py`, `.out`; `EVIDENCE.md` P5 | `HACF-Replan-Of: OPR.0.4.0.4` |
+| R3 | new 06-idpp-band (OPR.0.4.0.6); 03-ci-neb-b1 (OPR.0.4.0.3) | TJ's Q5, **"A: band + fallback (Rec)"** (12-06 ~20:33Z; question `qitem-20261206203110-a1a94848929e1364`, lead row `qitem-20261206203151-83051920`), raised by R1's band finding. | **New slice 06** (after 01 and 02): `IDPPBandInterpolator` (Smidstrup band: improved tangent, springs, FIRE), `IDPPBandPath`, `IDPPSeed` and `idpp_seed` (band by default, per-image fallback on non-convergence, `method` logged), plus a test that measures and prints the band's non-convergence rate on the committed DA pair, pinned at the measured 1/2. <br>**Slice 03:** `find_ts_b1` seeds via `idpp_seed`; `diagnostics["idpp"]` records `method` and the band's outcome; it exports 06's names; AC3 asserts `method == "band"`; it now depends on 06. <br>**Unchanged:** slices 01 and 02. <br>**AC3** re-measured: on LEPS the band equals the linear path, so P1 stands. <br>**Build order:** 06 → 03 → 04 → 05, with the `__init__` edits sequential (03, then 04). <br>**Annex:** §2.2 Q5, §1, §5.1, §5.5, §5.6, §5.11 (the band-rate test and evidence lines), §5.12 P6, §5.13 T4, §5.14, §7 R8, §8, US-011. ADR-0031 amended (PROPOSED). <br>All EVIDENCE.md figures are labelled **prototype**. | `proto/p6_band.py`, `p6b_band_rate.py`, `.out`; `EVIDENCE.md` P6 | `HACF-Replan-Of: OPR.0.4.0.3` |
 
 ## 3. Scope
 
@@ -160,7 +162,9 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 1. `lanczos_lowest` (a public function) and `GeodesicLanczosRFO` (B0) in `src/eta_tsopt/opt/lanczos.py`.
 2. In `src/eta_tsopt/opt/neb_idpp.py`:
    - `kabsch_align`;
-   - `IDPPInterpolator` and `IDPPPath`;
+   - `IDPPInterpolator` and `IDPPPath` (per-image);
+   - `IDPPBandInterpolator`, `IDPPBandPath`, `IDPPSeed` and `idpp_seed` (the band and its fallback;
+     TJ's Q5-A, R3);
    - `ClimbingImageNEB` and `NEBResult`;
    - `find_ts_b1`.
 3. Exports from `eta_tsopt.opt`, including `LANCZOS_STOP_REASONS` and `NEB_STOP_REASONS`.
@@ -199,6 +203,7 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
 | US-004 | Honest verdicts | **`converged=True`** iff `gmax ≤ fmax` and θ₁ < 0 at that point, with no proven index ≥ 2. <br>• A converged θ₁ ≥ 0 at `gmax ≤ fmax` gives `not_a_saddle`. <br>• θ₂ < 0 gives `higher_order_saddle`. <br>• **Tests:** bowl → `not_a_saddle`; index-2 origin → `higher_order_saddle`. | must | 04 |
 | US-005 | AC1 | Müller-Brown random starts (§8 AC1; Q1-A), plus the 200-per-saddle calibration (F11). | must | 05 |
 | US-006 | IDPP path | **`IDPPInterpolator(n_images=9).interpolate(x_r, x_p)`** returns an `IDPPPath` (§5.5). <br>• The reactant row is bit-identical to `x_r`, and the product row is `kabsch_align(x_p, x_r)`. <br>• Collinear H3 gives the straight line to 1e-6 Å. <br>• No calculator is involved. <br>• The gradient matches central differences to 1e-6 relative. <br>• Near-coincident and identical-endpoint cases (F13). <br>• Shape and atom-count errors raise `ValueError`. | must | 01 |
+| US-011 | Band IDPP seed (R3) | **`IDPPBandInterpolator().interpolate(x_r, x_p)`** gives an `IDPPBandPath`, and **`idpp_seed`** gives an `IDPPSeed` (§5.5). <br>• Collinear LEPS: the band equals the linear path and converges at iteration 0. <br>• A forced non-convergence returns slice 01's per-image path `array_equal`. <br>• `method` is logged. <br>• The DA pair's non-convergence rate is measured and printed (slice 06 (f)). | must | 06 |
 | US-007 | AC2 | Diels-Alder collision test (§8 AC2; Q2-A answered), collision-free only, with ratio regression guards (8.5 nearest, 10.5 swapped; F5, R1) and fixture provenance (F18). | must | 02 |
 | US-008 | CI-NEB | **`ClimbingImageNEB(…).optimize(calculator, template, path)`** relaxes the interior images (§5.6). <br>• It switches once, on the 2-norm criterion; the climbing image is fixed thereafter. <br>• Endpoints are evaluated once and come back bit-identical. <br>• It returns an `NEBResult`. <br>• **Executors:** serial, thread and process give `array_equal` paths and energies and equal counts (F6, F19). <br>• **Errors:** a calculator error gives `calculator_error`. | must | 03 |
 | US-009 | B1 and AC3 | **`find_ts_b1(…)`** (§5.6) runs IDPP → NEB → P-RFO (`initial_mode` = the climbing tangent) → IRC. <br>• It returns one `TSResult` whose counts sum the NEB and the P-RFO. <br>• AC3 (§8). | must | 03 |
@@ -240,6 +245,8 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
     - `CI_SWITCH_FPERP = 0.15 / HARTREE_EV` Eh/Å;
     - `FMAX_CI = 0.05 / HARTREE_EV` Eh/Å;
     - `IDPP_GTOL = 1e-6` Å⁻³;
+    - the band (R3): `BAND_K_SPRING = 1.0` Å⁻⁴, `BAND_FTOL = 1e-3` Å⁻³, `BAND_MAXITER = 2000`,
+      `BAND_MAX_MOVE = 0.05` Å, the FIRE constants, and `IDPP_SEED_METHODS = ("band", "per_image")`;
     - `IDPP_MAXITER = 2000`.
   - **Test constant:** `MIN_NONBONDED_ANG = 1.2`.
 
@@ -385,10 +392,20 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
      - `converged` (a tuple of K bools), `n_iter` (a tuple of K ints), `perturbed_images` (a tuple);
      - `max_adjacent_rmsd_ratio` = max_k `kabsch_rmsd`(path_k, path_{k+1}) /
        (`kabsch_rmsd`(path_0, path_{K+1})/(K + 1)).
-- **[resolve], F5. This is not the paper's band.** Smidstrup relax the images together as a NEB
-  on the IDPP surface. That was measured fragile here (§5.12 P2), so this mission follows the
-  handoff's per-image L-BFGS and bounds the continuity in AC2. The CI-NEB relaxes the band
-  afterwards.
+- **[resolve], F5; amended by R1 and R3.** Slice 01 built the handoff's per-image L-BFGS.
+  - **R1 withdrew "band measured fragile"** (an inverted-Kabsch prototype).
+  - **R3 (TJ's Q5: "A: band + fallback (Rec)")** adds the paper's band as B1's default seed (slice
+    06):
+    - **The method.** `IDPPBandInterpolator` relaxes the K images together on their own V_IDPP,
+      with NEB forces (improved tangent on E_m = S_m(x_m), springs k = 1.0 Å⁻⁴) by FIRE
+      (max 0.05 Å per atom per iteration).
+    - **Convergence** is max |F| < 1e-3 Å⁻³, springs included, within 2000 iterations.
+    - **The fallback.** `idpp_seed` returns the band when it converges, and slice 01's per-image
+      path otherwise. `method` records which.
+  - **What is measured, and where.** The band's non-convergence rate is measured by slice 06's
+    test on the committed DA pair (prototype: 1/2, with the swapped map running off) and printed
+    for the 12-12 page.
+  - **AC2 stays on the per-image path** (slice 02, audited). The band is B1's seed.
 
 ### 5.6 CI-NEB and `find_ts_b1` (US-008, US-009; F4, F6, F8, F12, F15, F19)
 - **`ClimbingImageNEB(*, k_spring=K_SPRING, ci_switch_fperp=CI_SWITCH_FPERP, fmax_ci=FMAX_CI,
@@ -437,11 +454,13 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
   - `n_iter`, `n_grad_calls`;
   - `max_perp_force` (a list, per iteration, of the switch quantity), `climb_started_at`
     (int or None).
-- **`find_ts_b1(calculator, template, x_r, x_p, *, coords_factory, idpp=None, neb=None,
-  prfo_kwargs=None, irc_mode="frequencies", masses=None, irc_fmax=FMAX_PHYSICAL) -> TSResult`.**
+- **`find_ts_b1(calculator, template, x_r, x_p, *, coords_factory, idpp=None, idpp_fallback=None,
+  neb=None, prfo_kwargs=None, irc_mode="frequencies", masses=None, irc_fmax=FMAX_PHYSICAL)
+  -> TSResult`.**
   1. **Validation.** `prfo_kwargs` containing `initial_mode` or `coords` raises `ValueError` before
-     any evaluation. `idpp` defaults to `IDPPInterpolator()` and `neb` to `ClimbingImageNEB()`.
-  2. **The band.** `seed = idpp.interpolate(x_r, x_p)` and `band = neb.optimize(calculator,
+     any evaluation. `neb` defaults to `ClimbingImageNEB()`.
+  2. **The band.** `seed = idpp_seed(x_r, x_p, band=idpp, per_image=idpp_fallback)` (R3: band
+     IDPP by default, per-image on non-convergence), then `band = neb.optimize(calculator,
      template, seed.path)`.
   3. **A band calculator error** returns `converged=False` with `stop_reason="calculator_error"`
      at the highest interior image of the last band, with no P-RFO.
@@ -457,8 +476,9 @@ is accepted as a standing risk. Part B (per-section analysis) is folded in where
      - `method_used="idpp_ci_neb_prfo"`;
      - `n_grad_calls` and `n_hess_calls` = NEB + P-RFO (the IRC's own counts stay in
        `diagnostics["irc"]`, as `attach` keeps them);
-     - `diagnostics["idpp"]` = {`converged` (list), `perturbed_images` (list),
-       `max_adjacent_rmsd_ratio`};
+     - `diagnostics["idpp"]` = {`method` ("band" or "per_image"), `band_converged`,
+       `band_n_iter`, `band_fmax`, `per_image_converged` (list or None), `perturbed_images` (list),
+       `max_adjacent_rmsd_ratio`} (R3);
      - `diagnostics["neb"]` = {`converged`, `stop_reason`, `n_iter`, `n_grad_calls`,
        `climbing_index`, `climb_started_at`, `max_perp_force` (list), `energies_eh` (list),
        `climbing_coords` (list, the P-RFO's start)}: scalars and lists only (F12).
@@ -577,7 +597,7 @@ AC1 (GFN2) is not re-run: no v0.4.0 slice touches `probe/`.
 cd /home/tjmustard/PROJECTS/eta-tsopt
 LOG="$HOME/.hacf/ts-hacf/release/v0.4.0/gate-$(date -u +%Y%m%dT%H%M%SZ).log"; mkdir -p "$(dirname "$LOG")"
 { uv run --frozen pytest tests/unit -v -rA -p no:cacheprovider; echo "pytest exit: $?"; uv run --frozen mypy; echo "mypy exit: $?"; uv run --frozen ruff check .; echo "ruff exit: $?"; uv run --frozen ruff format --check .; echo "format exit: $?"; } > "$LOG" 2>&1
-grep -E "::test_ac[123]_|^AC[123] |passed|failed|skipped|exit:" "$LOG"
+grep -E "::test_ac[123]_|::test_band_nonconvergence_rate_diels_alder|^AC[123]|^IDPPband |passed|failed|skipped|exit:" "$LOG"
 ```
 Plus the licence gate, as at v0.3.0:
 ```sh
@@ -591,12 +611,17 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
   - `tests/unit/test_ac1_lanczos_mb.py::test_ac1_calibration_200_per_saddle`;
   - `tests/unit/test_ac2_idpp_diels_alder.py::test_ac2_swapped_map_linear_overlaps_idpp_does_not`;
   - `tests/unit/test_ac2_idpp_diels_alder.py::test_ac2_nearest_map_idpp_collision_free`;
-  - `tests/unit/test_ac3_b1_leps.py::test_ac3_b1_finds_leps_saddle_and_irc`.
+  - `tests/unit/test_ac3_b1_leps.py::test_ac3_b1_finds_leps_saddle_and_irc`;
+  - plus, for the 12-12 page's band rate (R3, the advisor's requirement):
+    `tests/unit/test_idpp_band.py::test_band_nonconvergence_rate_diels_alder`.
 - **Each test's evidence line,** printed and shown by `-rA`:
   - `AC1 to_saddle=<k>/40 own=<j>/40 elsewhere=0 hess=0 both=True`;
   - `AC1cal saddle1=<a>/200 saddle2=<b>/200 rate=<r>`;
   - `AC2 map=swapped linear_min=<a> idpp_min=<b> ratio=<c>`, and `AC2 map=nearest …`;
-  - `AC3 neb=converged ci_dev=<d> ts_dev=<e> angle=<a> irc=True freq=<f> n_grad=<n> n_hess=<m>`.
+  - `AC3 idpp=<method> neb=converged ci_dev=<d> ts_dev=<e> angle=<a> irc=True freq=<f> n_grad=<n> n_hess=<m>`;
+  - `IDPPband map=<m> method=<…> band_converged=<b> band_iters=<n> min_nb=<d> ratio=<r>` per map,
+    and `IDPPband not_converged=<k>/2`. The page labels this rate **audited**, and the 8/36 sweep
+    **prototype**.
 - **The pytest summary** with `failed` absent. A `skipped` count is allowed only for tests outside
   the five AC ids that were already skipped at v0.3.0 (the `acceptance_xtb` test is not collected
   from `tests/unit`).
@@ -606,9 +631,10 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 **Not a pass:** any AC id `SKIPPED`, `FAILED` or missing; any non-zero exit.
 
 **Where it is recorded:**
-- the lead quotes the five `PASSED` lines, the five `AC…` lines, the summary line, the exit lines
-  and the log path in the run record and on the 12-12 review page;
-- slices 02, 03 and 05 record their AC's lines as their qa proof (`hyper_spec.py proof
+- the lead quotes the six `PASSED` lines (the five ACs and the band-rate test), the `AC…` and
+  `IDPPband …` lines, the summary line, the exit lines and the log path in the run record and on
+  the 12-12 review page. The band rate is labelled audited, and the EVIDENCE.md figures prototype;
+- slices 02, 03, 05 and 06 record their AC's (06: the band rate's) lines as their qa proof (`hyper_spec.py proof
   --artifact-type qa --verdict PASS --money-evidence "<the PASSED line>; <the AC line>"`).
 
 ### 5.12 Prototype evidence (throwaway, not shipped)
@@ -640,6 +666,13 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 
   Both are O(ε²) over ε = 1e-3 to 1e-5. Back-transforms take 2–3 iterations, with 0 failures, at
   2 gradient calls per product. B⁺ held at the base is wrong (0.40 and 0.052).
+- **P6, the band IDPP (R3; PROTOTYPE; `p6_band.py`, `p6b_band_rate.py`).** The pinned rule (`ftol` 1e-3, 2000 iterations):
+  - **The committed DA fixture.** Nearest: converged at 187, min 1.694 Å, ratio 1.53. Swapped (all
+    four): not converged, runs off, so the per-image fallback applies at 1.722 Å. That is **1/2**.
+  - **The P2r recipe.** 6 maps × 6 RDKit seeds: **8/36** not converged (nearest 0/6, single swaps
+    2/24, all four 6/6).
+  - **LEPS AC3.** The band equals the linear path, so P1 stands.
+  - **Not tuned to pass.** At `ftol` 1e-2 the swapped band would pass.
 - **P4, the AC1 sample.** Seed 20261206: 35/40, both saddles reached, 0 elsewhere. Seeds 1–3:
   38, 38, 37.
 
@@ -649,7 +682,7 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 | T1 | B0 placement, HVP space, model | own loop beside the P-RFO; TJ's Q3-C HVP: internal first (B⁺ at the displaced points), per-product Cartesian fallback, logged (R2); projected replacement on a Bofill Cartesian model, re-derived per step | ADR-0028 (F2, Q3) |
 | T2 | B0 verdicts and guard | converged = gmax ≤ fmax ∧ θ₁ < 0; θ₂ < 0 → `higher_order_saddle`; `not_a_saddle` on a converged θ₁ ≥ 0 only; sign guard with full rollback, ≤ 8 consecutive | ADR-0029 (F3, F9, F10) |
 | T3 | Stop vocabulary vs ADR-0008 | per-method exported constants extending ADR-0008 | ADR-0030 (F7) |
-| T4 | IDPP: paper's band vs independent images | independent L-BFGS-B (handoff), continuity reported and guarded. R1: "band measured fragile" withdrawn (P2r); raised to the lead | ADR-0031 (F5, F13) |
+| T4 | IDPP: paper's band vs independent images | slice 01 per-image (audited; AC2's path). R1 withdrew "band fragile". **R3 (TJ's Q5-A):** the band is B1's default seed via `idpp_seed`, with a per-image fallback on non-convergence; the path is logged and the rate measured (slice 06) | ADR-0031 (F5, F13, Q5) |
 | T5 | CI-NEB mechanics | Cartesian images, improved tangent, FIRE, 2-norm switch, CI fixed once, worker-built objectives, one pool per run | ADR-0032 (F6, F8, F15) |
 | T6 | B1 contract and AC3 strictness | P-RFO unchanged; converged = P-RFO flag, verified TS = converged ∧ irc_verified; AC3 asserts band convergence and CI distance | ADR-0033 (F4, F12) |
 | T7 | AC2 fixture | in-repo RDKit generator, seed 20261206; swapped = all four CH2 reversed (Q2-A answered; R1) | ADR-0034 (F18, Q2) |
@@ -659,12 +692,18 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 1. **01-idpp** (OPR.0.4.0.1). `kabsch_align`, `IDPPInterpolator`, `IDPPPath`, and US-006. No open
    question.
 2. **02-ac2-diels-alder** (OPR.0.4.0.2, after 01). The generator, the fixture and AC2. **Q2.**
-3. **03-ci-neb-b1** (OPR.0.4.0.3, after 01). `ClimbingImageNEB`, `NEBResult`, executors,
-   `find_ts_b1`, the B1 exports and AC3. **Q4** (a default only).
-4. **04-b0-lanczos** (OPR.0.4.0.4, after 03). `lanczos_lowest`, `GeodesicLanczosRFO`, the B0
+3. **06-idpp-band** (OPR.0.4.0.6, after 01 and 02; R3). `IDPPBandInterpolator`, `IDPPBandPath`,
+   `IDPPSeed`, `idpp_seed`, and the measured band rate. **Q5** answered. It does not touch
+   `opt/__init__.py`.
+4. **03-ci-neb-b1** (OPR.0.4.0.3, after 01 and 06). `ClimbingImageNEB`, `NEBResult`, executors,
+   `find_ts_b1` seeded by `idpp_seed`, the B1 exports (06's names included) and AC3. **Q4** (a
+   default only).
+5. **04-b0-lanczos** (OPR.0.4.0.4, after 03). `lanczos_lowest`, `GeodesicLanczosRFO`, the B0
    exports, and US-001..US-004. **Q3.** It depends on 03 only because both edit
    `opt/__init__.py`'s exports; there is no code dependency.
-5. **05-ac1-mb** (OPR.0.4.0.5, after 04). AC1 and its calibration. **Q1.**
+6. **05-ac1-mb** (OPR.0.4.0.5, after 04). AC1 and its calibration. **Q1.**
+
+The `opt/__init__.py` edits stay sequential: 03, then 04. Slice 06 adds no export.
 
 ### 5.15 Published methods (the clean-room sources)
 - Lanczos, J. Res. Natl. Bur. Stand. 1950, 45, 255. Paige, J. Inst. Maths Applics 1972, 10, 373
@@ -738,7 +777,9 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 - **R8, the independent-image IDPP path flips a CH2 hydrogen** between two adjacent images (ratio
   7.40 nearest, 8.56 swapped; one gap of about 0.9 Å RMSD among gaps of about 0.09 Å; P2r).
   - **Guard:** 8.5 / 10.5 in AC2, as a regression guard only; the CI-NEB relaxes the band.
-  - **Open with the lead (R1):** the corrected band is smooth on the nearest map (ratio ≈ 1.5).
+  - **Settled by R3 (TJ's Q5-A):** B1 seeds with the band, which is smooth where it converges
+    (ratio 1.53 on the nearest fixture). The per-image path, with its flip, is used only on band
+    non-convergence, and that is logged.
 - **R9, B0 at saddle 1 of MB loses 16 % of starts to `min_trust_radius`** (P3). It is reported,
   not fixed. That is the trust rule's behaviour, shared with the P-RFO.
 
@@ -767,7 +808,7 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
    - `irc_verified`, with the two ends on opposite sides (one keeps A–B ≈ 0.742 Å with C > 1.5 Å
      away, the other the mirror);
    - an imaginary frequency in [−1700, −1450] cm⁻¹.
-4. **The mechanics:** US-001..US-004, US-006 and US-008 pass.
+4. **The mechanics:** US-001..US-004, US-006, US-008 and US-011 pass. The band rate test prints its `IDPPband` lines.
 5. **The release gate** (§5.11) passes at the release commit.
 
 ## Slices
@@ -777,9 +818,10 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 |---|---|---|
 | OPR.0.4.0.1 | slices/01-idpp | Create neb_idpp.py with kabsch_align and IDPPInterpolator: the Smidstrup 2014 IDPP objective minimised independently per image by L-BFGS-B with zero calculator calls, returning IDPPPath with per-image convergence and a continuity ratio, proven by mechanics tests. |
 | OPR.0.4.0.2 | slices/02-ac2-diels-alder | Commit a seeded RDKit generator and its Diels-Alder fixture (nearest-H map, and the swapped map with all four CH2 pairs reversed) and prove AC2 (TJ: Q2-A): linear interpolation overlaps below 1.2 A on the swapped map while every IDPP image stays above 1.2 A on both maps; collision-free only, with a ratio regression guard (replan R1). |
-| OPR.0.4.0.3 | slices/03-ci-neb-b1 | Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, worker-built objectives on serial/thread/process), NEBResult and find_ts_b1 (IDPP, CI-NEB, unchanged P-RFO and IRC), export the B1 names, and prove AC3 on LEPS from the collinear minima. |
+| OPR.0.4.0.3 | slices/03-ci-neb-b1 | Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, worker-built objectives on serial/thread/process), NEBResult and find_ts_b1 (band IDPP seed with per-image fallback via idpp_seed, CI-NEB, unchanged P-RFO and IRC), export the B1 names, and prove AC3 on LEPS from the collinear minima. |
 | OPR.0.4.0.4 | slices/04-b0-lanczos | Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hessian-free Lanczos lowest pair from internal-first finite-difference HVPs with a per-product Cartesian fallback (TJ: Q3-C; replan R2), projected-replacement model, P-RFO step, honest verdicts and a Lanczos-sign guard with rollback, proven by Lanczos, HVP, bath and verdict tests. |
 | OPR.0.4.0.5 | slices/05-ac1-mb | Add AC1 (TJ: Q1-A): B0 from 20 seeded random starts (radius 0.4, unitless) per Muller-Brown saddle with zero Hessian calls, no convergence away from a saddle, at least 30 of 40 reaching a saddle and both reached, plus a 200-per-saddle calibration test. |
+| OPR.0.4.0.6 | slices/06-idpp-band | Add band IDPP (Smidstrup 2014: images relaxed together on V_IDPP with NEB forces, springs and FIRE) and idpp_seed (band default, per-image fallback on non-convergence, path logged) to neb_idpp.py, with a test that measures the band's non-convergence rate on the committed Diels-Alder pair (TJ: Q5-A; replan R3). |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

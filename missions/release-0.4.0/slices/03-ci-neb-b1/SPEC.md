@@ -6,8 +6,8 @@ status: active
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
-intent: "Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, worker-built objectives on serial/thread/process), NEBResult and find_ts_b1 (IDPP, CI-NEB, unchanged P-RFO and IRC), export the B1 names, and prove AC3 on LEPS from the collinear minima."
-depends_on: [OPR.0.4.0.1]
+intent: "Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, worker-built objectives on serial/thread/process), NEBResult and find_ts_b1 (band IDPP seed with per-image fallback via idpp_seed, CI-NEB, unchanged P-RFO and IRC), export the B1 names, and prove AC3 on LEPS from the collinear minima."
+depends_on: [OPR.0.4.0.1, OPR.0.4.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -15,7 +15,7 @@ node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/neb_idpp.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_ci_neb.py, tests/unit/test_ac3_b1_leps.py, tests/unit/test_package.py]
 hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
-lore_refs: []
+lore_refs: [ADR-0031, ADR-0032, ADR-0033]
 hacf_legacy_source: null
 hacf_legacy_order: null
 ---
@@ -29,14 +29,21 @@ Add to `src/eta_tsopt/opt/neb_idpp.py`:
   optimised by FIRE. It runs on serial, thread or process executors, and each image evaluation
   builds its `Objective` inside the worker and returns its call count.
 - **`NEBResult`.**
-- **`find_ts_b1`.** IDPP, then CI-NEB, then the unchanged `GeodesicPRFOOptimizer` from the climbing
-  image, then the unchanged `IRCVerifier`, returning one `TSResult`.
+- **`find_ts_b1`.** The IDPP seed from `idpp_seed` (slice 06: band IDPP by default, per-image only
+  if the band does not converge; TJ's Q5-A, replan R3), then CI-NEB, then the unchanged
+  `GeodesicPRFOOptimizer` from the climbing image, then the unchanged `IRCVerifier`, returning one
+  `TSResult`.
 
 It also exports the B1 names from `eta_tsopt.opt`. It is proven by mechanics tests and by AC3 on
 LEPS from the two collinear minima.
 
 **Ledger node:** `saddle_search`. The design annex is `missions/release-0.4.0/SPEC.md` §5.6 and
 §5.8. Everything needed is restated here.
+
+**Replan R3** (mission §2.4). This slice now builds after slice 06 and seeds B1 with `idpp_seed`.
+It records the seed path in `diagnostics["idpp"]`, and exports slice 06's names. On LEPS the band is
+the linear path exactly, so AC3's evidence (P1) is unchanged (P6: max |band − linear| = 0, converged
+at iteration 0).
 
 **Open question (Q4, row `qitem-20261206194431-eb007997566b0cdc`; gates nothing).** `K_SPRING` is
 compiled as 0.1 Eh/Å² (Q4-A). Under Q4-B only this slice's default changes (to 0.1/27.211386245988),
@@ -125,12 +132,14 @@ Questions to reach 10: none that gate this slice.
      highest-energy interior image);
    - `n_iter`, `n_grad_calls` (the sum of the returned counts, endpoints included);
    - `max_perp_force: tuple[float, ...]`, `climb_started_at: int | None`.
-4. **`find_ts_b1(calculator, template, x_r, x_p, *, coords_factory, idpp=None, neb=None,
-   prfo_kwargs=None, irc_mode="frequencies", masses=None, irc_fmax=FMAX_PHYSICAL) -> TSResult`.**
+4. **`find_ts_b1(calculator, template, x_r, x_p, *, coords_factory, idpp=None, idpp_fallback=None,
+   neb=None, prfo_kwargs=None, irc_mode="frequencies", masses=None, irc_fmax=FMAX_PHYSICAL)
+   -> TSResult`.**
    1. **Validation.** `prfo_kwargs` with key `initial_mode` or `coords` raises `ValueError` before
-      any evaluation. `idpp` defaults to `IDPPInterpolator()` and `neb` to `ClimbingImageNEB()`.
-   2. **The band.** `seed = idpp.interpolate(x_r, x_p)`; `band = neb.optimize(calculator, template,
-      seed.path)`.
+      any evaluation. `idpp` (an `IDPPBandInterpolator`) and `idpp_fallback` (an
+      `IDPPInterpolator`) default inside `idpp_seed`; `neb` defaults to `ClimbingImageNEB()`.
+   2. **The band.** `seed = idpp_seed(x_r, x_p, band=idpp, per_image=idpp_fallback)`;
+      `band = neb.optimize(calculator, template, seed.path)`.
    3. **A band calculator error** returns a `TSResult` at the highest interior image of
       `band.path`, with no P-RFO:
       - `converged=False`, `method_used="idpp_ci_neb_prfo"`, `tier_used="none"`;
@@ -146,8 +155,13 @@ Questions to reach 10: none that gate this slice.
    6. **The result.** The returned `TSResult` is the P-RFO's (with the IRC attached), copied with:
       - `method_used="idpp_ci_neb_prfo"`;
       - `n_grad_calls` = band + P-RFO, and `n_hess_calls` = P-RFO;
-      - `diagnostics["idpp"]` = {`converged`: list, `perturbed_images`: list,
-        `max_adjacent_rmsd_ratio`: float};
+      - `diagnostics["idpp"]`:
+        - `method` (`"band"` or `"per_image"`), `band_converged`, `band_n_iter`, `band_fmax`;
+        - `per_image_converged` (a list, or `None` when the band was used);
+        - `perturbed_images` (a list, from the chosen path);
+        - `max_adjacent_rmsd_ratio` (a float, of the chosen path).
+
+        The band-error result in 4.3 carries the same `idpp` dict.
       - `diagnostics["neb"]` = {`converged`, `stop_reason`, `n_iter`, `n_grad_calls`,
         `climbing_index`, `climb_started_at`, `max_perp_force` (list), `energies_eh` (list),
         `climbing_coords` (list of 3N floats: the P-RFO's start x₀)}.
@@ -158,10 +172,13 @@ Questions to reach 10: none that gate this slice.
       - a B1 result is a verified TS only when `converged and irc_verified`;
       - a non-converged band is still handed to the P-RFO and recorded in `diagnostics["neb"]`.
 5. **Exports** (`src/eta_tsopt/opt/__init__.py`, added to `__all__`): `IDPPInterpolator`,
-   `IDPPPath`, `ClimbingImageNEB`, `NEBResult`, `NEB_STOP_REASONS`, `find_ts_b1`, `kabsch_align`.
+   `IDPPPath`, `IDPPBandInterpolator`, `IDPPBandPath`, `IDPPSeed`, `idpp_seed`,
+   `IDPP_SEED_METHODS`, `ClimbingImageNEB`, `NEBResult`, `NEB_STOP_REASONS`, `find_ts_b1`,
+   `kabsch_align`.
    `tests/unit/test_package.py` is updated only if it pins `__all__`.
 6. **Mechanics tests** (`tests/unit/test_ci_neb.py`; LEPS, the two relaxed collinear minima of
-   requirement 7, the IDPP seed with K = 9, unless stated):
+   requirement 7, the `idpp_seed` seed with K = 9, unless stated; on LEPS that is the band, equal
+   to the linear path):
    - (a) **Serial.** `stop_reason == "converged"`, `climbing_index` interior, the endpoints
      `array_equal` to the input, and `n_grad_calls == 2 + 9·n_iter`. Each iteration evaluates
      every interior image exactly once; the switch recomputes forces from those gradients with no
@@ -186,6 +203,8 @@ Questions to reach 10: none that gate this slice.
    - **The run.** `find_ts_b1(LEPSCalculator(), leps_state(x_r), x_r, x_p, coords_factory=lambda:
      GeodesicInternals(["H"] * 3))`, with the defaults.
    - **Assert:**
+     - `diagnostics["idpp"]["method"] == "band"` and `diagnostics["idpp"]["band_converged"]`
+       (R3);
      - `diagnostics["neb"]["converged"]`;
      - the climbing image's two bond lengths, from `diagnostics["neb"]["climbing_coords"]`,
        within 0.02 Å of `LEPS_SADDLE_R_ANG` (prototype 2.7e-3);
@@ -197,7 +216,7 @@ Questions to reach 10: none that gate this slice.
      - the IRC ends on opposite sides: sorted by r_AB, one end has r_AB ≈ 0.742 ± 5e-3 and
        r_BC > 1.5, the other the mirror;
      - `−1700 ≤ result.imaginary_freq_cm1 ≤ −1450`.
-   - **Print** `AC3 neb=converged ci_dev=<d:.2e> ts_dev=<e:.2e> angle=<a:.2f> irc=True
+   - **Print** `AC3 idpp=<method> neb=converged ci_dev=<d:.2e> ts_dev=<e:.2e> angle=<a:.2f> irc=True
      freq=<f:.1f> n_grad=<n> n_hess=<m>`.
 
 ## 3. Implementation Plan (Task List)
@@ -258,8 +277,9 @@ N/A (non-visual slice).
 
 ## Status
 
-- compiled
+- compiled (replan R3)
 
 ## Dependencies
 
 - OPR.0.4.0.1 (01-idpp)
+- OPR.0.4.0.6 (06-idpp-band): `idpp_seed` and the band names (replan R3)

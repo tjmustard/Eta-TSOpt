@@ -1534,7 +1534,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0031-idpp-minimised-independently-per-image-by-l-bfgs-b-handoff-n.md
-  content_sha256: a2607cf4d19b85202fc5436fbf841ba19201130ec919a201373a9d372bf8640b
+  content_sha256: 32ceb62609d2104c4363d16109bbb78972010294f9905516b47721864a9e74cf
   anchors:
     components:
     - saddle_search

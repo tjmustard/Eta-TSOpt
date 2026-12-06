@@ -25,4 +25,7 @@ composition:
     - ref: slices/05-ac1-mb/slice.yaml
       order: 50
       active: true
+    - ref: slices/06-idpp-band/slice.yaml
+      order: 60
+      active: true
 # Optional team and SDLC sections are added here.
