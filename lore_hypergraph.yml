@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 35
+  ADR: 42
   STORY: 11
   CANON: 0
 nodes:
@@ -1841,3 +1841,289 @@ nodes:
     by: agent
     warrant: null
     ref: 06-idpp-band
+- id: ADR-0036
+  type: decision
+  title: 'Motif key grammar: cn-derived hyb labels, reversal-only canonical angles
+    and dihedrals, the coupled set, no charge'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0036-motif-key-grammar-cn-derived-hyb-labels-reversal-only-canoni.md
+  content_sha256: cb9505f2e1efd4b13015081d45df3e48cbf135bc47c82d644cc12c8a00511b92
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/matcher.py
+    - src/eta_tsopt/library/schema.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:42:59+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:42:59+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0037
+  type: decision
+  title: Lookup keeps TJ's fallback order; Tier 1.5 seeds from exact hits by default;
+    ambiguous levels pick none; approved is TJ's
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0037-lookup-keeps-tj-s-fallback-order-tier-1-5-seeds-from-exact-h.md
+  content_sha256: 25e31a1b25a5e9af3a40cdc64f332c361ec5f7e90d70da9550240b0fad715225
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/schema.py
+    - src/eta_tsopt/library/seed.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:43:02+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:43:02+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0038
+  type: decision
+  title: 'Tier 1.5 contract: bonds required, angles and dihedrals optional, near-linear
+    angles excluded, coarse relax on the caller''s surface, stated floors, never raises'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0038-tier-1-5-contract-bonds-required-angles-and-dihedrals-option.md
+  content_sha256: b771650222245bc7565a792d71e6d1c4819ccbcf4f7802599fd33d845c89a09c
+  anchors:
+    components:
+    - library
+    - probe
+    - minimizer
+    - coordinates
+    files:
+    - src/eta_tsopt/probe/subspace_2n.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/seed.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:43:04+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:43:04+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0039
+  type: decision
+  title: 'Cited priors are checked mechanically: JSON lit records with captured artifact
+    and sha256, a release-gate check tool, uncapturable sources are gaps'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0039-cited-priors-are-checked-mechanically-json-lit-records-with.md
+  content_sha256: eae9e525fccbf9b86ed41d8531eab728bd467fab2e5c85bab42f921c644fa962
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/data/motif_priors.json
+    - tools/check_priors.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:43:06+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:43:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0040
+  type: decision
+  title: 'Miner: Transition1x data group only, observed names and unit, deterministic
+    statistics-only output, stated floors and slope rule, h5py gated in dev'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0040-miner-transition1x-data-group-only-observed-names-and-unit-d.md
+  content_sha256: 367893cc3cba2ab759cac42c2a6b9540d8b0ef075de44330369b0639e8d1d1ab
+  anchors:
+    components:
+    - library
+    - licence_gate
+    files:
+    - pyproject.toml
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/miner.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:43:08+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:43:08+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0041
+  type: decision
+  title: 'AC2 fixtures: in-repo RDKit plus covalent-radius-sum Pd placement, separated
+    reactants, 0.90/1.10 margin test'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0041-ac2-fixtures-in-repo-rdkit-plus-covalent-radius-sum-pd-place.md
+  content_sha256: bca55f6b42bde84a1808b59427aba41a78fea8dd24e66df80aa93eb01aca6972
+  anchors:
+    components:
+    - library
+    files:
+    - tests/data/diels_alder/generate.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/data/sn2_cl_ch3cl/generate.py
+    - tests/data/pd_phcl/generate.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:43:10+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:43:10+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0042
+  type: decision
+  title: 'v0.5.0 evidence: AC3 on an IDPP surrogate plus GFN2 on the shipped table;
+    the citation check in the release gate'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0042-v0-5-0-evidence-ac3-on-an-idpp-surrogate-plus-gfn2-on-the-sh.md
+  content_sha256: c0d356d47928abfdc90c58c624871c1da6ab5a01699c6304bff0752c3a8e653c
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/acceptance/test_ac3_tier15_xtb.py
+    - tests/unit/test_tier15_seed.py
+    - tools/check_priors.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T22:43:12+00:00'
+    source: missions/release-0.5.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T22:43:12+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.5.0/SPEC.md

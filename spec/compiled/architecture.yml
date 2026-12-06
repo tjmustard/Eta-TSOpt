@@ -624,3 +624,19 @@ nodes:
     reviewed_at: '2026-12-06T21:17:11+00:00'
     reviewed_by: audit:OPR.0.4.0.5
     summary: reviewed; nothing patched
+- id: library
+  dimension: Module
+  status: dirty
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - core_contract
+    - coordinates
+    - minimizer
+    - saddle_search
+    - probe
+    implements: []
+    member_of:
+    - eta_tsopt
