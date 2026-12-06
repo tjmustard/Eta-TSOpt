@@ -1,23 +1,45 @@
-"""IDPP path seeding for the climbing-image NEB (mission 5.5).
+"""IDPP path seeding and the climbing-image NEB (mission 5.5, 5.6 and 5.8).
 
 The image-dependent pair potential (IDPP) of Smidstrup, Pedersen, Stokbro and Jonsson, J. Chem.
 Phys. 2014, 140, 214106, replaces the energy surface with a sum over atom pairs of the squared
 mismatch between each current distance and a target distance interpolated linearly between the
-reactant and the product. Here each interior image is minimised on its own, by L-BFGS-B started from
-the linear interpolation, so the images are never relaxed as a band, and no calculator is called.
+reactant and the product. No calculator is called. There are two ways to relax it:
+
+- ``IDPPInterpolator`` minimises each interior image on its own, by L-BFGS-B started from the linear
+  interpolation (per-image IDPP). It only removes collisions and claims no smoothness.
+- ``IDPPBandInterpolator`` relaxes the images together as a nudged elastic band (band IDPP). It is
+  the default of ``idpp_seed``, which falls back to the per-image path when the band does not
+  converge.
+
+``ClimbingImageNEB`` then takes such a seed to a climbing-image NEB on the real surface
+(Henkelman, Uberuaga and Jonsson, J. Chem. Phys. 2000, 113, 9901), and ``find_ts_b1`` hands its
+climbing image to the P-RFO and the IRC check.
 
 The end points are superposed with the proper rotation of Kabsch, Acta Cryst. 1976, A32, 922.
 Everything is in Angstrom.
 """
 
+import multiprocessing
+import pickle
+import time
+from collections.abc import Callable, Sequence
+from concurrent.futures import Executor, ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Final
+from typing import Any, Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import minimize  # type: ignore[import-untyped]  # no stubs; none may be added
 
-from eta_tsopt.opt.irc import kabsch_rmsd
+from eta_tsopt.calculators.base import CalculatorProtocol
+from eta_tsopt.coords.base import CoordinateSystem
+from eta_tsopt.errors import CalculatorError
+from eta_tsopt.opt.irc import IRCVerifier, kabsch_rmsd
+from eta_tsopt.opt.minimize import FMAX_PHYSICAL, GeodesicMinimizer
+from eta_tsopt.opt.objective import Objective
+from eta_tsopt.opt.prfo import GeodesicPRFOOptimizer
+from eta_tsopt.types import Molecule, TSResult
+from eta_tsopt.units import HARTREE_EV
 
 Vector = NDArray[np.float64]
 
@@ -551,4 +573,527 @@ def idpp_seed(
         band=band_result,
         per_image=image_result,
         max_adjacent_rmsd_ratio=image_result.max_adjacent_rmsd_ratio,
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# CI-NEB (OPR.0.4.0.3): improved tangent, FIRE, climbing switch, and the B1 pipeline.
+# ---------------------------------------------------------------------------------------------
+
+K_SPRING: Final = 0.1
+"""Spring constant of the NEB, Hartree/Angstrom^2."""
+
+CI_SWITCH_FPERP: Final = 0.15 / HARTREE_EV
+"""The climbing image starts when every image's perpendicular force 2-norm is below this, Eh/A."""
+
+FMAX_CI: Final = 0.05 / HARTREE_EV
+"""Convergence threshold on the largest force component of the climbing image, Eh/A."""
+
+NEB_EXECUTORS: Final = ("serial", "thread", "process")
+"""The ways the image evaluations of one iteration can run."""
+
+NEB_STOP_REASONS: Final = ("converged", "max_iter", "calculator_error")
+"""Why ``ClimbingImageNEB.optimize`` stopped."""
+
+# A tangent shorter than this has no direction.
+_TANGENT_TINY: Final = 1e-12
+
+
+def _evaluate_image(
+    calculator: CalculatorProtocol, template: Molecule, x: Vector
+) -> tuple[float, Vector, int]:
+    """Evaluate one image on an objective built here and return ``(energy, gradient, n_calls)``.
+
+    Module-level and given only picklable arguments, so that a spawned process can run it. Each call
+    owns its ``Objective``, so no objective is ever shared between images or threads.
+    """
+    objective = Objective(calculator, template)
+    value = objective.at(x)
+    return value.energy_eh, value.gradient_eh_per_ang, objective.n_grad_calls
+
+
+def _unit(v: Vector) -> Vector:
+    """``v`` normalised, or zeros when it has no direction."""
+    norm = float(np.linalg.norm(v))
+    return np.asarray(v / norm, dtype=np.float64) if norm > _TANGENT_TINY else np.zeros_like(v)
+
+
+def _neb_tangent(
+    x_prev: Vector,
+    x_here: Vector,
+    x_next: Vector,
+    e_prev: float,
+    e_here: float,
+    e_next: float,
+    fallback: Vector,
+) -> Vector:
+    """The improved tangent of Henkelman and Jonsson, J. Chem. Phys. 2000, 113, 9978, normalised.
+
+    A tangent shorter than 1e-12 is replaced by the central difference, and if that is also too
+    short by ``fallback`` (the previous iteration's tangent of this image).
+    """
+    t_plus = x_next - x_here
+    t_minus = x_here - x_prev
+    if e_next > e_here > e_prev:
+        t = t_plus
+    elif e_next < e_here < e_prev:
+        t = t_minus
+    else:
+        hi = max(abs(e_next - e_here), abs(e_prev - e_here))
+        lo = min(abs(e_next - e_here), abs(e_prev - e_here))
+        t = t_plus * hi + t_minus * lo if e_next > e_prev else t_plus * lo + t_minus * hi
+    if float(np.linalg.norm(t)) < _TANGENT_TINY:
+        t = x_next - x_prev
+    if float(np.linalg.norm(t)) < _TANGENT_TINY:
+        return fallback.copy()
+    return _unit(t)
+
+
+def _positive_finite(name: str, value: object) -> float:
+    """Return ``value`` as a positive finite float, or raise ``ValueError``."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.floating, np.integer)):
+        raise ValueError(f"{name} must be a positive finite number, got {value!r}")
+    number = float(value)
+    if not (np.isfinite(number) and number > 0.0):
+        raise ValueError(f"{name} must be a positive finite number, got {value!r}")
+    return number
+
+
+@dataclass(frozen=True, eq=False)
+class NEBResult:
+    """The outcome of a climbing-image NEB run.
+
+    Attributes:
+        converged: Whether the climbing image met ``fmax_ci``.
+        stop_reason: One of ``NEB_STOP_REASONS``.
+        path: Shape ``(K + 2, 3N)``, read-only, Angstrom: the band at the last evaluated iteration.
+        energies_eh: Shape ``(K + 2,)``, read-only, Hartree, of ``path``. An image that was never
+            evaluated (a calculator error in the first iteration) is NaN.
+        climbing_index: The climbing image (1-based row of ``path``), or ``None`` if the switch
+            never fired.
+        tangent: Shape ``(3N,)``, read-only: the unit tangent at the climbing image, else at the
+            highest-energy interior image.
+        n_iter: Fully evaluated iterations; ``n_grad_calls == 2 + K * n_iter`` when the end points
+            were evaluated.
+        n_grad_calls: The sum of the call counts the evaluations returned, end points included.
+        max_perp_force: Per iteration, the largest 2-norm of an interior image's perpendicular
+            gradient, Hartree/Angstrom.
+        climb_started_at: The 0-based iteration of the switch, or ``None``.
+    """
+
+    converged: bool
+    stop_reason: str
+    path: Vector
+    energies_eh: Vector
+    climbing_index: int | None
+    tangent: Vector
+    n_iter: int
+    n_grad_calls: int
+    max_perp_force: tuple[float, ...]
+    climb_started_at: int | None
+
+
+class ClimbingImageNEB:
+    """A climbing-image NEB in Cartesian coordinates, optimised by FIRE.
+
+    The images feel the nudged-elastic-band force with the improved tangent (Henkelman and Jonsson,
+    J. Chem. Phys. 2000, 113, 9978). When the largest perpendicular force of any image falls below
+    ``ci_switch_fperp`` the highest-energy interior image becomes the climbing image and feels the
+    inverted-parallel force without a spring (Henkelman, Uberuaga and Jonsson, J. Chem. Phys. 2000,
+    113, 9901). The band moves by FIRE (Bitzek, Koskinen, Gahler, Moseler and Gumbsch, Phys. Rev.
+    Lett. 2006, 97, 170201). Each iteration evaluates every interior image once, on the serial,
+    thread or process executor; the end points are evaluated once and never move.
+    """
+
+    def __init__(
+        self,
+        *,
+        k_spring: float = K_SPRING,
+        ci_switch_fperp: float = CI_SWITCH_FPERP,
+        fmax_ci: float = FMAX_CI,
+        max_iter: int = 1000,
+        dt0: float = 0.1,
+        dt_max: float = 1.0,
+        max_atom_step: float = 0.1,
+        executor: str = "serial",
+        max_workers: int | None = None,
+    ) -> None:
+        """Set the force, switch, stop and step settings and the executor.
+
+        Args:
+            k_spring: Spring constant, Hartree/Angstrom^2.
+            ci_switch_fperp: Switch threshold on the perpendicular force 2-norm, Hartree/Angstrom.
+            fmax_ci: Convergence threshold on the climbing image's largest force component,
+                Hartree/Angstrom.
+            max_iter: Iteration limit, an int of at least 1.
+            dt0: Initial FIRE time step.
+            dt_max: Largest FIRE time step.
+            max_atom_step: Largest move of any atom in one iteration, Angstrom.
+            executor: One of ``NEB_EXECUTORS``.
+            max_workers: Workers of the thread or process pool, an int of at least 1 (required for
+                those two, ignored for ``serial``).
+
+        Raises:
+            ValueError: An argument is out of range.
+        """
+        self.k_spring = _positive_finite("k_spring", k_spring)
+        self.ci_switch_fperp = _positive_finite("ci_switch_fperp", ci_switch_fperp)
+        self.fmax_ci = _positive_finite("fmax_ci", fmax_ci)
+        self.dt0 = _positive_finite("dt0", dt0)
+        self.dt_max = _positive_finite("dt_max", dt_max)
+        self.max_atom_step = _positive_finite("max_atom_step", max_atom_step)
+        if isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter < 1:
+            raise ValueError(f"max_iter must be an int >= 1, got {max_iter!r}")
+        if executor not in NEB_EXECUTORS:
+            raise ValueError(f"executor must be one of {NEB_EXECUTORS}, got {executor!r}")
+        if executor != "serial" and (
+            isinstance(max_workers, bool) or not isinstance(max_workers, int) or max_workers < 1
+        ):
+            raise ValueError(f"max_workers must be an int >= 1 for {executor}, got {max_workers!r}")
+        self.max_iter = max_iter
+        self.executor = executor
+        self.max_workers = None if executor == "serial" else max_workers
+
+    def optimize(
+        self, calculator: CalculatorProtocol, template: Molecule, path: ArrayLike
+    ) -> NEBResult:
+        """Relax the band ``path`` and climb to the saddle.
+
+        Args:
+            calculator: Evaluated once per image per iteration, on this executor.
+            template: Supplies everything but the coordinates; never modified.
+            path: Shape ``(K + 2, 3N)`` with K at least 1, finite, Angstrom. The first and last rows
+                are the end points; they are evaluated once and come back unchanged.
+
+        Returns:
+            The result. A calculator error does not raise: the result has
+            ``stop_reason == "calculator_error"`` and keeps the band and energies of the last fully
+            evaluated iteration.
+
+        Raises:
+            ValueError: ``path`` has the wrong shape or a non-finite value, or the process executor
+                cannot pickle the calculator and template.
+        """
+        x = np.array(path, dtype=np.float64)
+        n3 = 3 * template.n_atoms
+        if x.ndim != 2 or x.shape[0] < 3 or x.shape[1] != n3:
+            raise ValueError(f"path must have shape (K + 2, {n3}) with K >= 1, got {x.shape}")
+        if not np.all(np.isfinite(x)):
+            raise ValueError("path holds a non-finite value")
+        if self.executor == "process":
+            try:
+                pickle.dumps((calculator, template))
+            except Exception as exc:
+                raise ValueError(
+                    f"the process executor needs a picklable calculator and template: {exc}"
+                ) from exc
+
+        k = x.shape[0] - 2
+        pool: Executor | None = None
+        if self.executor == "thread":
+            pool = ThreadPoolExecutor(self.max_workers)
+        elif self.executor == "process":
+            pool = ProcessPoolExecutor(
+                self.max_workers, mp_context=multiprocessing.get_context("spawn")
+            )
+        try:
+            return self._run(calculator, template, x, k, pool)
+        finally:
+            if pool is not None:
+                pool.shutdown(wait=True)
+
+    @staticmethod
+    def _round(
+        pool: Executor | None,
+        calculator: CalculatorProtocol,
+        template: Molecule,
+        rows: Sequence[Vector],
+    ) -> list[tuple[float, Vector, int]]:
+        """Evaluate ``rows`` and return the outcomes in row order, or raise the first error."""
+        if pool is None:
+            return [_evaluate_image(calculator, template, row) for row in rows]
+        futures = [pool.submit(_evaluate_image, calculator, template, row) for row in rows]
+        return [future.result() for future in futures]
+
+    def _forces(
+        self,
+        x: Vector,
+        tau: Vector,
+        gradient: Vector,
+        climbing: int | None,
+    ) -> Vector:
+        """The force on every interior image (rows ``1..K``), shape ``(K, 3N)``."""
+        k = x.shape[0] - 2
+        force = np.zeros((k, x.shape[1]))
+        for i in range(1, k + 1):
+            g, t = gradient[i], tau[i - 1]
+            if i == climbing:
+                force[i - 1] = -g + 2.0 * float(g @ t) * t
+            else:
+                spring = self.k_spring * (
+                    float(np.linalg.norm(x[i + 1] - x[i])) - float(np.linalg.norm(x[i] - x[i - 1]))
+                )
+                force[i - 1] = -(g - float(g @ t) * t) + spring * t
+        return force
+
+    def _run(
+        self,
+        calculator: CalculatorProtocol,
+        template: Molecule,
+        x: Vector,
+        k: int,
+        pool: Executor | None,
+    ) -> NEBResult:
+        n3 = x.shape[1]
+        energy = np.full(k + 2, np.nan)
+        gradient = np.zeros_like(x)
+        # What the result reports: the last fully evaluated iteration.
+        rec_path = x.copy()
+        rec_energy = energy.copy()
+        tau = np.array([_unit(x[i + 1] - x[i - 1]) for i in range(1, k + 1)]).reshape(k, n3)
+        rec_tau = tau.copy()
+        climbing: int | None = None
+        started: int | None = None
+        perp: list[float] = []
+        n_grad = 0
+        n_iter = 0
+        stop = "max_iter"
+
+        velocity = np.zeros((k, n3))
+        dt = self.dt0
+        alpha = _FIRE_ALPHA0
+        n_positive = 0
+        try:
+            ends = self._round(pool, calculator, template, [x[0], x[k + 1]])
+            for row, (e, _, count) in zip((0, k + 1), ends, strict=True):
+                energy[row] = e
+                n_grad += count
+            rec_energy = energy.copy()
+            for it in range(self.max_iter):
+                outcomes = self._round(pool, calculator, template, list(x[1 : k + 1]))
+                for i, (e, g, count) in enumerate(outcomes, start=1):
+                    energy[i], gradient[i] = e, g
+                    n_grad += count
+                n_iter = it + 1
+                tau = np.array(
+                    [
+                        _neb_tangent(
+                            x[i - 1],
+                            x[i],
+                            x[i + 1],
+                            energy[i - 1],
+                            energy[i],
+                            energy[i + 1],
+                            tau[i - 1],
+                        )
+                        for i in range(1, k + 1)
+                    ]
+                ).reshape(k, n3)
+                s = max(
+                    float(
+                        np.linalg.norm(gradient[i] - float(gradient[i] @ tau[i - 1]) * tau[i - 1])
+                    )
+                    for i in range(1, k + 1)
+                )
+                perp.append(s)
+                if climbing is None and s < self.ci_switch_fperp:
+                    climbing = 1 + int(np.argmax(energy[1 : k + 1]))
+                    started = it
+                    velocity[:] = 0.0
+                    dt, alpha, n_positive = self.dt0, _FIRE_ALPHA0, 0
+                force = self._forces(x, tau, gradient, climbing)
+                rec_path, rec_energy, rec_tau = x.copy(), energy.copy(), tau.copy()
+                rec_climbing = climbing
+                if (
+                    climbing is not None
+                    and float(np.max(np.abs(force[climbing - 1]))) < self.fmax_ci
+                ):
+                    stop = "converged"
+                    break
+                if it + 1 == self.max_iter:
+                    break
+                power = float(np.sum(force * velocity))
+                if power > 0.0:
+                    n_positive += 1
+                    f_norm = float(np.linalg.norm(force))
+                    if f_norm > 0.0:
+                        velocity = (1.0 - alpha) * velocity + alpha * float(
+                            np.linalg.norm(velocity)
+                        ) * force / f_norm
+                    if n_positive > _FIRE_N_MIN:
+                        dt = min(dt * _FIRE_F_INC, self.dt_max)
+                        alpha *= _FIRE_F_ALPHA
+                else:
+                    n_positive = 0
+                    dt *= _FIRE_F_DEC
+                    velocity[:] = 0.0
+                    alpha = _FIRE_ALPHA0
+                velocity += dt * force
+                step = dt * velocity
+                for m in range(k):
+                    biggest = float(np.max(np.linalg.norm(step[m].reshape(-1, 3), axis=1)))
+                    if biggest > self.max_atom_step:
+                        step[m] *= self.max_atom_step / biggest
+                x[1 : k + 1] += step
+        except CalculatorError:
+            stop = "calculator_error"
+            rec_climbing = climbing if n_iter > 0 else None
+        else:
+            rec_climbing = climbing
+
+        interior = rec_energy[1 : k + 1]
+        if rec_climbing is not None:
+            tangent_row = rec_climbing
+        elif np.any(np.isfinite(interior)):
+            tangent_row = 1 + int(np.nanargmax(interior))
+        else:
+            tangent_row = 1 + k // 2
+        rec_path.setflags(write=False)
+        rec_energy.setflags(write=False)
+        tangent = rec_tau[tangent_row - 1].copy()
+        tangent.setflags(write=False)
+        return NEBResult(
+            converged=stop == "converged",
+            stop_reason=stop,
+            path=rec_path,
+            energies_eh=rec_energy,
+            climbing_index=rec_climbing,
+            tangent=tangent,
+            n_iter=n_iter,
+            n_grad_calls=n_grad,
+            max_perp_force=tuple(perp),
+            climb_started_at=started,
+        )
+
+
+def _idpp_diagnostics(seed: IDPPSeed) -> dict[str, Any]:
+    """The JSON-friendly record of how the seed was made."""
+    chosen = seed.band if seed.per_image is None else seed.per_image
+    return {
+        "method": seed.method,
+        "band_converged": bool(seed.band.converged),
+        "band_n_iter": int(seed.band.n_iter),
+        "band_fmax": float(seed.band.fmax),
+        "per_image_converged": None
+        if seed.per_image is None
+        else [bool(c) for c in seed.per_image.converged],
+        "perturbed_images": [int(i) for i in chosen.perturbed_images],
+        "max_adjacent_rmsd_ratio": float(seed.max_adjacent_rmsd_ratio),
+    }
+
+
+def find_ts_b1(
+    calculator: CalculatorProtocol,
+    template: Molecule,
+    x_r: ArrayLike,
+    x_p: ArrayLike,
+    *,
+    coords_factory: Callable[[], CoordinateSystem],
+    idpp: IDPPBandInterpolator | None = None,
+    idpp_fallback: IDPPInterpolator | None = None,
+    neb: ClimbingImageNEB | None = None,
+    prfo_kwargs: dict[str, Any] | None = None,
+    irc_mode: str = "frequencies",
+    masses: ArrayLike | None = None,
+    irc_fmax: float = FMAX_PHYSICAL,
+) -> TSResult:
+    """Find a transition state blind from two minima: IDPP seed, CI-NEB, P-RFO, IRC (B1).
+
+    The seed is ``idpp_seed`` (the band IDPP, or the per-image IDPP when the band does not
+    converge). The CI-NEB then runs on the real surface and its climbing image (else its
+    highest-energy interior image) starts an unchanged ``GeodesicPRFOOptimizer`` that follows the
+    band's tangent. If that converges, an unchanged ``IRCVerifier`` checks the saddle.
+
+    ``TSResult.converged`` is the P-RFO's flag. A B1 result is a verified transition state only when
+    ``converged and irc_verified``. A band that did not converge is still handed to the P-RFO, and
+    is recorded in ``diagnostics["neb"]``. A calculator error in the band returns the highest
+    interior image, ``converged=False`` and ``tier_used="none"``, with no P-RFO.
+
+    Args:
+        calculator: The calculator.
+        template: Supplies everything but the coordinates.
+        x_r: Reactant minimum, shape ``(3N,)``, Angstrom.
+        x_p: Product minimum of the same atoms in the same order.
+        coords_factory: Returns a fresh coordinate system for the P-RFO and each IRC side.
+        idpp: The band IDPP interpolator (``idpp_seed`` default when ``None``).
+        idpp_fallback: The per-image fallback (``idpp_seed`` default when ``None``).
+        neb: The CI-NEB (``ClimbingImageNEB()`` when ``None``).
+        prfo_kwargs: Extra arguments of ``GeodesicPRFOOptimizer``; not ``initial_mode`` or
+            ``coords``, which this function sets.
+        irc_mode: ``IRCVerifier`` mode.
+        masses: Atomic masses in amu, or ``None`` for the verifier's default.
+        irc_fmax: Gradient threshold of the IRC relaxations.
+
+    Returns:
+        One ``TSResult``, with ``diagnostics["idpp"]`` and ``diagnostics["neb"]``.
+
+    Raises:
+        ValueError: ``prfo_kwargs`` holds ``initial_mode`` or ``coords`` (raised before any
+            evaluation), or an argument of a composed class is out of range.
+    """
+    extra = dict(prfo_kwargs or {})
+    forbidden = sorted({"initial_mode", "coords"} & extra.keys())
+    if forbidden:
+        raise ValueError(f"prfo_kwargs must not set {forbidden}: find_ts_b1 sets them")
+    started = time.perf_counter()
+    runner = ClimbingImageNEB() if neb is None else neb
+    seed = idpp_seed(x_r, x_p, band=idpp, per_image=idpp_fallback)
+    band = runner.optimize(calculator, template, seed.path)
+    idpp_info = _idpp_diagnostics(seed)
+
+    interior = band.energies_eh[1:-1]
+    if band.climbing_index is not None:
+        row = band.climbing_index
+    elif np.any(np.isfinite(interior)):
+        row = 1 + int(np.nanargmax(interior))
+    else:
+        row = 1 + (band.path.shape[0] - 2) // 2
+    x0 = np.array(band.path[row], dtype=np.float64)
+    neb_info: dict[str, Any] = {
+        "converged": bool(band.converged),
+        "stop_reason": band.stop_reason,
+        "n_iter": int(band.n_iter),
+        "n_grad_calls": int(band.n_grad_calls),
+        "climbing_index": band.climbing_index,
+        "climb_started_at": band.climb_started_at,
+        "max_perp_force": [float(v) for v in band.max_perp_force],
+        "energies_eh": [float(v) for v in band.energies_eh],
+        "climbing_coords": [float(v) for v in x0],
+    }
+
+    if band.stop_reason == "calculator_error":
+        return TSResult(
+            converged=False,
+            method_used="idpp_ci_neb_prfo",
+            tier_used="none",
+            ts_molecule=template.with_coordinates(x0),
+            energy_ha=float(band.energies_eh[row]),
+            imaginary_freq_cm1=None,
+            irc_verified=False,
+            n_grad_calls=band.n_grad_calls,
+            n_hess_calls=0,
+            wall_time_sec=time.perf_counter() - started,
+            diagnostics={"stop_reason": "calculator_error", "idpp": idpp_info, "neb": neb_info},
+        )
+
+    prfo = GeodesicPRFOOptimizer(coords_factory(), initial_mode=band.tangent, **extra).optimize(
+        Objective(calculator, template), x0
+    )
+    result = prfo
+    if prfo.converged:
+        ts_x = prfo.ts_molecule.coords_array().ravel()
+        report = IRCVerifier(
+            lambda: GeodesicMinimizer(coords_factory(), fmax=irc_fmax),
+            mode=irc_mode,
+            masses=masses,
+        ).verify(Objective(calculator, template), ts_x)
+        result = IRCVerifier.attach(prfo, report)
+    return result.model_copy(
+        update={
+            "method_used": "idpp_ci_neb_prfo",
+            "n_grad_calls": band.n_grad_calls + prfo.n_grad_calls,
+            "n_hess_calls": prfo.n_hess_calls,
+            "wall_time_sec": time.perf_counter() - started,
+            "diagnostics": {**result.diagnostics, "idpp": idpp_info, "neb": neb_info},
+        }
     )

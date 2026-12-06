@@ -10,7 +10,7 @@ intent: "Add ClimbingImageNEB (improved tangent, FIRE, 2-norm climbing switch, w
 depends_on: [OPR.0.4.0.1, OPR.0.4.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/neb_idpp.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_ci_neb.py, tests/unit/test_ac3_b1_leps.py, tests/unit/test_package.py]
@@ -221,12 +221,12 @@ Questions to reach 10: none that gate this slice.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Constants, `_evaluate_image`, `ClimbingImageNEB` (tangent, forces, switch, FIRE, executors,
+- [x] Constants, `_evaluate_image`, `ClimbingImageNEB` (tangent, forces, switch, FIRE, executors,
   pool lifetime) and `NEBResult`.
-- [ ] `find_ts_b1` and its docstring.
-- [ ] Exports in `opt/__init__.py`.
-- [ ] `tests/unit/test_ci_neb.py` (a)–(g), and `tests/unit/test_ac3_b1_leps.py`.
-- [ ] Run the oracle, and report the new tests' time (the mission budget is ≤ 30 s for all of
+- [x] `find_ts_b1` and its docstring.
+- [x] Exports in `opt/__init__.py`.
+- [x] `tests/unit/test_ci_neb.py` (a)–(g), and `tests/unit/test_ac3_b1_leps.py`.
+- [x] Run the oracle, and report the new tests' time (the mission budget is ≤ 30 s for all of
   v0.4.0's tests).
 
 ## 4. The Negative Space (Constraints)
