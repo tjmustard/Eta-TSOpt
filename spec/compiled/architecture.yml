@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -63,8 +63,10 @@ nodes:
     uv.lock, .python-version, py.typed; pyproject.toml also holds the [tool.eta-tsopt.licence-gate]
     tables that licence_gate reads, [tool.mypy] files covers src/eta_tsopt and tools,
     and [tool.pytest.ini_options] registers the acceptance_xtb marker for AC1), README,
-    the unit tests with the ase session guard, and the hand-written eta-contract fixture
-    under tests/data/eta_contract/.
+    the unit tests and tests/unit/conftest.py (the ase session guard, plus the opt-in
+    no_network fixture of OPR.0.5.0.1, which patches socket.socket.connect and socket.create_connection
+    to raise RuntimeError; not autouse, v0.5.0 modules opt in via pytestmark), and
+    the hand-written eta-contract fixture under tests/data/eta_contract/.
   inputs: []
   outputs: []
   edges:
@@ -77,12 +79,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: patched description
 - id: licence_gate
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
@@ -121,12 +123,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -186,12 +188,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T21:11:14+00:00'
-    reviewed_by: audit:OPR.0.4.0.4
-    summary: patched description
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
+    summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -252,12 +254,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T21:11:14+00:00'
-    reviewed_by: audit:OPR.0.4.0.4
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -321,12 +323,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T04:12:48+00:00'
-    reviewed_by: audit:OPR.0.3.0.4
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -384,12 +386,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T21:11:14+00:00'
-    reviewed_by: audit:OPR.0.4.0.4
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -466,12 +468,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T21:17:11+00:00'
-    reviewed_by: audit:OPR.0.4.0.5
-    summary: patched description
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
+    summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -544,12 +546,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T21:11:14+00:00'
-    reviewed_by: audit:OPR.0.4.0.4
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: needs_review
+  status: clean
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -621,22 +623,38 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.1
   review:
-    reviewed_at: '2026-12-06T21:17:11+00:00'
-    reviewed_by: audit:OPR.0.4.0.5
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: dirty
-  description: ''
+  status: clean
+  description: >-
+    Motif-indexed TS prior package (eta_tsopt.library), slice OPR.0.5.0.1. schema.py
+    holds data contracts only and never builds, averages or defaults a value. Constants
+    TABLE_SCHEMA 'eta_tsopt.motif_priors/1', PROVENANCE_SCHEMES (lit, mined, approved,
+    synthetic), LOOKUP_LEVELS (1, 2, 3), MIN_SHIPPED_MINED_SAMPLES 10 (a stated rule).
+    parse_key/ParsedKey: bond '{A}--{action}:{ring}--{B}' (A <= B as strings enforced),
+    angle of 3 and dihedral of 4 descriptors '{elem}_{hyb}_cn{cn}' (reversal canonical
+    order NOT enforced); without_ring() (bonds) and element_cn() (keeps action). parse_provenance:
+    one JSON object per record with per-scheme required fields (lit doi/url/locator/read_from/quote/unit/theory/licence/capture/sha256/retrieved,
+    optional note; mined dataset_doi/paper_doi/licence/sha256/miner/command/n/ts_kind/theory/bounds/slope;
+    approved by=='TJ'/40-hex commit/qitem- row; synthetic note), unknown fields rejected.
+    MotifEntry: pydantic frozen extra=forbid, finite floats, iqr >= 0, sample_count
+    >= 1, non-empty provenance, bounds bracket median, key kind == primitive_kind.
+    MotifTable: immutable, entries sorted by key, gaps {key,kind,reason} sorted; load/dump/to_json
+    byte-deterministic (sort_keys, indent 1, LF); shipped load refuses duplicates,
+    synthetic records, approved without an approved record, mined n != sample_count,
+    mined below the floor, lit median != quote (1e-9, degree->rad), lit sample_count
+    != 1 or iqr != 0, lit bounds; synthetic load accepts synthetic records and skips
+    only the floor. lookup(key, max_level=3, require_approved=False) -> LookupResult
+    over level 1 exact, 2 ring ignored (bonds), 3 element+cn same kind; ambiguous
+    levels recorded and skipped.
   inputs: []
   outputs: []
   edges:
     depends_on:
     - core_contract
-    - coordinates
-    - minimizer
-    - saddle_search
-    - probe
     implements: []
     member_of:
     - eta_tsopt
@@ -647,3 +665,7 @@ nodes:
   - tests/unit/test_motif_lookup.py
   provenance:
     last_slice: OPR.0.5.0.1
+  review:
+    reviewed_at: '2026-12-06T23:02:58+00:00'
+    reviewed_by: audit:OPR.0.5.0.1
+    summary: patched description, edges.depends_on, edges.implements, edges.member_of

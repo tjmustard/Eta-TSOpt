@@ -2,7 +2,7 @@
 id: OPR.0.5.0.1
 slice: 01-motif-schema
 mission: release-0.5.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Create src/eta_tsopt/library/schema.py with MotifEntry (TJ's schema, op
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/schema.py, tests/unit/conftest.py, tests/unit/test_motif_schema.py, tests/unit/test_motif_lookup.py]

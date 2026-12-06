@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: 946 unit passed (exit 0) incl. F3 level-2 and level-3 pin tests; ruff/format/mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
