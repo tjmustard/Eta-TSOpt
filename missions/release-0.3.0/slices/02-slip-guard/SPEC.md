@@ -10,7 +10,7 @@ intent: "Add the relaxed-mode rotamer-slip guard (Kabsch on active atoms with an
 depends_on: [OPR.0.3.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: probe
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n_slip.py, tests/unit/probe_surfaces.py]
@@ -59,9 +59,10 @@ the seed). Questions to reach 10: none.
    - **The RMSD.** `slip_rmsd_between(a, b)` aligns a onto b with a proper Kabsch rotation (det +1,
      a reflection fixed by flipping the last singular vector) fitted on the fit set, both centred on
      the fit set's centroid. It returns the RMSD over the heavy spectators, which are not refitted.
-   - **Fallback.** The fit set is the active atoms, unless there are fewer than 3 of them, or the
-     smallest singular value of their centred coordinates at x0 is < 1e-6 Å (collinear). Then it is
-     all atoms. `diagnostics["slip_alignment"]` is `"active_atoms"` or `"all_atoms"`.
+   - **Fallback.** The fit set is the active atoms, unless there are fewer than 3 of them, or they
+     are collinear (rank ≤ 1): the second-largest singular value of their centred coordinates at x0
+     is < 1e-6 Å. Then it is all atoms. A planar, non-collinear active set (any count ≥ 3) keeps the
+     active-atom fit (replan R1). `diagnostics["slip_alignment"]` is `"active_atoms"` or `"all_atoms"`.
    - **No heavy spectators.** The RMSD is 0.0, and `slip_alignment` is `"no_heavy_spectators"`.
    - **Rigid mode:** `"not_applicable"`, with no guard.
    - **Unit tests.**
@@ -112,6 +113,10 @@ the seed). Questions to reach 10: none.
      `slip_counts == (0, 0)`.
    - (c) A 4-atom heavy test (the chain's first four atoms, or a C₄ variant of the chain surface)
      with a single active bond (2 active atoms) gives `"all_atoms"`.
+   - (d) The collinearity rule (replan R1), with at least one heavy spectator so the fit set
+     decides `slip_alignment`: 4 coplanar, non-collinear active atoms (a 1.5 Å square in the xy
+     plane; smallest singular value 0) give `"active_atoms"`, and 3 active atoms on a line (x = 0,
+     1.5, 3.0 Å) give `"all_atoms"`. It may call the module's fit-set rule directly.
 5. **US-008 addition.** `rotamer_slip_unresolved` joins the stop reasons already exported by
    slice 01.
 

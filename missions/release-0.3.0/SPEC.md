@@ -126,6 +126,12 @@ All 10 are **resolved**. None is accepted as a standing risk, and none is out of
 | F9 | low | **Resolved.** <br>• The jump is rescaled by `0.15 / disp` at most `MAX_JUMP_RESCALES = 5` times. If it is still above 0.15 Å × (1 + 1e-9), `run()` returns outcome `jump_failed` with no P-RFO. <br>• `initial_mode = pinv(B_A(x_jump)) · v_min`, from a fresh `GeodesicInternals` built at the jump point. | §5.7, US-009 |
 | F10 | low | **Resolved.** <br>• `pre_relax=True` is labelled a [resolve] choice: the active-row projection equals λ only at a constrained minimum. <br>• The `process` executor uses the `spawn` context. <br>• `acceptance_xtb` is registered. <br>• US-003's stop on one unconverged relaxation is labelled (ADR-0008, ADR-0019). | §5.3, §5.10 |
 
+### 2.4 Replan log
+
+| R | Date | Change | Why |
+|---|---|---|---|
+| R1 | 2026-12-06 | Slice 02-slip-guard (OPR.0.3.0.2), US-005 "Fallback" and §5.5: collinear means rank ≤ 1. The fit set falls back to all atoms when there are fewer than 3 active atoms, or when the **second-largest** singular value of the active atoms' centred coordinates at x0 is < 1e-6 Å (was: the smallest). Planar, non-collinear active sets of any size ≥ 3 keep the active-atom Kabsch fit, which is well defined for a proper rotation. One proof case added (slice 02 mini-requirement 4d: a planar 4-atom active set keeps `"active_atoms"`, a collinear 3-atom set gives `"all_atoms"`). No pin or tolerance changes; slice 01 (audited) and slices 03–04 unchanged. | Builder question (row qitem-20261206015511-c3d944591f317325): three centred points always lie in a plane, so the smallest singular value is 0 for any 3 atoms (AC3's start: [1.732, 0.707, 0.0]). Read literally, every 3-atom active set fell back and AC3's `slip_alignment == "active_atoms"` could not pass. The spec's own word "(collinear)" is the intent. The lead's ruling A (row qitem-20261206015547-37e39e89; mechanical, not scope). A spec defect found in execute; slice 02 was not stopped. |
+
 ## 3. Scope
 
 ### 3.1 In scope
@@ -272,8 +278,8 @@ probe/subspace_2n.py   constants, ProbeTask, ProbeResult, ProbeRun, Subspace2NPr
   - Heavy: Z > 1, taken from the symbols.
 - **Fit.** A proper Kabsch rotation (det +1) on the active atoms, centred on their centroid. The
   RMSD is over the heavy spectators, which are not refitted.
-- **Fallback.** With fewer than 3 active atoms, or collinear ones (the smallest singular value of
-  the centred active coordinates is < 1e-6 Å), the fit uses all atoms, and
+- **Fallback.** With fewer than 3 active atoms, or collinear ones (rank ≤ 1: the second-largest
+  singular value of the centred active coordinates at x0 is < 1e-6 Å), the fit uses all atoms, and
   `diagnostics["slip_alignment"]="all_atoms"`. Otherwise it is `"active_atoms"`.
 - **No heavy spectators.** The RMSD is 0, the guard passes, and `slip_alignment` is
   `"no_heavy_spectators"`.
