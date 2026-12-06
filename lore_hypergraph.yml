@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 27
+  ADR: 35
   STORY: 8
   CANON: 0
 nodes:
@@ -1396,3 +1396,337 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.2
+- id: ADR-0028
+  type: decision
+  title: 'B0 owns its loop beside the P-RFO: Cartesian finite-difference HVP (Q3-A)
+    and a projected-replacement model on a Bofill Cartesian Hessian'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0028-b0-owns-its-loop-beside-the-p-rfo-cartesian-finite-differenc.md
+  content_sha256: 6ee067198a6865999ec9b53100d942df495585942e1edb8933c269c5ed8ec800
+  anchors:
+    components:
+    - saddle_search
+    - minimizer
+    - coordinates
+    files:
+    - src/eta_tsopt/opt/prfo.py
+    - src/eta_tsopt/opt/minimize.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/lanczos.py
+  relates_to:
+  - ADR-0007
+  - ADR-0013
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:45+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:45+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0029
+  type: decision
+  title: 'B0 verdicts: converged needs a negative lowest Ritz value, a negative second
+    Ritz value stops higher_order_saddle, Lanczos-sign guard with full rollback'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0029-b0-verdicts-converged-needs-a-negative-lowest-ritz-value-a-n.md
+  content_sha256: 10ecd1cd8162eea9da417dd7123e4312b17bd115c6ccd33e0894c0380a7e366d
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/lanczos.py
+  relates_to:
+  - ADR-0016
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:49+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:49+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0030
+  type: decision
+  title: Per-method stop-reason constants (LANCZOS_STOP_REASONS, NEB_STOP_REASONS)
+    extend ADR-0008
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0030-per-method-stop-reason-constants-lanczos-stop-reasons-neb-st.md
+  content_sha256: 05441d60e934ad494171ed03b5b37de4031af437a357157f3aba1a44ec0ed9bb
+  anchors:
+    components:
+    - saddle_search
+    - minimizer
+    files:
+    - src/eta_tsopt/opt/minimize.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/lanczos.py
+    - src/eta_tsopt/opt/neb_idpp.py
+  relates_to:
+  - ADR-0008
+  - ADR-0015
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:51+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:51+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0031
+  type: decision
+  title: IDPP minimised independently per image by L-BFGS-B (handoff), not the paper
+    band; continuity reported and bounded
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0031-idpp-minimised-independently-per-image-by-l-bfgs-b-handoff-n.md
+  content_sha256: a2607cf4d19b85202fc5436fbf841ba19201130ec919a201373a9d372bf8640b
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/neb_idpp.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:52+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:52+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0032
+  type: decision
+  title: 'CI-NEB mechanics: Cartesian images, improved tangent, FIRE, per-image 2-norm
+    climbing switch, worker-built objectives, one pool per run'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0032-ci-neb-mechanics-cartesian-images-improved-tangent-fire-per.md
+  content_sha256: 11f20aad866849eac4b53cd9790c52604d4b2907c462c7ecd142172aa6cdf4f7
+  anchors:
+    components:
+    - saddle_search
+    - probe
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/neb_idpp.py
+  relates_to:
+  - ADR-0024
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:54+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0033
+  type: decision
+  title: B1 hands the climbing image to the unchanged P-RFO and IRC; verified TS =
+    converged and irc_verified; AC3 asserts band convergence; P-RFO collinear weakness
+    out of scope
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0033-b1-hands-the-climbing-image-to-the-unchanged-p-rfo-and-irc-v.md
+  content_sha256: 5879c33f2923ace43e793f71cad3a30dd7f7b8408743cd149f82b501cdaad599
+  anchors:
+    components:
+    - saddle_search
+    files:
+    - src/eta_tsopt/opt/prfo.py
+    - src/eta_tsopt/opt/irc.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/opt/neb_idpp.py
+  relates_to:
+  - ADR-0009
+  - ADR-0011
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:56+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0034
+  type: decision
+  title: AC2 Diels-Alder fixture generated in-repo by a seeded RDKit script, swapped
+    C3 hydrogens (Q2-A)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0034-ac2-diels-alder-fixture-generated-in-repo-by-a-seeded-rdkit.md
+  content_sha256: f91c2bb351c86c241700d8c9a71de217348325cbd03484c710db319954f1f86c
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/data/diels_alder/**
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:57+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:57+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0
+- id: ADR-0035
+  type: decision
+  title: v0.4.0 ACs are light unit tests; AC1 Q1-A with fixed seeds and a 200-per-saddle
+    calibration; release gate in mission 5.11
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0035-v0-4-0-acs-are-light-unit-tests-ac1-q1-a-with-fixed-seeds-an.md
+  content_sha256: 3348c46aea53acecd77c8caead32b996e7da5c28d17b559091a4800f3fee45fd
+  anchors:
+    components:
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/unit/test_ac1_lanczos_mb.py
+    - tests/unit/test_ac2_idpp_diels_alder.py
+    - tests/unit/test_ac3_b1_leps.py
+  relates_to:
+  - ADR-0004
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:08:59+00:00'
+    source: OPR.0.4.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:08:59+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.4.0

@@ -1,0 +1,289 @@
+---
+id: OPR.0.4.0.4
+slice: 04-b0-lanczos
+mission: release-0.4.0
+status: active
+stage: wip
+verified: "2026-12-06 against scaffold (hyper_scope slice create)"
+created: "2026-12-06"
+intent: "Create lanczos.py with lanczos_lowest and GeodesicLanczosRFO (B0): Hessian-free Lanczos lowest pair from Cartesian finite-difference HVPs (Q3-A), projected-replacement model, P-RFO step, honest verdicts and a Lanczos-sign guard with rollback, proven by Lanczos, HVP, bath and verdict tests."
+depends_on: [OPR.0.4.0.3]
+hacf_schema: 1
+hacf_type: MiniPRD
+hacf_status: compiled
+node_id: saddle_search
+parent: eta_tsopt
+hacf_touches: [src/eta_tsopt/opt/lanczos.py, src/eta_tsopt/opt/__init__.py, tests/unit/test_lanczos.py, tests/unit/test_lanczos_rfo.py, tests/unit/test_package.py]
+hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
+lore_refs: []
+hacf_legacy_source: null
+hacf_legacy_order: null
+---
+
+# MiniPRD: B0: `lanczos_lowest` and `GeodesicLanczosRFO`
+
+## Intent
+
+Create `src/eta_tsopt/opt/lanczos.py` with two public pieces:
+- **`lanczos_lowest`.** Lanczos with full reorthogonalisation on a matrix-vector callable.
+- **`GeodesicLanczosRFO` (B0).** At each macro-step it estimates the lowest eigenpair of the
+  reduced internal Hessian from finite-difference Hessian-vector products (two gradient calls each,
+  never a Hessian). It splices that pair into a Bofill-updated model by projected replacement, and
+  takes the P-RFO partitioned step along it under the P-RFO's trust rule.
+
+B0 returns honest verdicts (`converged`, `not_a_saddle`, `higher_order_saddle`) and a
+Lanczos-sign guard with full rollback. It is proven by Lanczos unit tests, HVP accuracy, a
+21-dimensional bath and the verdict surfaces.
+
+**Ledger node:** `saddle_search`. The new file is unmapped until the audit's reconcile. The design
+annex is `missions/release-0.4.0/SPEC.md` §5.3 and §5.4. Everything needed is restated here.
+
+**Open question (Q3, row `qitem-20261206193733-a8c9515fea2648e0`).** The HVP is compiled on Q3-A
+(a Cartesian displacement). If TJ answers B or C, only this slice's HVP function and requirement 3
+replan. The Lanczos, the model, the loop and the verdicts stand.
+
+## 1. The Confidence Mandate
+
+**Score: 9/10.** This exact algorithm was prototyped (`~/.hacf/ts-hacf/drafts/release-0.4.0/proto/p3_b0.py`,
+`EVIDENCE.md` P3):
+- **Müller-Brown,** 200 starts per saddle: 165/200 and 198/200 reach a saddle, 0 elsewhere, 0
+  Hessian calls.
+- **The MB + bath surface of requirement 9** (n = 21): 6 of 6 runs converged in 21–48 steps, at
+  3.3–3.6 gradient calls per step, with 0 rejections.
+
+**What holds it below 10.**
+- Q3 is OPEN (compiled on A).
+- The prototype is not the shipped code.
+- The index-2 and bowl verdict tests were not prototyped; they follow from the definitions.
+
+Questions to reach 10: Q3 (already on its row).
+
+## Mini-requirements
+
+1. **The constants** (`Final`):
+   - `HVP_EPSILON = 1e-4` (Å, Cartesian);
+   - `MAX_LANCZOS = 6`;
+   - `LANCZOS_TOL_REL = 1e-2`;
+   - `LANCZOS_TOL_ABS = 1e-4` (Eh per (weighted internal unit)²);
+   - `MAX_CONSECUTIVE_REJECTIONS = 8`;
+   - `LANCZOS_STOP_REASONS = ("converged", "not_a_saddle", "higher_order_saddle", "index_lost",
+     "max_steps", "min_trust_radius", "calculator_error", "coordinate_error")`.
+2. **`lanczos_lowest(matvec, v0, *, max_iter, tol_abs=LANCZOS_TOL_ABS, tol_rel=LANCZOS_TOL_REL)
+   -> LanczosResult`** (Lanczos 1950; Paige 1972).
+   - **Inputs.** `matvec` maps a `(n,)` array to a `(n,)` array and is assumed symmetric. `v0` is
+     `(n,)`, finite and non-zero, else `ValueError`. `max_iter` is an int ≥ 1, else `ValueError`.
+   - **The loop.** q₁ = v0/‖v0‖. Each product orthogonalises against all previous q by classical
+     Gram-Schmidt applied twice, and builds T_k.
+     - **The Ritz pair.** θ = `eigh(T_k)` ascending, v = Q_k s₁, residual = β_k·|s₁[k − 1]|.
+     - **Converged** when the residual ≤ tol_rel·|θ₁| + tol_abs, or on breakdown
+       (β_k ≤ 1e-12·max(1, max|T_k|)), or when k = n.
+     - **Unconverged** at k = `max_iter`.
+   - **`LanczosResult`** (frozen):
+     - `theta1`, `vector` (unit, read-only);
+     - `theta2` (θ₂, or `nan` when k = 1), `residual`;
+     - `n_iter`, `n_matvec` (= n_iter), `converged`.
+3. **The HVP (Q3-A)**, a private function in `lanczos.py`, at a built point x.
+   - **The basis.** `basis = reduced_basis(coords, x)`, U_r = `basis.u_r`, T = `basis.b_pinv` @ U_r.
+   - **The curvature term** C_r = U_rᵀ `coords.hessian_to_internal(x, np.zeros((3N, 3N)), g)` U_r,
+     once per macro-step. This is the public API only.
+   - **The product.** For u: d = T u, h = ‖d‖, d̂ = d/h;
+     A u = U_rᵀ `basis.b_pinv`ᵀ [(g(x + ε d̂) − g(x − ε d̂))·h/(2ε)] + C_r u.
+     - The gradients come from `objective.at(·)`, never with `hessian=True`.
+     - ε = the constructor's `hvp_epsilon`.
+     - **Cost:** exactly 2 gradient calls per product.
+4. **`GeodesicLanczosRFO(coords, *, trust_radius=TRUST_RADIUS_MAX, fmax=FMAX_PHYSICAL,
+   max_steps=200, max_lanczos=MAX_LANCZOS, hvp_epsilon=HVP_EPSILON,
+   lanczos_tol_abs=LANCZOS_TOL_ABS, seed=0)`.**
+   - **Validation.** `trust_radius` must be in (0, 0.15]; the other numbers positive and finite;
+     the integers ≥ 1. Otherwise `ValueError`.
+   - **`.optimize(objective, x0) -> TSResult`.** x0 must be `(3N,)` and finite, else `ValueError`.
+     It never modifies x0.
+5. **The loop** (`missions/release-0.4.0/SPEC.md` §5.3, §5.4).
+   1. **Start.** `objective.at(x0)` (E, g); H_x = I(3N); R = `trust_radius`; `rng =
+      np.random.default_rng(seed)`; no carried mode.
+   2. **At each point x.**
+      - **Setup.** `coords.build(x)`; the basis; g_r = U_rᵀ b⁺ᵀ g;
+        `gmax = max|basis.b.T @ (U_r @ g_r)|`; C_r.
+      - **The start vector** is the carried mode's Cartesian image c, as U_rᵀ (basis.b @ c),
+        normalised, if one exists with that norm ≥ 1e-8. Otherwise `rng.standard_normal(rank)`.
+      - **Lanczos.** `lanczos_lowest` with `max_iter = rank if gmax ≤ fmax else max_lanczos`, and
+        `tol_abs = lanczos_tol_abs`.
+   3. **The guard (F10).** It fires if the previous accepted step left from an origin with θ₁ < 0,
+      and this point's estimate is converged with θ₁ ≥ 0.
+      - **Rollback.** Restore the origin's x, E, g, H_x (the matrix before that step's Bofill
+        update) and carried mode.
+      - **Shrink.** R = min(R, step length)/2.
+      - **Count.** `n_rejected += 1`, `n_steps += 1`, consecutive += 1.
+      - **Then.**
+        - stop `min_trust_radius` if R < `TRUST_RADIUS_MIN`;
+        - stop `index_lost` if consecutive ≥ `MAX_CONSECUTIVE_REJECTIONS`;
+        - stop `max_steps` if n_steps ≥ `max_steps`;
+        - otherwise re-plan from the origin, reusing its stored Lanczos result. No new products
+          are spent at the origin.
+   4. **Verdict at gmax ≤ fmax.**
+      - `higher_order_saddle` if θ₂ < 0;
+      - `converged` if θ₁ < 0;
+      - `not_a_saddle` if the estimate is converged and θ₁ ≥ 0.
+      - (At gmax ≤ fmax, Lanczos runs to `rank`, so it is converged.)
+      - Stop `max_steps` if n_steps ≥ `max_steps`.
+   5. **The step.**
+      - **The model.** H_r = sym(U_rᵀ `hessian_to_internal(x, H_x, g)` U_r); P = I − v vᵀ;
+        H_r′ = P H_r P + θ₁ v vᵀ.
+      - **The mode.** (values, vectors) = `eigh(H_r′)`; `followed` = argmax |vectorsᵀ v|.
+      - **The partitioned step.** s = `_prfo_step(values, vectors, g_r, followed)`, imported from
+        `eta_tsopt.opt.prfo` unchanged.
+      - **Trust.** L = ‖T s‖. If L > R, then s ← s·R/L and L = R.
+      - **The prediction.** predicted = g_r·s + ½ sᵀH_r′s.
+      - **The move.** `moved = coords.step_cartesian(x, (U_r @ s) / coords.weights)`; count
+        `backtransform_fallbacks` when `moved.converged` is False. Then `objective.at(moved.x)`
+        and `n_steps += 1`.
+      - **The ratio rule** (if |predicted| > 1e-12): ratio = ΔE/predicted. Halve R if
+        ratio ∉ [0.25, 1.75]; R = min(2R, 0.15) if ratio ∈ [0.75, 1.25].
+      - **Record the origin:** x, E, g, H_x (before the update), θ₁, the Lanczos result, and L.
+        Carry the mode c = T v / ‖T v‖.
+      - **Update.** H_x ← `bofill_update(H_x, x_new − x, g_new − g)`; consecutive = 0 on an
+        accepted point.
+   6. **Failures.** `CalculatorError` gives `calculator_error`, and `CoordinateError` gives
+      `coordinate_error` (with the message in `diagnostics["error"]`). The result carries the last
+      point whose evaluation and coordinates both succeeded.
+6. **The result.** `TSResult`:
+   - `converged = stop_reason == "converged"`, `method_used="lanczos_rfo"`, `tier_used="none"`;
+   - `ts_molecule`, `energy_ha` at the last good point;
+   - `imaginary_freq_cm1=None`, `irc_verified=False`;
+   - the counts as deltas of the objective's counters;
+   - **`diagnostics`:**
+     - `base_diagnostics(…, n_hessian_refreshes=0, …)`;
+     - the per-step lists `lambda_min`, `lambda_2` (nan → `float("nan")`), `lanczos_iterations`,
+       `lanczos_converged`, `lanczos_residual`, `n_hvp_gradient_calls`, `mode_overlap`
+       (|c_k·c_{k−1}|) and `min_singular_value`;
+     - `n_rejected`, `initial_hessian="model"`, `hvp_epsilon`, `seed`;
+     - `error` when set.
+
+   **The docstring** says `converged=True` proves at least one negative curvature direction, not
+   exactly one: a proven index ≥ 2 stops `higher_order_saddle`, and the index is verified by
+   `IRCVerifier.attach`. A `mode_overlap` jump at a degenerate λ_min is expected.
+7. **Exports** (`opt/__init__.py`, `__all__`): `GeodesicLanczosRFO`, `LanczosResult`,
+   `lanczos_lowest`, `LANCZOS_STOP_REASONS`.
+8. **Lanczos tests** (`tests/unit/test_lanczos.py`):
+   - (a) **Full dimension.** Seeded random symmetric A (n = 5, 12, 30) with a gap ≥ 0.1 at the
+     bottom; at `max_iter = n`, θ₁ = `eigvalsh(A)[0]` to 1e-8, |v·v_exact| > 1 − 1e-8, and
+     `converged`.
+   - (b) **Breakdown.** v0 = the exact lowest eigenvector gives `n_iter == 1`, `converged`,
+     residual ≤ 1e-10, θ₂ nan.
+   - (c) **Degenerate.** diag(−1, −1, 2, 3) from a generic v0: θ₁ = −1 to 1e-10, and v lies in
+     span(e₁, e₂).
+   - (d) **Partial.** n = 30, `max_iter = 4`: θ₁ ≥ λ₁ − 1e-12 and θ₂ ≥ λ₂ − 1e-12 (Ritz upper
+     bounds).
+   - (e) **Errors.** A zero v0, a nan v0, a wrong shape, and `max_iter = 0` raise `ValueError`.
+9. **B0 tests** (`tests/unit/test_lanczos_rfo.py`; every calculator here raises `RuntimeError` on
+   `hessian=True`, wrapped where it is an existing one).
+   - (a) **US-002 HVP.**
+     - **LEPS:** `GeodesicInternals(["H"]*3)` at the bent AC5 start (`test_ac5_leps.START`'s
+       coordinates).
+     - **MB:** `CartesianCoordinates(1, project_rigid=False)` at (−0.5, 1.0, 0).
+     - For three seeded unit u, A u matches U_rᵀ `hessian_to_internal(x, H_exact, g)` U_r u to 1e-5
+       relative. H_exact comes from the plain analytic calculator, outside B0.
+     - Exactly 2 gradient calls per product.
+   - (b) **F2.** At one macro-step's state (exposed by a small private helper, or reconstructed
+     in the test from the same formulas), v is an eigenvector of H_r′ with eigenvalue θ₁:
+     ‖H_r′v − θ₁v‖ ≤ 1e-10.
+   - (c) **F1 bath** (`missions/release-0.4.0/SPEC.md` §5.8). A test-local 7-atom calculator.
+     - **Energy.** E = MB(x₀, y₀) + 500 z₀² + ½ yᵀK y + (c·y)(x₀² + y₀²), where y is the other 18
+       components.
+     - **Constants.** `rng = np.random.default_rng(0)`; A = rng.standard_normal((18, 18));
+       K = AAᵀ/18 + 0.5 I; c = 0.05·rng.standard_normal(18).
+     - **The runs.** Starts from `default_rng(2)`: 4 runs, alternating `MB_SADDLES[k % 2]`, x₀ and
+       y₀ each + 0.05·N(0,1), z₀ = 0, the bath 0.05·N(0,1). Use
+       `CartesianCoordinates(7, project_rigid=False)` and `fmax=FMAX_SURFACE`.
+     - **Assert for each run:**
+       - `converged`;
+       - (x₀, y₀) within 1e-3 of an MB saddle;
+       - `n_hess_calls == 0`;
+       - `min(lanczos_iterations) < 21`;
+       - `n_grad_calls ≤ (2·MAX_LANCZOS + 1)·n_steps + 2·21 + 1`.
+   - (d) **US-004 bowl.** One atom, E = x² + y² + z², from the origin: `stop_reason ==
+     "not_a_saddle"`, `converged` False, `n_steps == 0`.
+   - (e) **F3 index 2.** One atom, E = −x² − 2y² + 5z², from the origin: `stop_reason ==
+     "higher_order_saddle"`, `converged` False, `lambda_2[-1] < 0`.
+     - **The eigenvalues must be distinct.** With a degenerate pair (−x² − y²), Krylov sees one
+       copy, θ₂ = 10, and B0 would report `converged`. That is the documented limit (docstring),
+       and a second, separate test pins it: E = −x² − y² + 5z² from the origin gives `converged`
+       True and `lambda_2[-1] > 0`.
+   - (f) **F10 rollback.** A guard is forced by monkeypatching `lanczos_lowest`, after a first
+     negative estimate, to return a converged non-negative θ₁ once. Assert:
+     - `n_rejected == 1`;
+     - the run continues from the origin's x;
+     - the next planned step's model equals the origin's (H_x restored; check through a spy on
+       `bofill_update` call arguments, or on the step taken);
+     - R halved below the rejected step length.
+
+     A forced always-non-negative result after a negative origin gives `index_lost` after 8
+     rejections.
+   - (g) **Failures.** A calculator raising `CalculatorRunError` on its 5th call gives
+     `calculator_error` with a finite last-good point. A `CoordinateError` (monkeypatched
+     `step_cartesian`) gives `coordinate_error`.
+   - (h) **Vocabulary.** Every result in (c)–(g) has `diagnostics["stop_reason"] in
+     LANCZOS_STOP_REASONS`.
+   - (i) **Determinism.** Two runs with `seed=0` give equal results. Validation errors raise
+     `ValueError`.
+
+## 3. Implementation Plan (Task List)
+
+- [ ] `lanczos.py`: the docstring (Lanczos 1950, Paige 1972, Baker 1986, Bofill 1994), constants,
+  `LanczosResult`, `lanczos_lowest`, the HVP, `GeodesicLanczosRFO`.
+- [ ] Exports.
+- [ ] `tests/unit/test_lanczos.py` (a)–(e), and `tests/unit/test_lanczos_rfo.py` (a)–(i).
+- [ ] Run the oracle, and report the new tests' time.
+
+## 4. The Negative Space (Constraints)
+
+- **Clean room.**
+  - **DO NOT** inspect, read, list, grep, copy or reference anything under
+    `~/Documents/GitHub/Eta_Scripts/`, nMAP or TJ's thesis code, or ask any seat or tool to.
+  - **DO NOT** read Sella's or ASE's source, or any Lanczos or dimer implementation. Build from the
+    papers named.
+- **No Hessian.**
+  - **DO NOT** call `Objective.at(…, hessian=True)`, `objective.calculator` directly, or anything
+    that forms a finite-difference Hessian.
+  - **DO NOT** call a private method of a coordinate system. Use `hessian_to_internal(x, zeros,
+    g)` for the curvature term.
+- **Composed code.**
+  - **DO NOT** edit `prfo.py`, `minimize.py`, `objective.py`, `types.py`, `coords/` or
+    `calculators/`. Import `_prfo_step` and `bofill_update` unchanged.
+  - **DO NOT** add values to `minimize.STOP_REASONS`.
+- **The model.** **DO NOT** write the Lanczos correction back into H_x.
+- **Files.** **DO NOT** edit files outside `src/eta_tsopt/opt/lanczos.py`,
+  `src/eta_tsopt/opt/__init__.py`, the two new test files and (only if it pins `__all__`)
+  `tests/unit/test_package.py`.
+
+## Proof contract
+
+- [ ] `tests/unit/test_lanczos.py` (a)–(e) and `tests/unit/test_lanczos_rfo.py` (a)–(i) pass.
+- [ ] Slices 01–03's tests and all existing unit tests still pass unchanged.
+- [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
+  `uv run ruff format --check .`, `uv run mypy`.
+
+## Source material
+
+- **Mission.** `missions/release-0.4.0/SPEC.md` §2.2 Q3; §2.3 F1, F2, F3, F7, F9, F10, F14, F16,
+  F17, F21; §4 US-001..US-004; §5.2, §5.3, §5.4, §5.8, §5.12 P3.
+- **Handoff.** `docs/handoff/v0.4.0.md` §2.1.
+- **Code.**
+  - `src/eta_tsopt/opt/prfo.py` (`_prfo_step`, `bofill_update`, the trust and ratio rules to
+    mirror);
+  - `src/eta_tsopt/opt/minimize.py` (`reduced_basis`, `base_diagnostics`, `TRUST_RADIUS_*`);
+  - `src/eta_tsopt/coords/base.py` (`CoordinateSystem`).
+- **Prototype.** `~/.hacf/ts-hacf/drafts/release-0.4.0/proto/p3_b0.py` (functions `lanczos`, `b0`,
+  class `Bath`).
+
+## Intent visual
+
+N/A (non-visual slice).
+
+## Status
+
+- compiled
+
+## Dependencies
+
+- OPR.0.4.0.3 (03-ci-neb-b1): ordering only, because both edit `opt/__init__.py`.
