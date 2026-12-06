@@ -2,7 +2,7 @@
 id: OPR.0.3.0.2
 slice: 02-slip-guard
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add the relaxed-mode rotamer-slip guard (Kabsch on active atoms with an
 depends_on: [OPR.0.3.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: probe
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/probe/**", tests/unit/test_subspace_2n_slip.py, tests/unit/probe_surfaces.py, tests/unit/test_subspace_2n.py]
@@ -150,18 +150,18 @@ the seed). Questions to reach 10: none.
 
 ## Proof contract
 
-- [ ] `tests/unit/test_subspace_2n_slip.py` passes. The AC3 prototype values, for the audit:
+- [x] `tests/unit/test_subspace_2n_slip.py` passes. The AC3 prototype values, for the audit:
   - round 0 pair-1 RMSD 1.169 Å, pair 0 0.023;
   - after the halving 0.161 / 0.065 / 0.096;
   - H[1, 1] 0.0836 against Schur 0.0945.
-- [ ] Slice 01's `tests/unit/test_subspace_2n.py` passes with exactly these edits and nothing else in
+- [x] Slice 01's `tests/unit/test_subspace_2n.py` passes with exactly these edits and nothing else in
   it (replan R2):
   - `test_record_rebuilds_the_hessian_and_is_read_only`: the `spectator_rmsd` assert becomes
     `((0.0,) * 3, (0.0,) * 3)` and the `slip_alignment` assert becomes `"no_heavy_spectators"`
     (relaxed LEPS, all H: US-005 and mini-requirement 4b);
   - `test_without_pre_relax` passes `slip_rmsd=np.inf`. Its subject is "x0 used as given, one
     call", not the guard, and its x0 is not relaxed.
-- [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
+- [x] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
   `uv run ruff format --check .`, `uv run mypy`.
 
 ## Source material

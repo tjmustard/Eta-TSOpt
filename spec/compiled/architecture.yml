@@ -538,32 +538,31 @@ nodes:
     summary: patched description
 - id: probe
   dimension: Module
-  status: dirty
+  status: clean
   description: >-
-    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slice OPR.0.3.0.1.
+    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-2.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
-    FMAX_PROBE = FMAX_SCAN/10, slip, curvature and jump limits) and the vocabularies
-    PROBE_MODES (rigid, relaxed), PROBE_EXECUTORS (serial, thread, process), PROBE_DECISIONS
-    (prfo_jump, scan, higher_order), PROBE_STOP_REASONS and RUN_OUTCOMES; frozen read-only
-    records ProbeTask, ProbeResult and ProbeRun (probe plus ScanResult/TSResult/jump
-    coords). Subspace2NProber validates its settings and the probe arguments with
-    ValueError before any evaluation (kinds bond/angle/dihedral, duplicates, angle
-    above LINEAR_ANGLE_DEG or displaced out of (0, limit], picklable calculator for
-    process). probe() displaces each of N active primitives by +/-delta (dihedrals
-    wrapped into (-pi, pi]), seeds with GeodesicInternals.enforce, in relaxed mode
-    pre-relaxes x0 and relaxes every task with the active primitives frozen (GeodesicMinimizer),
-    and evaluates the gradient on its own Objective per task (module-level _run_task,
-    spawn-safe). It projects the gradient both by the active rows of B (relaxed) and
-    the full pseudo-inverse (rigid, the handoff's), assembles H_active by central
-    differences keyed by (index, sign), symmetrises, takes eigh, fixes the sign of
-    v_min on the lowest-index largest component, and decides scan / prfo_jump / higher_order.
-    Calculator, coordinate and relaxation failures return converged=False with finished
-    tasks and call counts kept; other exceptions propagate. Diagnostics carry asymmetry,
-    noise, decision margin, lambda_2 flag and ts_version. Not yet implemented: the
-    rotamer-slip guard (slip fields fixed at 0/None, one round; slice 02) and ProbeRun-producing
-    run() (slice 03). Tests: test_subspace_2n.py (US-001 to US-008, US-014 to US-016:
-    LEPS and C5-chain value tests against the Schur complement); probe_surfaces.py
-    holds test-only primitives, a quadratic C5 chain calculator and a z-matrix builder.
+    FMAX_PROBE = FMAX_SCAN/10, SLIP_RMSD_ANG 0.25, MAX_SLIP_HALVINGS 3, curvature
+    and jump limits), vocabularies PROBE_MODES, PROBE_EXECUTORS, PROBE_DECISIONS,
+    PROBE_STOP_REASONS (incl. rotamer_slip_unresolved), RUN_OUTCOMES; frozen read-only
+    records ProbeTask, ProbeResult, ProbeRun. Subspace2NProber validates settings
+    and arguments with ValueError before any evaluation. probe() displaces each active
+    primitive by +/-delta, seeds with GeodesicInternals.enforce, in relaxed mode pre-relaxes
+    x0 and relaxes each task with the actives frozen, evaluates the gradient per task
+    (spawn-safe _run_task), projects it (active B rows relaxed, full pseudo-inverse
+    rigid), assembles H_active by central differences from each pair's final round
+    and delta, symmetrises, takes eigh and decides scan / prfo_jump / higher_order.
+    Relaxed mode runs the rotamer-slip guard in rounds: private _slip.py picks the
+    fit set (active atoms; all atoms if fewer than 3 or collinear by the 2nd singular
+    value < 1e-6 A) and the heavy spectators (symbol != H) at x0, and computes a proper-Kabsch
+    spectator RMSD; a pair with any of RMSD(x-,x+), RMSD(x+,x0), RMSD(x-,x0) above
+    slip_rmsd is re-run from x0 at delta/2 with fmax scaled by delta/delta0, up to
+    max_slip_halvings, else stop rotamer_slip_unresolved. Reports rotamer_slip_detected,
+    slip_counts, final deltas, spectator_rmsd, n_rounds, slip_alignment. Failures
+    return converged=False with tasks and call counts kept. Not yet implemented: run()
+    (slice 03). Tests: test_subspace_2n.py (slice 01 US), test_subspace_2n_slip.py
+    (US-005, AC3, unresolved, fallbacks); probe_surfaces.py holds test primitives,
+    the C5 chain, TiltedChainSurface and a z-matrix builder.
   inputs:
   - data_type: Molecule, InternalPrimitive, TSResult; CalculatorError, CoordinateError
     source_id: core_contract
@@ -604,7 +603,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.2
   review:
-    reviewed_at: '2026-12-06T01:52:54+00:00'
-    reviewed_by: audit:OPR.0.3.0.1
-    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-12-06T03:20:49+00:00'
+    reviewed_by: audit:OPR.0.3.0.2
+    summary: patched description
