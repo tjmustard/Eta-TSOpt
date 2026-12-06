@@ -10,7 +10,7 @@ intent: "Create neb_idpp.py with kabsch_align and IDPPInterpolator: the Smidstru
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/opt/neb_idpp.py, tests/unit/test_idpp.py]
@@ -111,11 +111,11 @@ Questions to reach 10: none open.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Create `src/eta_tsopt/opt/neb_idpp.py`: the module docstring naming Smidstrup et al. 2014 and
+- [x] Create `src/eta_tsopt/opt/neb_idpp.py`: the module docstring naming Smidstrup et al. 2014 and
   Kabsch 1976, the constants, `kabsch_align`, the objective and its gradient, `IDPPPath` and
   `IDPPInterpolator`.
-- [ ] `tests/unit/test_idpp.py`: (a)–(h).
-- [ ] Run the oracle, and report the time the new tests take.
+- [x] `tests/unit/test_idpp.py`: (a)–(h).
+- [x] Run the oracle, and report the time the new tests take.
 
 ## 4. The Negative Space (Constraints)
 

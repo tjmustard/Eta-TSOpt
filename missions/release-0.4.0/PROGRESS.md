@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.4.0.1 | 01-idpp | compiled |  | 2026-12-06T20:07:20+00:00 compiled |
+| OPR.0.4.0.1 | 01-idpp | executed |  | 2026-12-06T20:13:05+00:00 executed |
 | OPR.0.4.0.2 | 02-ac2-diels-alder | compiled | OPR.0.4.0.1 | 2026-12-06T20:07:20+00:00 compiled |
 | OPR.0.4.0.3 | 03-ci-neb-b1 | compiled | OPR.0.4.0.1 | 2026-12-06T20:07:21+00:00 compiled |
 | OPR.0.4.0.4 | 04-b0-lanczos | compiled | OPR.0.4.0.3 | 2026-12-06T20:07:21+00:00 compiled |
