@@ -13,6 +13,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 - 2026-12-06 - mission scaffolded.
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.4.0.1) IDPP: scipy has no stubs and none may be added, so the import carries type: ignore[import-untyped]; the objective floors d at 1e-12 so a line-search probe at a collision stays finite; the new tests take 0.27 s in all. anchors: none
+- 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.4.0.2) AC2 fixture: with the proper row-vector Kabsch (U Vt) the generator reproduces the R1 figures exactly; swapped linear min 0.441 A is H14-H15 (C5 CH2) at image 5, so only the all-four-CH2 reversal gives a seed-stable overlap. anchors: none
 
 ## Lore capture
 

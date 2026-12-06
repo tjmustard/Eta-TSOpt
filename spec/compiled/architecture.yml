@@ -389,7 +389,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -401,6 +401,7 @@ nodes:
   - tests/unit/test_ac5_leps.py
   - src/eta_tsopt/opt/neb_idpp.py
   - tests/unit/test_idpp.py
+  - tests/unit/test_ac2_idpp_diels_alder.py
   description: >-
     Saddle search, IDPP seeding, IRC check (5.5-5.7). prfo.py: bofill_update(h,d,y)
     (SR1/PSB, phi=(xi.d)^2/(|xi|^2|d|^2), xi=y-Hd; no-op if |xi||d|<1e-12). GeodesicPRFOOptimizer(coords,*,trust_radius=TRUST_RADIUS_MAX
@@ -456,7 +457,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.4.0.1
+    last_slice: OPR.0.4.0.2
   review:
     reviewed_at: '2026-12-06T20:18:31+00:00'
     reviewed_by: audit:OPR.0.4.0.1
@@ -541,7 +542,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: clean
+  status: needs_review
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -611,7 +612,7 @@ nodes:
   - tests/unit/test_subspace_2n_run.py
   - tests/acceptance/test_ac1_sn2_xtb.py
   provenance:
-    last_slice: OPR.0.4.0.1
+    last_slice: OPR.0.4.0.2
   review:
     reviewed_at: '2026-12-06T20:18:31+00:00'
     reviewed_by: audit:OPR.0.4.0.1

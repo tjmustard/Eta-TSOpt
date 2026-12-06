@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.4.0.1 | 01-idpp | audited |  | 2026-12-06T20:18:49+00:00 audited |
-| OPR.0.4.0.2 | 02-ac2-diels-alder | compiled | OPR.0.4.0.1 | 2026-12-06T20:07:20+00:00 compiled |
+| OPR.0.4.0.2 | 02-ac2-diels-alder | executed | OPR.0.4.0.1 | 2026-12-06T20:32:25+00:00 executed |
 | OPR.0.4.0.3 | 03-ci-neb-b1 | compiled | OPR.0.4.0.1 | 2026-12-06T20:07:21+00:00 compiled |
 | OPR.0.4.0.4 | 04-b0-lanczos | compiled | OPR.0.4.0.3 | 2026-12-06T20:07:21+00:00 compiled |
 | OPR.0.4.0.5 | 05-ac1-mb | compiled | OPR.0.4.0.4 | 2026-12-06T20:07:21+00:00 compiled |

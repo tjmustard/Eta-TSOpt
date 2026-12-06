@@ -10,7 +10,7 @@ intent: "Commit a seeded RDKit generator and its Diels-Alder fixture (nearest-H 
 depends_on: [OPR.0.4.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: saddle_search
 parent: eta_tsopt
 hacf_touches: ["tests/data/diels_alder/**", tests/unit/test_ac2_idpp_diels_alder.py]
@@ -160,11 +160,11 @@ discontinuous. Whether IDPP should become the paper's band is a question raised 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Bring the draft `generate.py` to this recipe: the swapped map over all four CH2, the comment
+- [x] Bring the draft `generate.py` to this recipe: the swapped map over all four CH2, the comment
   line, and the report with pairs. Run it once, and commit its outputs.
-- [ ] Record the printed figures in the slice progress, beside the expected values above.
-- [ ] `tests/unit/test_ac2_idpp_diels_alder.py`: the docstrings and the three tests.
-- [ ] Run the oracle.
+- [x] Record the printed figures in the slice progress, beside the expected values above.
+- [x] `tests/unit/test_ac2_idpp_diels_alder.py`: the docstrings and the three tests.
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
