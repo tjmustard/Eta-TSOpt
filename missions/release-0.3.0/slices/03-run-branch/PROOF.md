@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: AC2 P-RFO within 1.59e-3 / 6.4e-4 A of the LEPS saddle; 738 unit tests, ruff, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

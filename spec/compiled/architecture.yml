@@ -538,50 +538,52 @@ nodes:
     summary: patched description
 - id: probe
   dimension: Module
-  status: dirty
+  status: clean
   description: >-
-    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-2.
+    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-3.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
-    FMAX_PROBE = FMAX_SCAN/10, SLIP_RMSD_ANG 0.25, MAX_SLIP_HALVINGS 3, curvature
-    and jump limits), vocabularies PROBE_MODES, PROBE_EXECUTORS, PROBE_DECISIONS,
-    PROBE_STOP_REASONS (incl. rotamer_slip_unresolved), RUN_OUTCOMES; frozen read-only
-    records ProbeTask, ProbeResult, ProbeRun. Subspace2NProber validates settings
-    and arguments with ValueError before any evaluation. probe() displaces each active
-    primitive by +/-delta, seeds with GeodesicInternals.enforce, in relaxed mode pre-relaxes
-    x0 and relaxes each task with the actives frozen, evaluates the gradient per task
-    (spawn-safe _run_task), projects it (active B rows relaxed, full pseudo-inverse
-    rigid), assembles H_active by central differences from each pair's final round
-    and delta, symmetrises, takes eigh and decides scan / prfo_jump / higher_order.
-    Relaxed mode runs the rotamer-slip guard in rounds: private _slip.py picks the
-    fit set (active atoms; all atoms if fewer than 3 or collinear by the 2nd singular
-    value < 1e-6 A) and the heavy spectators (symbol != H) at x0, and computes a proper-Kabsch
-    spectator RMSD; a pair with any of RMSD(x-,x+), RMSD(x+,x0), RMSD(x-,x0) above
-    slip_rmsd is re-run from x0 at delta/2 with fmax scaled by delta/delta0, up to
-    max_slip_halvings, else stop rotamer_slip_unresolved. Reports rotamer_slip_detected,
-    slip_counts, final deltas, spectator_rmsd, n_rounds, slip_alignment. Failures
-    return converged=False with tasks and call counts kept. Not yet implemented: run()
-    (slice 03). Tests: test_subspace_2n.py (slice 01 US), test_subspace_2n_slip.py
-    (US-005, AC3, unresolved, fallbacks); probe_surfaces.py holds test primitives,
-    the C5 chain, TiltedChainSurface and a z-matrix builder.
+    FMAX_PROBE = FMAX_SCAN/10, SLIP_RMSD_ANG 0.25, MAX_SLIP_HALVINGS 3, ORIENTATION_TOL
+    1e-4, MIN_K_EFF 1e-3, JUMP_TRUST_RADIUS_ANG 0.15, MAX_JUMP_RESCALES 5), vocabularies
+    PROBE_MODES, PROBE_EXECUTORS, PROBE_DECISIONS, PROBE_STOP_REASONS, RUN_OUTCOMES;
+    frozen read-only ProbeTask, ProbeResult, ProbeRun. Subspace2NProber validates
+    with ValueError before any evaluation. probe() displaces each active primitive
+    by +/-delta, relaxes the rest with actives frozen (relaxed mode, x0 pre-relaxed),
+    projects each task gradient, assembles a symmetrised H_active by central differences,
+    takes eigh and decides scan / prfo_jump / higher_order; the relaxed-mode rotamer-slip
+    guard (private _slip.py, Kabsch spectator RMSD) re-runs slipped pairs at delta/2
+    up to max_slip_halvings, else rotamer_slip_unresolved. run() probes then branches:
+    no branch on a failed probe (probe_not_converged) or higher_order; Case A takes
+    a _prfo_step jump via step_cartesian, rescaled up to 5 times to <= 0.15 A else
+    jump_failed (CoordinateError too), then GeodesicPRFOOptimizer seeded with pinv(B_active)
+    v_min; Case B orients v_min by sign(g0.v_min), else the dihedral-wrapped product
+    difference, else +1 (detail 'sigma=.. from ..'), scans with BracketedBisectionScanner
+    (k_eff = max(|lambda_min|, MIN_K_EFF)) and runs P-RFO from best_coords if converged,
+    else scan_not_converged. Tests: test_subspace_2n.py, test_subspace_2n_slip.py,
+    test_subspace_2n_run.py (AC2 on LEPS, Case B mechanics without asserting where
+    it lands, edges); probe_surfaces.py holds test surfaces and builders.
   inputs:
   - data_type: Molecule, InternalPrimitive, TSResult; CalculatorError, CoordinateError
     source_id: core_contract
   - data_type: Objective (calculator and template; energies and gradients), CalculatorProtocol
     source_id: calculators_core
-  - data_type: GeodesicInternals (enforce, values, B matrix, pseudo-inverse), LINEAR_ANGLE_DEG
+  - data_type: GeodesicInternals (enforce, values, B matrix, pseudo-inverse, step_cartesian),
+      LINEAR_ANGLE_DEG
     source_id: coordinates
   - data_type: frozen-primitive relaxations (GeodesicMinimizer, MinimizeResult)
     source_id: minimizer
-  - data_type: FMAX_SCAN, ScanResult
+  - data_type: FMAX_SCAN, ScanResult, BracketedBisectionScanner (Case B scan)
     source_id: scanner
-  - data_type: starting geometry, active primitives, product active values, probe
-      settings
+  - data_type: GeodesicPRFOOptimizer (initial_mode), _prfo_step (Case A jump)
+    source_id: saddle_search
+  - data_type: starting geometry, active primitives, product active values, masses,
+      scanner, prfo_kwargs, probe settings
     external: caller
   outputs:
   - data_type: ProbeResult (H_active, eigenvalues, v_min, decision, tasks, call counts,
       diagnostics)
     external: caller
-  - data_type: ProbeTask, ProbeRun records and probe constants
+  - data_type: ProbeRun (outcome, detail, scan, TSResult, jump_coords), ProbeTask
+      and probe constants
     external: caller
   edges:
     depends_on:
@@ -589,6 +591,7 @@ nodes:
     - coordinates
     - core_contract
     - minimizer
+    - saddle_search
     - scanner
     implements: []
     member_of:
@@ -604,6 +607,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.3
   review:
-    reviewed_at: '2026-12-06T03:20:49+00:00'
-    reviewed_by: audit:OPR.0.3.0.2
-    summary: patched description
+    reviewed_at: '2026-12-06T03:53:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.3
+    summary: patched description, inputs, outputs, edges.depends_on
