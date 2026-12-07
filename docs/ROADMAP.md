@@ -10,10 +10,10 @@ The version specs are in `docs/handoff/`, and the living plan is
 - v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
 - v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table
+- v0.6.0: Conserved-Core 3D Template Projection & Initial Router
 
 ## Planned
 
-- v0.6.0: Conserved-Core 3D Template Projection & Initial Router
 - v0.7.0: Comprehensive TS Library Expansion & Geometric Tooling
 - v0.8.0: Curating & Verifying the 40-Reaction Benchmark Suite
 - v0.9.0: Benchmark Harness, Telemetry & Ablation Infrastructure

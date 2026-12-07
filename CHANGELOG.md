@@ -6,6 +6,28 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
+### Added
+
+- Conserved-core templates, `CoreTemplate3D` and `CoreTable`. A template holds a 3D reaction core, its active bonds and its provenance. Each record is `computed`, `lit`, `synthetic` or `approved`. Every load goes through one parser, which refuses local and home paths in a computed record.
+- Core projection, `match_core` and `project_conserved_core`. They fit a template to each reactant fragment, carry the anchors, relax with the core frozen, and gate the result at a 0.5 Å fit ceiling. Tier 1 chooses a match by its active bonds first, then by fit (ADR-0052).
+- Universal router, `UniversalTSRouter`. It runs the stages 1, 2:projected, 1.5, 2:direct and 3 in order. A stage succeeds when its search converges, the IRC verifies the saddle, and, when reactant and product are given, the IRC ends match the reaction (ADR-0050).
+- Learned overlay. A run stages its candidate priors to a file in its output directory and writes nothing to a home directory. A person reviews them with `learned review` and adds them with `learned merge`.
+- CLI: `python -m eta_tsopt route` runs a search into a new `--out` directory. `python -m eta_tsopt learned review` and `learned merge` handle the staged candidates. Exit codes: a route with a False reaction match exits 1; a missing xtb binary, or a `learned merge` with no candidates file, exits 2.
+- Shipped core `diels_alder_c6_4plus2_v1`, from a GFN2 run and IRC-verified. Its artifacts are in `research/cores/v0.6.0/`.
+- `tools/check_cores.py`, with the `derive`, `check` and `rerun` commands.
+
+Not promised:
+
+- Every core is `approved=false` until the maintainer approves it.
+- One core ships. Three are gaps with no value: `pd0_pph3x2_arcl_oa_v1` (the v0.6.0 GFN2 route did not converge), and `pd0_biarylphosphine_arbr_oa_v1` and `rh1_phosphine_5plus2_cycloaddition_v1` (both v0.7.0).
+- The Diels-Alder core fits isoprene at 0.43 Å, against the 0.5 Å ceiling. Substituted substrates may fall outside Tier 1.
+- The router's success depends on IRC verification, and a False reaction match exits 1.
+- `empirical_k_eff` is null on every learned candidate in this release.
+
+This release makes no benchmark claims. The v0.9.x series will test the cores.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

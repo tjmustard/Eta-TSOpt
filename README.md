@@ -15,14 +15,15 @@
 - Adds two bracketed bisection scanners that bracket a relaxed-PES ridge to a mass-aware step cutoff and keep the scan trajectory (v0.2.0);
 - Adds a parallel 2N active-subspace Hessian probe whose run() takes a P-RFO jump or a bracketed scan (v0.3.0);
 - Adds two blind baselines: a Hessian-free geodesic Lanczos-RFO saddle search (B0) and a CI-NEB pipeline seeded by IDPP (B1) (v0.4.0);
-- Adds a motif-indexed prior table, mined from Transition1x and seeding a Tier 1.5 search, with its reaction-graph diff (v0.5.0).
+- Adds a motif-indexed prior table, mined from Transition1x and seeding a Tier 1.5 search, with its reaction-graph diff (v0.5.0);
+- Adds conserved-core 3D template projection, a universal router with a staged learned overlay, and one shipped Diels-Alder core (v0.6.0).
 <!-- /hacf:pitch -->
 
-> **Status: v0.5.0 is the current release.** It adds the motif-indexed prior table, the reactant-to-product
-> graph diff, the miner and Tier 1.5 seeding to the v0.4.0 blind baselines B0 and B1, the v0.1.0
-> foundation, the v0.2.0 bracketed bisection scanners and the v0.3.0 2N active-subspace Hessian probing.
-> Every shipped prior is unapproved until the maintainer approves it. There are still no benchmark
-> results; those come in the v0.9.x series.
+> **Status: v0.6.0 is the current release.** It adds conserved-core template projection, the universal
+> router, the learned overlay and the `route` and `learned` CLI to the v0.5.0 prior table, the v0.4.0 blind
+> baselines B0 and B1, the v0.1.0 foundation, the v0.2.0 bracketed bisection scanners and the v0.3.0 2N
+> active-subspace Hessian probing. Every shipped prior and core is unapproved until the maintainer approves
+> it. There are still no benchmark results; those come in the v0.9.x series.
 
 ## Table of Contents
 
@@ -100,6 +101,16 @@
 - **Shipped table.** `src/eta_tsopt/library/data/motif_priors.json` holds 273 entries: 6 from the literature and 267 mined from Transition1x. `tools/check_priors.py` checks their citations.
 - **Known limits.** Every shipped entry is `approved=false` until the maintainer approves it. The Hammond slope was measured on small H/C/N/O molecules and may not transfer to Pd or other metals. Three keys ship as gaps with no value: the SN2 angle, the Diels-Alder dihedral, and the Pd + CH3Cl C–Cl breaking key.
 
+### Conserved-Core 3D Template Projection & Initial Router (v0.6.0)
+
+- **Core templates.** `CoreTemplate3D` and `CoreTable` hold 3D reaction cores with their active bonds and provenance. A record is `computed`, `lit`, `synthetic` or `approved`. Every load goes through one parser, which refuses local and home paths in a computed record.
+- **Projection.** `match_core` and `project_conserved_core` fit a template to each reactant fragment, carry the anchors, relax with the core frozen, and gate the result at a 0.5 Å fit ceiling. Tier 1 chooses a match by its active bonds first, then by fit.
+- **Universal router.** `UniversalTSRouter` runs stages 1, 2:projected, 1.5, 2:direct and 3 in order. A stage succeeds when its search converges, the IRC verifies the saddle, and, when reactant and product are given, the IRC ends match the reaction.
+- **Learned overlay.** A run stages its candidate priors to a file in its output directory. A person reviews them with `learned review` and adds them with `learned merge`. Nothing is written to a home directory.
+- **CLI.** `python -m eta_tsopt route` runs a search into a new output directory. `learned review` and `learned merge` handle the staged candidates. A route with a False reaction match exits 1; a missing xtb binary exits 2.
+- **Shipped core.** `diels_alder_c6_4plus2_v1` is one core, derived from a GFN2 run and IRC-verified. `tools/check_cores.py` runs its `derive`, `check` and `rerun` commands.
+- **Known limits.** Every core is `approved=false` until the maintainer approves it. Three cores ship as gaps with no value: `pd0_pph3x2_arcl_oa_v1` (its GFN2 route did not converge), and `pd0_biarylphosphine_arbr_oa_v1` and `rh1_phosphine_5plus2_cycloaddition_v1` (both v0.7.0). The Diels-Alder core fits isoprene at 0.43 Å, against the 0.5 Å ceiling, so substituted substrates may fall outside Tier 1. Learned candidates have a null `empirical_k_eff` in this release.
+
 ## Installation
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13.
@@ -144,10 +155,10 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 - v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
 - v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table
+- v0.6.0: Conserved-Core 3D Template Projection & Initial Router
 
 ### Planned
 
-- v0.6.0: Conserved-Core 3D Template Projection & Initial Router
 - v0.7.0: Comprehensive TS Library Expansion & Geometric Tooling
 - v0.8.0: Curating & Verifying the 40-Reaction Benchmark Suite
 - v0.9.0: Benchmark Harness, Telemetry & Ablation Infrastructure

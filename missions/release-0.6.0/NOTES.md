@@ -21,5 +21,18 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 7
+  - R1 45d48ee (replans OPR.0.6.0.6): slice 01 audit gaps; computed-record inputs/env path rules, template_id fullmatch, truthful relax_converged, landed in slice 06.
+  - R2 3f20cd5 (replans OPR.0.6.0.2): the F5 reaction-match rule amended (ADR-0050).
+  - R3 4a1d254 (replans OPR.0.6.0.3): unique candidate id `<run_id>:<n>:<key>` and three silences.
+  - R4 7e2c9a2 (replans OPR.0.6.0.4): slice 03 audit gaps (a theory path refused when staging) land in slice 04.
+  - R5 f2cfc59 (replans OPR.0.6.0.6): slice 04 audit CLI exit rules (ADR-0051) land in slice 06.
+  - R6 7ae81e4 (replans OPR.0.6.0.6): three named audited-test edits after the builder halted.
+  - R7 f799973 (replans OPR.0.6.0.5): Tier 1 picks core matches by the active rule first (ADR-0052); the DA diene-reversed twin tied on fit.
+- stories: none proposed (7 drafts outside the repo; the lore gate needs a non-bypass session, TJ's call)
+
+## Errata
+
+- Slice 05 item 1 named the isoprene + ethylene product 4-methylcyclohexene; it is 1-methylcyclohexene (the methyl sits on the new ring alkene carbon). The item's structural rules already fixed the product; R7 corrected the name.
+- Slice 06 proof line 3 anchored "unchanged" at 92ed3fa, although audited slices 03 and 04 changed overlay.py and `__init__.py` after it. The intended reading (only items 1-5 changed in this range) held; the auditor ruled it a wording defect.
+- The first GFN2 AC1 pass (slice 05, before R7) picked the right DA map on isoprene by about 1e-6 A over its diene-reversed twin. After R7 the pass rests on the active rule.
