@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 51
+  ADR: 52
   STORY: 11
   CANON: 0
 nodes:
@@ -2514,3 +2514,44 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.6.0.6
+- id: ADR-0052
+  type: decision
+  title: Tier 1 picks each core match by the active rule first, then by fit (amends
+    ADR-0045 F1)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0052-tier-1-picks-each-core-match-by-the-active-rule-first-then-b.md
+  content_sha256: ebacfd118f225f11527b580f310d3208b67b8fbe5b633cdf49c94c7b201241d6
+  anchors:
+    components:
+    - router
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0045
+  - ADR-0046
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T19:40:58+00:00'
+    source: OPR.0.6.0.5
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T19:40:58+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.6.0.5
