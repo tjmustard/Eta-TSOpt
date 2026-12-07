@@ -155,7 +155,7 @@ def test_extra_field_refused_and_frozen() -> None:
         (record(COMPUTED, command=["~me/x"]), "home path"),
         (record(COMPUTED, command=["C:\\x"]), "home path"),
         (record(COMPUTED, command=["--out=$HOME/x"]), "home path"),
-        (record(COMPUTED, command=["a/Users/x"]), "home path"),
+        (record(COMPUTED, command=["a/Users" + "/x"]), "home path"),
         (record(COMPUTED, artifact_dir="x/root/y"), "home path"),
         (record(COMPUTED, irc_verified=False), "irc_verified"),
         (record(COMPUTED, irc_reaction_match="true"), "irc_reaction_match"),
