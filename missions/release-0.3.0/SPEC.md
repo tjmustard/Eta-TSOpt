@@ -433,9 +433,9 @@ Subspace2NProber(*, mode="relaxed", deltas=None, executor="serial", max_workers=
 release commit, on the feature branch or `main`:
 
 ```sh
-cd /home/tjmustard/PROJECTS/eta-tsopt
+cd $HOME/PROJECTS/eta-tsopt
 LOG="$HOME/.hacf/ts-hacf/release/v0.3.0/ac1-gate-$(date -u +%Y%m%dT%H%M%SZ).log"; mkdir -p "$(dirname "$LOG")"
-python3 /home/tjmustard/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v030-ac1-gfn2 --ram-mb 2048 --wait-s 21600 -- env ETA_TSOPT_REQUIRE_XTB=1 ETA_TSOPT_XTB=/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb uv run --frozen pytest -m acceptance_xtb tests/acceptance/test_ac1_sn2_xtb.py -v -rA -p no:cacheprovider > "$LOG" 2>&1; echo "exit: $?" | tee -a "$LOG"
+python3 $HOME/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v030-ac1-gfn2 --ram-mb 2048 --wait-s 21600 -- env ETA_TSOPT_REQUIRE_XTB=1 ETA_TSOPT_XTB=$HOME/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb uv run --frozen pytest -m acceptance_xtb tests/acceptance/test_ac1_sn2_xtb.py -v -rA -p no:cacheprovider > "$LOG" 2>&1; echo "exit: $?" | tee -a "$LOG"
 grep -E "test_ac1_sn2_gfn2|AC1 |passed|skipped|failed|exit:" "$LOG"
 ```
 

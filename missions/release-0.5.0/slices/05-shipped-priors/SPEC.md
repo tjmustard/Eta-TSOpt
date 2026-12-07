@@ -364,7 +364,7 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
        - a table holding an `approved`-only entry makes the tool exit 1;
        - its per-entry check, called directly on such an entry, returns `FAIL:uncited`.
 7. **The Transition1x run (Q1-A, Q2-A; host jobs).** Every job is `python3
-   /home/tjmustard/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job <name> -- …`.
+   $HOME/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job <name> -- …`.
    - **The paths** are outside the repo: data `~/.hacf/ts-hacf/data/transition1x/`, output
      `~/.hacf/ts-hacf/mined/v0.5.0/`.
    - **(a) Verify the pre-fetched file** in one host job, `ts-v050-t1x-verify`. The file is
@@ -433,7 +433,7 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
    - **(e) Mine** in one host job, `ts-v050-t1x-mine`, with `--ram-mb 8192`, after items 0 and 0a
      are committed:
      ```sh
-     python3 /home/tjmustard/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v050-t1x-mine --ram-mb 8192 -- uv run --frozen python -m eta_tsopt.library hdf5 ~/.hacf/ts-hacf/data/transition1x/Transition1x.h5 --reactant-group reactant --ts-group transition_state --product-group product --energy-dataset 'wB97x_6-31G(d).energy' --energy-unit eV --dataset-doi 10.6084/m9.figshare.19614657.v4 --paper-doi 10.1038/s41597-022-01870-w --licence MIT --theory "wB97x/6-31G(d)" --ts-kind ci_neb_image --min-samples 10 --out ~/.hacf/ts-hacf/mined/v0.5.0/motif_priors_t1x.json
+     python3 $HOME/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v050-t1x-mine --ram-mb 8192 -- uv run --frozen python -m eta_tsopt.library hdf5 ~/.hacf/ts-hacf/data/transition1x/Transition1x.h5 --reactant-group reactant --ts-group transition_state --product-group product --energy-dataset 'wB97x_6-31G(d).energy' --energy-unit eV --dataset-doi 10.6084/m9.figshare.19614657.v4 --paper-doi 10.1038/s41597-022-01870-w --licence MIT --theory "wB97x/6-31G(d)" --ts-kind ci_neb_image --min-samples 10 --out ~/.hacf/ts-hacf/mined/v0.5.0/motif_priors_t1x.json
      ```
      - **The quotes matter.** `(` and `)` are shell syntax, so the dataset name is single-quoted.
      - **The reservation (R4): 8192 MiB.** The CLI holds every triplet in memory (about 10⁴

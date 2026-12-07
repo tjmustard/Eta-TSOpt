@@ -22,7 +22,7 @@ Pytest and mypy ran through `hacf-host.py job run`.
 $ uv run pytest tests/unit tests/integration
 ============================= test session starts ==============================
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
-rootdir: /home/tjmustard/PROJECTS/eta-tsopt
+rootdir: <HOME>/PROJECTS/eta-tsopt
 configfile: pyproject.toml
 collected 219 items
 
@@ -62,9 +62,9 @@ Success: no issues found in 13 source files
 exit 0
 $ ETA_TSOPT_XTB=$HOME/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb uv run pytest tests/integration/test_xtb_smoke.py -v
 ============================= test session starts ==============================
-platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/tjmustard/PROJECTS/eta-tsopt/.venv/bin/python
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <HOME>/PROJECTS/eta-tsopt/.venv/bin/python
 cachedir: .pytest_cache
-rootdir: /home/tjmustard/PROJECTS/eta-tsopt
+rootdir: <HOME>/PROJECTS/eta-tsopt
 configfile: pyproject.toml
 collecting ... collected 1 item
 

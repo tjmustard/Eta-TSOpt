@@ -594,7 +594,7 @@ AC1 (GFN2) is not re-run: no v0.4.0 slice touches `probe/`.
 
 **The commands:**
 ```sh
-cd /home/tjmustard/PROJECTS/eta-tsopt
+cd $HOME/PROJECTS/eta-tsopt
 LOG="$HOME/.hacf/ts-hacf/release/v0.4.0/gate-$(date -u +%Y%m%dT%H%M%SZ).log"; mkdir -p "$(dirname "$LOG")"
 { uv run --frozen pytest tests/unit -v -rA -p no:cacheprovider; echo "pytest exit: $?"; uv run --frozen mypy; echo "mypy exit: $?"; uv run --frozen ruff check .; echo "ruff exit: $?"; uv run --frozen ruff format --check .; echo "format exit: $?"; } > "$LOG" 2>&1
 grep -E "::test_ac[123]_|::test_band_nonconvergence_rate_diels_alder|^AC[123]|^IDPPband |passed|failed|skipped|exit:" "$LOG"

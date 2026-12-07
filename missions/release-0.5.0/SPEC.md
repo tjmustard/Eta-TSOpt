@@ -730,7 +730,7 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
 
 **1. The light gate:**
 ```sh
-cd /home/tjmustard/PROJECTS/eta-tsopt
+cd $HOME/PROJECTS/eta-tsopt
 LOG="$HOME/.hacf/ts-hacf/release/v0.5.0/gate-$(date -u +%Y%m%dT%H%M%SZ).log"; mkdir -p "$(dirname "$LOG")"
 { uv run --frozen pytest tests/unit -v -rA -p no:cacheprovider; echo "pytest exit: $?"; uv run --frozen mypy; echo "mypy exit: $?"; uv run --frozen ruff check .; echo "ruff exit: $?"; uv run --frozen ruff format --check .; echo "format exit: $?"; uv run --frozen python -I tools/check_priors.py --table src/eta_tsopt/library/data/motif_priors.json --sources "$HOME/.hacf/ts-hacf/sources/v0.5.0" --mined "$HOME/.hacf/ts-hacf/mined/v0.5.0"; echo "priors exit: $?"; } > "$LOG" 2>&1
 grep -E "::test_ac[123]_|::test_shipped_table_|^AC[123] |^PRIOR|passed|failed|skipped|exit:" "$LOG"
@@ -743,7 +743,7 @@ B="$(mktemp -d)"; UV_PROJECT_ENVIRONMENT="$B/basevenv" uv sync --frozen --offlin
 **3. AC3 on GFN2 (Q5-A), a host job below eta:**
 ```sh
 LOG3="$HOME/.hacf/ts-hacf/release/v0.5.0/ac3-gfn2-$(date -u +%Y%m%dT%H%M%SZ).log"
-python3 /home/tjmustard/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v050-ac3-gfn2 --ram-mb 2048 --wait-s 21600 -- env ETA_TSOPT_REQUIRE_XTB=1 ETA_TSOPT_XTB=/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb uv run --frozen pytest -m acceptance_xtb tests/acceptance/test_ac3_tier15_xtb.py -v -rA -p no:cacheprovider > "$LOG3" 2>&1; echo "exit: $?" | tee -a "$LOG3"
+python3 $HOME/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v050-ac3-gfn2 --ram-mb 2048 --wait-s 21600 -- env ETA_TSOPT_REQUIRE_XTB=1 ETA_TSOPT_XTB=$HOME/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb uv run --frozen pytest -m acceptance_xtb tests/acceptance/test_ac3_tier15_xtb.py -v -rA -p no:cacheprovider > "$LOG3" 2>&1; echo "exit: $?" | tee -a "$LOG3"
 grep -E "test_ac3_tier15_gfn2|^AC3gfn2 |passed|skipped|failed|exit:" "$LOG3"
 ```
 

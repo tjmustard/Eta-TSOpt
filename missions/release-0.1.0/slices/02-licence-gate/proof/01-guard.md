@@ -42,7 +42,7 @@ Success: no issues found in 19 source files
 exit: 0
 == dev gate: uv sync --frozen && .venv/bin/python -I tools/licence_gate.py --profile dev
 Checked 24 packages in 0.21ms
-licence gate, profile dev, python /home/tjmustard/PROJECTS/eta-tsopt/.venv/bin/python
+licence gate, profile dev, python <HOME>/PROJECTS/eta-tsopt/.venv/bin/python
 annotated-types              0.8.0                  expression    MIT                                                            pass
 ast_serialize                0.13.1                 expression    MIT                                                            pass
 iniconfig                    2.3.1                  expression    MIT                                                            pass
@@ -76,7 +76,7 @@ warning: Failed to hardlink files; falling back to full copy. This may lead to d
          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
 Installed 12 packages in 251ms
  + annotated-types==0.8.0
- + eta-tsopt==0.1.0 (from file:///home/tjmustard/PROJECTS/eta-tsopt)
+ + eta-tsopt==0.1.0 (from file://<HOME>/PROJECTS/eta-tsopt)
  + networkx==3.7
  + numpy==2.5.5
  + pillow==13.0.0
