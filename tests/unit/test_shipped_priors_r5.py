@@ -12,7 +12,6 @@ from pathlib import Path
 
 import pytest
 
-from eta_tsopt import __version__
 from eta_tsopt.library.schema import MotifTable
 
 pytestmark = pytest.mark.usefixtures("no_network")
@@ -24,6 +23,7 @@ _URL = re.compile(r"^https?://")
 _DOI = re.compile(r"^10\.\d{4,9}/")
 _LEADING = re.compile(r"^(?:[/~]|[A-Za-z]:[\\/])")
 _MARKERS = (HOME_SEGMENT, "/" + "Users" + "/", "/" + "root" + "/", "~/", "$" + "HOME")
+MINED_BY = "eta_tsopt 0.5.0"  # the release that mined the shipped table (v0.5.0 R5-V)
 
 
 def _local(text: str) -> bool:
@@ -45,7 +45,7 @@ def _strings(value: object) -> list[str]:
 
 
 def test_shipped_table_hygiene() -> None:
-    """No shipped provenance holds a local path, and every mined record names this version."""
+    """No shipped provenance holds a local path, and every mined record names MINED_BY."""
     text = SHIPPED.read_text(encoding="utf-8")
     for needle in FORBIDDEN_TEXT:
         if needle in text:
@@ -59,7 +59,7 @@ def test_shipped_table_hygiene() -> None:
             assert not local, f"{entry.motif_key}: local string {local[0]!r}"
             if record["scheme"] == "mined":
                 mined += 1
-                assert record["miner"] == f"eta_tsopt {__version__}", entry.motif_key
+                assert record["miner"] == MINED_BY, entry.motif_key
     assert mined >= 1, "no mined record: the hygiene check would be vacuous"
 
 

@@ -10,7 +10,7 @@ intent: "Replan R8: the 0.6.0 release bump breaks the audited v0.5.0 hygiene tes
 depends_on: [OPR.0.6.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [tests/unit/test_shipped_priors_r5.py]
@@ -62,10 +62,10 @@ This is a new slice because slices 01–06 are audited. It is ordered after slic
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Add `MINED_BY` after the file's existing module-level constants, with the comment of item 1.
-- [ ] Change line 62 to compare with `MINED_BY`, change the line 48 docstring, and remove the line 15 import.
-- [ ] Run `uv run ruff format` on that file only, then confirm the proof line (item 5) still shows only the four changes.
-- [ ] Run the light gate (mission §5.12 step 1) and record each exit.
+- [x] Add `MINED_BY` after the file's existing module-level constants, with the comment of item 1.
+- [x] Change line 62 to compare with `MINED_BY`, change the line 48 docstring, and remove the line 15 import.
+- [x] Run `uv run ruff format` on that file only, then confirm the proof line (item 5) still shows only the four changes.
+- [x] Run the light gate (mission §5.12 step 1) and record each exit.
 
 ## 4. The Negative Space (Constraints)
 

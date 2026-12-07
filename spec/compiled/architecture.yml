@@ -630,7 +630,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif priors, conserved cores, learned loop (eta_tsopt.library), slices OPR.0.5.0.1-6,
     OPR.0.6.0.1, .3-.6. schema.py: motif_priors/1 (lit/mined/approved/synthetic),
@@ -745,7 +745,7 @@ nodes:
   - research/cores/v0.6.0/**
   - tests/data/isoprene_ethylene/*
   provenance:
-    last_slice: OPR.0.6.0.5
+    last_slice: OPR.0.6.0.7
   review:
     reviewed_at: '2026-12-07T20:40:18+00:00'
     reviewed_by: audit:OPR.0.6.0.5
@@ -753,7 +753,7 @@ nodes:
       edges.member_of
 - id: router
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -857,7 +857,7 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.6.0.5
+    last_slice: OPR.0.6.0.7
   review:
     reviewed_at: '2026-12-07T20:40:18+00:00'
     reviewed_by: audit:OPR.0.6.0.5
