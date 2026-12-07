@@ -10,7 +10,7 @@ intent: "Add seed.py with seed_tier15 and Tier15Seed: bonds required and angles/
 depends_on: [OPR.0.5.0.2, OPR.0.5.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/seed.py, tests/unit/tier15_surrogate.py, tests/unit/test_tier15_seed.py, tests/data/motif_priors_test.json, tests/acceptance/test_ac3_tier15_xtb.py]
@@ -232,12 +232,12 @@ test for the release gate.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `seed.py`.
-- [ ] `tests/unit/tier15_surrogate.py` and `tests/data/motif_priors_test.json`.
-- [ ] Write `tests/unit/test_tier15_seed.py`.
-- [ ] Write `tests/acceptance/test_ac3_tier15_xtb.py`.
-- [ ] Run the targeted tests, then the oracle.
-- [ ] Run the GFN2 job once through the host queue (mission §5.12 step 3) and record the lines.
+- [x] `seed.py`.
+- [x] `tests/unit/tier15_surrogate.py` and `tests/data/motif_priors_test.json`.
+- [x] Write `tests/unit/test_tier15_seed.py`.
+- [x] Write `tests/acceptance/test_ac3_tier15_xtb.py`.
+- [x] Run the targeted tests, then the oracle.
+- [x] Run the GFN2 job once through the host queue (mission §5.12 step 3) and record the lines.
 
 ## 4. The Negative Space (Constraints)
 

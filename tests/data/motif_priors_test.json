@@ -1,0 +1,126 @@
+{
+ "entries": [
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 0.0,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3",
+   "primitive_kind": "dihedral",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.09,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--breaking:ring3--Cl_term_cn1",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.2,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--forming:ring3--Pd_sd_cn2",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.4,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.27,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--forming:ring6--C_sp2_cn3",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.5,
+   "iqr_val": 0.0,
+   "max_bound": 2.4,
+   "median_val": 2.35,
+   "min_bound": null,
+   "motif_key": "C_sp3_cn4--breaking:acyclic--Cl_term_cn1",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.5,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.35,
+   "min_bound": null,
+   "motif_key": "C_sp3_cn4--forming:acyclic--Cl_none_cn0",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 3.1066860685499065,
+   "min_bound": null,
+   "motif_key": "Cl_none_cn0--C_sp3_cn4--Cl_term_cn1",
+   "primitive_kind": "angle",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.52,
+   "min_bound": null,
+   "motif_key": "Cl_term_cn1--forming:ring3--Pd_sd_cn2",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
+   ],
+   "sample_count": 1
+  }
+ ],
+ "gaps": [],
+ "schema": "eta_tsopt.motif_priors/1"
+}

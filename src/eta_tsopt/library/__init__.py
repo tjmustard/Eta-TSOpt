@@ -1,4 +1,4 @@
-"""Motif-indexed prior table: schema, provenance, lookup, the reaction graph diff and the miner."""
+"""Motif-indexed prior table: schema, lookup, the graph diff, the miner and Tier 1.5 seeding."""
 
 from eta_tsopt.library.matcher import (
     HYB_LABELS,
@@ -30,22 +30,35 @@ from eta_tsopt.library.schema import (
     parse_key,
     parse_provenance,
 )
+from eta_tsopt.library.seed import (
+    ACTIVE_TOL,
+    BONDED_FLOOR_RATIO,
+    MIN_NONBONDED_ANG,
+    TIER15_STOP_REASONS,
+    Tier15Seed,
+    seed_tier15,
+)
 
 __all__ = [
+    "ACTIVE_TOL",
+    "BONDED_FLOOR_RATIO",
     "FLOAT_DECIMALS",
     "HYB_LABELS",
     "LOOKUP_LEVELS",
     "MIN_DE_SPREAD_EH",
+    "MIN_NONBONDED_ANG",
     "MIN_SHIPPED_MINED_SAMPLES",
     "MIN_SLOPE_SAMPLES",
     "PROVENANCE_SCHEMES",
     "TABLE_SCHEMA",
+    "TIER15_STOP_REASONS",
     "ActivePrimitive",
     "LookupResult",
     "MotifEntry",
     "MotifTable",
     "ParsedKey",
     "ReactionDiff",
+    "Tier15Seed",
     "Triplet",
     "canonical_order",
     "covalent_graph",
@@ -56,4 +69,5 @@ __all__ = [
     "parse_provenance",
     "read_t1x_hdf5",
     "read_xyz_triplets",
+    "seed_tier15",
 ]
