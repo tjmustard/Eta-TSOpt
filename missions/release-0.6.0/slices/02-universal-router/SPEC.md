@@ -10,7 +10,7 @@ intent: "Add router/universal.py with UniversalTSRouter A5: up-front input valid
 depends_on: [OPR.0.6.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: router
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/router/__init__.py, src/eta_tsopt/router/universal.py, tests/unit/test_router.py, tests/integration/test_universal_router.py]
@@ -125,14 +125,14 @@ limits on test surfaces.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Create the `router` package; write the constructor validation.
-- [ ] Write the counting proxy and the up-front `route()` validation.
-- [ ] Write eligibility (`match_core` over the table) and the `diagnostics["tier1"]` records.
-- [ ] Write the stage runners (1, 2:projected, 1.5, 2:direct, 3) with containment.
-- [ ] Write the IRC success check and the reaction-match rule.
-- [ ] Write escalation records, the budget, and result assembly.
-- [ ] Write the unit tests (AC1 router, AC2, F1, F3/L2, F5, counts, budget, validation).
-- [ ] Write the integration tests (AC2, the four shapes, L1); run the oracle.
+- [x] Create the `router` package; write the constructor validation.
+- [x] Write the counting proxy and the up-front `route()` validation.
+- [x] Write eligibility (`match_core` over the table) and the `diagnostics["tier1"]` records.
+- [x] Write the stage runners (1, 2:projected, 1.5, 2:direct, 3) with containment.
+- [x] Write the IRC success check and the reaction-match rule.
+- [x] Write escalation records, the budget, and result assembly.
+- [x] Write the unit tests (AC1 router, AC2, F1, F3/L2, F5, counts, budget, validation).
+- [x] Write the integration tests (AC2, the four shapes, L1); run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

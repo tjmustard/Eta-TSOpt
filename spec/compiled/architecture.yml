@@ -728,7 +728,7 @@ nodes:
     summary: patched description, outputs
 - id: router
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -736,6 +736,9 @@ nodes:
   - tests/unit/test_router*.py
   - tests/unit/test_cli.py
   - tests/integration/test_universal_router.py
+  - src/eta_tsopt/router/__init__.py
+  - src/eta_tsopt/router/universal.py
+  - tests/unit/test_router.py
   description: ''
   inputs: []
   outputs: []
@@ -753,7 +756,7 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.6.0.1
+    last_slice: OPR.0.6.0.2
   review:
     reviewed_at: '2026-12-07T12:45:56+00:00'
     reviewed_by: audit:OPR.0.6.0.1
