@@ -71,8 +71,8 @@ The go row adds:
 built on the recommendations:
 - **Cl⁻ + CH₃Cl** is seeded from L1, if F7-A;
 - **Pd(PH₃)₂ + PhCl** is seeded from L3–L5;
-- **Diels-Alder** is seeded only if L2 is captured at the build. Resolve could not fetch it (§5.7),
-  so today it is a gap.
+- **Diels-Alder** is seeded from L2. TJ supplied the PDF, and resolve captured it in replan R3
+  (§5.7). Before R3 it was a gap.
 
 The page reports this count from the shipped table, not from the test table.
 
@@ -91,12 +91,14 @@ The page reports this count from the shipped table, not from the test table.
     `Subspace2NProber.probe` accepts it (P2).
   - **F2.** Keeping a 178° Cl–C–Cl angle reproduces the prober's `ValueError` (P2).
   - **The cost.** It is set by the coordinate code that v0.5.0 does not touch (P3).
-- **The sources.** L1 and L3–L5 were re-read from captured copies, with sha256 (§5.7). L2 could
-  not be fetched.
+- **The sources.** L1 and L3–L5 were re-read from captured copies, with sha256 (§5.7). L2 was
+  captured from TJ's PDF and read in replan R3.
 
 **What holds it below 10.**
-- Seven of TJ's rows are OPEN: Q1–Q5, F4 and F7. They change slice 05 and parts of 01, 03 and 04
-  (§2.2). Each is compiled on its recommendation, and none blocks the build of slices 01–04.
+- TJ's seven rows (Q1–Q5, F4 and F7) were compiled on their recommendations. All are now
+  answered A, the Rec (relays `qitem-20261206233340-15968910` and
+  `qitem-20261206233520-acf38453`; recorded in slice 05 by replan R3), so no replan follows from
+  them.
 - The Transition1x child-group names and its energy unit are not printed in the paper's text or
   Fig. 2 (§5.6). Slice 05 reads them from the file at its first host step, under a stop rule.
 - The prototypes are not the shipped code.
@@ -181,6 +183,7 @@ standing risk. Part B (the per-section analysis) is folded in where it raised a 
 
 | R | Slices changed | Trigger | Change | Evidence | Trailer |
 |---|---|---|---|---|---|
+| R3 | 05-shipped-priors (OPR.0.5.0.5): new item 0; items 1–7 and 9; `hacf_touches` adds `library/miner.py` and `tests/unit/test_motif_miner_r3.py`. 03-motif-miner (OPR.0.5.0.3, audited at 4ec066d) is **not** re-opened, and its SPEC and test file are not edited. Slices 01, 02 and 04 are unchanged. | Slice 03's handback (`qitem-20261206235455-ccf905e9`, "Spec gaps I did not decide") and audit (`qitem-20261207001249-784d3241`, ruling 7 and "spec gaps: confirmed"), on the lead's row `qitem-20261207001340-6ad69b08`. As audited, the miner: aborts the run on a `CoordinateError`; aborts on a bad HDF5 reaction; maps Z = 0 to `Og`; uses O(n²) memory in `theilslopes`; takes a plain median and IQR of dihedrals straddling ±π, with bounds that can leave (−π, π]. Two facts also arrived after 05 was compiled: TJ had Transition1x pre-fetched (advisor `qitem-20261206235159-fbfde469d88613f7`), and he supplied the L2 PDF (advisor `qitem-20261206233846-aeb7dc4f8ab71977`). | **The rules** (§5.6 "R3", slice 05 item 0), all mechanical: <br>• **R3-C:** a `CoordinateError` (or a non-finite value) at the TS skips the triplet as `coordinates: <msg>`. <br>• **R3-R:** with `skips=[…]`, a bad HDF5 reaction becomes `read: <msg>` (a missing child or dataset, a Z mismatch, Z out of range, a bad shape, a non-finite number). File-level faults still abort, and the XYZ reader stays strict (the caller's curated input). <br>• **R3-Z:** Z is checked against 1..118. <br>• **R3-S:** `MAX_SLOPE_SAMPLES = 2000`. Above it, Theil-Sen runs on the strided subsample `(i·n)//2000`; the gate and the median, IQR and bounds use all n. <br>• **R3-D:** dihedrals are summarised in the largest-gap frame, the median is returned to (−π, π], and the bounds are clipped to [−π, π], as angles are to [0, π]. <br>• **R3-E:** an all-skipped run exits 1. <br>**TJ's values are kept.** The slope is still Theil-Sen (Q3-A), measured within memory. The bounds are still min − IQR, max + IQR (F4-A) on the circle, so the labels `"theil_sen"` and `"rule:min-iqr,max+iqr"` stand. **No schema change.** <br>**Slice 05 also:** <br>• verifies the pre-fetched file in place of downloading it; <br>• records TJ's seven Rec answers in place of the stop check; <br>• fills L2 (Black et al. 2012, Table 1, R1 at 298 K, "C─C distance at saddle point (Å)", 2.27, B3LYP/6-31G(d)) from the captured PDF, as `table_text` checked by eye (the tool does not parse PDFs); <br>• adds the Q3 caveat to the page; <br>• calls `python -m eta_tsopt.library`. | `proto/r3/r3_slope_cap.py`, `.out`: peak +126 MiB at n = 2000 and +504 MiB at 4000, against about 300 GiB extrapolated to 1e5. The full slope falls inside the capped fit's 95 % CI in 12 of 12 cases, and the capped slope inside the full fit's in 8 of 12, with the largest difference 0.07 Å/Eh. Below the cap the result is identical. `r3_circular.py`, `.out`: a set about π with sd 0.1 gives a plain median of 3.006, an IQR of 6.16 and bounds ±9.30, against circular 3.129, 0.114 and (2.776, π). A set that does not straddle gives exactly the plain values, and the rule is permutation-invariant and rotation-equivariant. `r3_failures.py`, `.out`: on the audited code, a coincident-atom TS aborts the run, and Z = 0 maps to `Og`. PROTOTYPE. L2: `CAPTURE.md` "Captured later", sha256 `82af4413…`. | `HACF-Replan-Of: OPR.0.5.0.5` |
 | R2 | 02-motif-diff (OPR.0.5.0.2), item 5 and item 7. Built at 9a57708, not yet audited. | The builder's deviation 1 (`qitem-20261206231920-00d59bb7`), on the lead's row `qitem-20261206231939-0b0cff36`. Item 5 took the first sorted (k, m) whose (k, i) lay on some ring, so m was the lowest-index neighbour of j. `test_key_invariance` failed on a DA permutation, where an H on j sorted first. The builder added "(m, j) on some ring". | **The rule** (§5.2, slice 02 item 5). The candidates are the (k, m) of P-neighbours, k ≠ m, that lie on a smallest cycle through (i, j): the shortest k–m path in R ∪ P minus {i, j} has s − 3 edges. The pick is the smallest canonical key, then the smallest canonical atom tuple. No candidate means no dihedral. <br>**The builder's rule is not enough.** "(k, i) and (m, j) each on some ring" still lets either atom sit on a ring that does not contain (i, j), and still takes the first by index. In norbornene (cyclopentadiene + ethylene) it gives two different keys under permutation, depending on whether the bridge CH₂ or the sp² carbon sorts first. R2 gives one. So `matcher.py` at 9a57708 does **not** meet R2. That is a finding for slice 02's audit: the builder amends the pick and adds item 7's new test. <br>**Unchanged:** the goldens and atom sets on all three fixtures (DA candidates are exactly (1, 0, 5, 4) and (2, 3, 4, 5)), and slices 01, 03, 04 and 05. <br>**Test added:** `test_dihedral_pick_is_numbering_independent` (graph only). | `proto/r2/r2_dihedral_pick.py`, `.out` (norbornene: builder 2 keys, R2 1 key, over 200 permutations); `r2_fixture.py`, `.out` (the committed fixtures). PROTOTYPE. | `HACF-Replan-Of: OPR.0.5.0.2` |
 | R1 | 02-motif-diff (OPR.0.5.0.2); 05-shipped-priors (OPR.0.5.0.5). 01-motif-schema (OPR.0.5.0.1, audited) is not re-opened. | Slice 01's audit (`qitem-20261206230418-2ed9839b`, PASS at de00403) found two spec gaps; the lead's row is `qitem-20261206230441-cc6d5f87`. **(1)** Reversal-canonical angle and dihedral keys (§5.2, ADR-0036) were never carried into `parse_key`: a reversed key parsed, missed at every lookup level, and both orientations loaded as two entries. **(2)** A shipped table accepted an entry whose only record was `approved`, under either `approved` value. TJ's go ("Go, cited priors (Rec)") forbids an uncited value. | **Gap 1, the comparison pinned.** Orientation is the smaller **tuple of descriptor strings** (Python `str` order), the rule bond keys already use. So `C_sp3_cn4` < `C_sp_cn2` and `Pd_sd_cn10` < `Pd_sd_cn9`: a canonical form, not a chemical order. When the forward and reversed tuples are equal, both give the same key, and the atom-index tie decides only the primitive's atom order. One function, `schema.canonical_order`, is used by `parse_key` and by slice 02's emitter. <br>**Gap 2.** Every entry needs a `lit` or `mined` record (`synthetic` also counts in the synthetic load), whatever `approved` is. `check_priors` checks the same per entry (`FAIL:uncited`). <br>**Where.** Both code changes are in slice 02 (item 9): exactly three edits to `library/schema.py`, namely (a) `canonical_order`, (b) the reversal check in `parse_key`, (c) the citation check in `_check_entry_records`, each with its docstring. Tests go in a new `tests/unit/test_motif_schema_r1.py` (item 10). Slice 01's test files are **not** edited and must pass unchanged. Slice 05 adds the tool check and two test cases. <br>**Annex:** §5.2, §5.7, §5.15. No pin, value, citation or golden key changes; the golden angle and dihedral keys are already canonical. Slices 03 and 04 are unchanged. | `proto/r1/r1_patch.py`, `r1_probe.py`, `r1_probe.out` (PROTOTYPE): with the rules patched in, slice 01's two test files pass (108), the auditor's reversed angle is refused, and an approved-only entry is refused under both loads and both `approved` values. | `HACF-Replan-Of: OPR.0.5.0.1` |
 
@@ -513,6 +516,43 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
       the builder stops and reports.
   - **Wait for Q1.** The download starts only after TJ answers Q1 with A. On B or C slice 05 drops
     this step (§2.2).
+  - **Replan R3: pre-fetched.** Q1 is answered A. On TJ's word ("Can we download the
+    transition1x now so when that slice starts it isn't waiting on a download?") the advisor
+    pre-fetched the file to the path above (12-06 23:51Z, MD5 verified, sha256
+    `6a20f8a3f49c50d462270d10d4c44ca102e788072e2096a91d70b5a0f598b629`).
+    - This overrides "download only in slice 05's host job" for the download step only.
+    - Slice 05's first host job re-verifies the size, MD5 and sha256, and downloads only if the
+      file is missing or a check fails.
+    - Mining still runs as slice 05's host job.
+- **R3, the miner on real data** (slice 05 item 0; slice 03 is audited and is not re-opened).
+  These rules govern the run on Transition1x:
+  - **R3-C, coordinates.** A `CoordinateError` from `GeodesicInternals(...)`, `build` or `values`
+    at the TS, or a non-finite value, skips the triplet as `coordinates: <msg>`.
+  - **R3-R, the reader.** With `skips=[…]` (the CLI), a reaction with a missing child or
+    dataset, disagreeing `atomic_numbers`, Z out of range, a mis-shaped `positions[0]` or a
+    non-finite number is skipped as `read: <msg>`.
+    - These still abort the run: an argument error, a file that will not open, no `data` group,
+      h5py missing, and any other h5py exception (the file's sha256 was verified).
+    - The XYZ reader stays strict.
+  - **R3-Z, atomic numbers.** Z must lie in 1..`len(ELEMENT_SYMBOLS)`.
+  - **R3-S, the slope.** `MAX_SLOPE_SAMPLES = 2000`, a stated rule.
+    - The slope gate (n, energies, ΔE spread) uses all n.
+    - Above the cap, `theilslopes` runs on the samples at `(i·n)//2000`, i < 2000, in sample
+      order: deterministic, with no RNG.
+    - The label stays `"theil_sen"`, and `n` stays the full count.
+  - **R3-D, dihedrals.** The statistics are taken in the largest-gap frame:
+    - cut the circle at the largest gap between sorted samples (the wrap gap wins a tie);
+    - unwrap onto [start, start + 2π), and take the median, IQR, min, max and slope there;
+    - return the median to (−π, π] by subtracting 2π if it is above π, and apply the same shift
+      to the bounds;
+    - clip the bounds to [−π, π].
+
+    The label stays `"rule:min-iqr,max+iqr"`. When the wrap gap is the largest, the result is
+    the plain rule, clipped.
+  - **R3-E, all skipped.** A run that read triplets and skipped all of them exits 1 and writes
+    nothing.
+  - **The summary.** `triplets=` counts every reaction read, and `skipped=` counts all classes.
+    The `SKIPPED` lines are sorted by id.
 
 ### 5.7 Cited priors and the citation check (ADR-0039; F4, F5, F7, F19, F20; Q2)
 - **A `lit` record.** A JSON object with these fields:
@@ -540,6 +580,7 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
   | `schreiner2022_Fig2_HTML.png` | its Fig. 2 (the HDF5 layout; no child names) | `e436bf1e3510f76594680887345313381396fb8b236c52949ba9ea6db1422060` |
   | `datacite_t1x_v4.json` | DataCite, `rightsList` MIT (SPDX `mit`) | `b6c6cd790133a0e2e028a3a48a96a5a49de89b3b6c738e36fb3b7cc06c81c313` |
   | `figshare_t1x_v4.json` | Figshare API v4: `license` empty; the file's size and MD5 | `dcae04f0505c7a4440ea6725c1fa36cad844248fdc9558d9a75397491587250d` |
+  | `black2012_pnas.pdf` (R3) | TJ's PDF of Black et al., PNAS 2012, DOI 10.1073/pnas.1209316109; no licence printed | `82af44138d9f34724d4488c8e820f792b3b665373b79e5a1ebe9204e8c63a09e` |
 
 - **The seed entries, on the Recs.** Re-read by resolve from the captures, not from the draft:
   - **L1:** two entries, `C_sp3_cn4--breaking:acyclic--Cl_term_cn1` and
@@ -551,7 +592,21 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
   - **L5:** `C_sp2_cn3--forming:ring3--Pd_sd_cn2` 2.20 Å.
   - L3–L5 are from Vermeeren Fig. 4, row Pd(PH₃)₂, column C–Cl, ZORA-BLYP/TZ2P,
     `read_from: figure_image`.
-- **L2 (Black et al., PNAS 2012) is a gap unless captured.**
+- **L2 (Black et al., PNAS 2012): captured in replan R3.**
+  - **The capture.** TJ supplied the PDF (advisor row `qitem-20261206233846-aeb7dc4f8ab71977`).
+    Resolve copied it to the sources folder as `black2012_pnas.pdf` (sha256
+    `82af44138d9f34724d4488c8e820f792b3b665373b79e5a1ebe9204e8c63a09e`, `CAPTURE.md` "Captured
+    later").
+  - **What resolve read** in Table 1, row R1 (butadiene + ethylene) at 298 K, column "C─C
+    distance at saddle point (Å)": **2.27**.
+    - The level is from Methods: B3LYP/6-31G(d).
+    - The saddle points of R1–6 are symmetrical, so both forming bonds are 2.27.
+    - The PDF prints no licence. One numeric fact ships under F7-A.
+  - **The entry.** `C_sp2_cn3--forming:ring6--C_sp2_cn3`, `read_from: table_text`.
+    `check_priors` re-hashes the PDF and prints it as `CHECK-BY-EYE` (it parses XML tables only).
+    The builder reads the value again.
+  - **The PDF never enters the repository.** The bullets below are the pre-R3 record.
+- **Pre-R3: L2 was a gap unless captured.**
   - **Routes tried:**
     - Europe PMC `fullTextXML` (HTTP 500);
     - PMC OAI `pmc` (unsupported for this article);
@@ -575,8 +630,8 @@ seed.active)`. The default `pre_relax=True` tightens the coarse seed relaxation 
     `mined` record (else `FAIL:uncited`; replan R1);
   - **`lit`:** the capture exists and its sha256 matches. For `table_text`, the tool finds the
     quote in the captured XML: it locates the table by its label and the row and column named in
-    the locator, after stripping tags. For `figure_image` it prints `CHECK-BY-EYE <capture>
-    <locator> <quote>`.
+    the locator, after stripping tags. For `figure_image`, and for `table_text` from a non-XML
+    capture (R3: L2's PDF), it prints `CHECK-BY-EYE <capture> <locator> <quote>`.
   - **`mined`:** the miner record `motif_priors_t1x.json` in `--mined` exists, its sha256 matches
     `RUN.md`, and the entry's numbers equal the record's for that key.
   - **Output:** one line per entry, `PRIOR key=<k> scheme=<s> check=<pass|by-eye|FAIL:<why>>`, and
@@ -700,8 +755,9 @@ grep -E "test_ac3_tier15_gfn2|^AC3gfn2 |passed|skipped|failed|exit:" "$LOG3"
 - a `FAIL:` on any `PRIOR` line;
 - `exit: 75`: the host was busy. Wait and re-run.
 
-**The `CHECK-BY-EYE` lines** (L3–L5) are not failures. The auditor of slice 05 views the captured
-PNG once and records it, and the page labels those values "read off a figure".
+**The `CHECK-BY-EYE` lines** (L2 and L3–L5) are not failures. The auditor of slice 05 views the
+captured PNG and L2's PDF table once each and records them. The page labels L3–L5 "read off a
+figure" and L2 "read from a PDF table".
 
 **Where it is recorded:**
 - The lead quotes the nine `PASSED` lines, the `AC…` and `PRIORS` lines, the exit lines and both
@@ -749,10 +805,10 @@ figures are **prototype**.
 3. **03-motif-miner** (OPR.0.5.0.3, after 02). `miner.py`, h5py, AC1. **Q3** (the slope rule).
 4. **04-tier15-seed** (OPR.0.5.0.4, after 02). `seed.py`, the surrogate, the test table, AC3 on
    the surrogate and the GFN2 acceptance test. **Q3-C, Q4-B, Q5.**
-5. **05-shipped-priors** (OPR.0.5.0.5, after 01, 02, 03 and 04). `data/motif_priors.json` (L1,
-   L3–L5, L2 if captured, gaps), `tools/check_priors.py`, the shipped-table test,
-   `research/transition1x-licence.md`, then the Transition1x host job and the mined merge (on
-   Q1-A). **Q1, Q2, F4, F7** and Q3.
+5. **05-shipped-priors** (OPR.0.5.0.5, after 01, 02, 03 and 04). **Replan R3 first:** the miner
+   rules (item 0). Then `data/motif_priors.json` (L1–L5, gaps), `tools/check_priors.py`, the
+   shipped-table test, `research/transition1x-licence.md`, then the Transition1x host jobs on the
+   pre-fetched file and the mined merge. **Q1, Q2, F4, F7** and Q3, all answered A.
 
 `library/__init__.py` exports grow slice by slice (01, 02, 03, 04). Slices 03 and 04 both edit it
 and `pyproject.toml` is 03's alone, so they run in order: 03, then 04.
@@ -796,11 +852,11 @@ and `pyproject.toml` is 03's alone, so they run in order: 03, then 04.
 - **Eta.** Eta is read-only.
 
 ## 7. Risks & Mitigation
-- **R1, the shipped table is inert on some AC reactions** (F1). DA has no shipped prior unless L2
-  is captured. On F7-B, SN2 has none either.
+- **R1, the shipped table is inert on some AC reactions** (F1). Since R3, DA is seeded from L2's
+  captured PDF (bonds only; its dihedral is a gap). On F7-B, SN2 would have no prior.
   - **Mitigation:** the GFN2 gate falls back to the test table and says so, the page counts the
     shipped seeds, and every gap is listed.
-- **R2, figure-read values** (L3–L5) cannot be checked by text match.
+- **R2, figure-read values** (L3–L5), and L2's PDF table (R3), cannot be checked by text match.
   - **Mitigation:** the captured PNG with its sha256, a `CHECK-BY-EYE` line, a recorded view by
     the auditor, and the page label.
 - **R3, the key ignores charge and bond order** (F9): Cl⁻ cn0 and a Cl radical collide. `hyb` adds
@@ -848,7 +904,7 @@ and `pyproject.toml` is 03's alone, so they run in order: 03, then 04.
 | OPR.0.5.0.2 | slices/02-motif-diff | Add matcher.py (the 1.30 covalent graph, diff_reactant_product with forming/breaking bonds and the coupled angles and dihedrals, canonical 1-shell motif keys) and seeded in-repo generators for the Cl- + CH3Cl and Pd(PH3)2 + PhCl R/P fixtures with margin tests, and prove AC2 with exact sets and literal golden keys on SN2, Diels-Alder and Pd. |
 | OPR.0.5.0.3 | slices/03-motif-miner | Add miner.py and its CLI: deterministic MotifEntry statistics (median, IQR, rule bounds, Theil-Sen slope under stated floors) with mined provenance from XYZ triplets and from a Transition1x-layout HDF5 read from the data group only, statistics and provenance only, plus h5py in the dev group and the mining extra, proven by AC1. |
 | OPR.0.5.0.4 | slices/04-tier15-seed | Add seed.py with seed_tier15 and Tier15Seed: bonds required and angles/dihedrals optional from exact-level priors by default, A6a or clipped A6b targets, near-linear angles excluded for the prober, enforce on the IDPP midpoint, a coarse frozen relaxation on the caller's objective, collision floors and never-raise stop reasons, proven by AC3 on an IDPP surrogate with a synthetic test table and by a GFN2 acceptance_xtb test. |
-| OPR.0.5.0.5 | slices/05-shipped-priors | Ship motif_priors.json with literature entries read from captured sources (L1, L3-L5, L2 only if captured) and every uncited value as a gap, add the mechanical citation check tools/check_priors.py and the shipped-table tests, record the Transition1x licence evidence, and on TJ's Q1-A mine Transition1x in host jobs below eta and merge entries at or above the shipping floor. |
+| OPR.0.5.0.5 | slices/05-shipped-priors | Make the miner robust for real Transition1x data (replan R3: per-reaction skips, a Z range check, a memory-bounded slope, circular dihedral statistics), ship motif_priors.json with literature entries L1-L5 read from captured sources and every uncited value as a gap, add the mechanical citation check tools/check_priors.py and the shipped-table tests, record the Transition1x licence evidence, and mine the pre-fetched Transition1x in host jobs and merge entries at or above the shipping floor. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
