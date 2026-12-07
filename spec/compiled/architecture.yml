@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -79,14 +79,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.01
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: patched description
 - id: licence_gate
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
@@ -123,14 +123,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.02
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -188,14 +188,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.03
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -254,14 +254,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.04
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -323,14 +323,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.05
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -386,14 +386,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -468,14 +468,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -546,14 +546,14 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: clean
+  status: needs_review
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -623,14 +623,14 @@ nodes:
   - tests/unit/test_subspace_2n_run.py
   - tests/acceptance/test_ac1_sn2_xtb.py
   provenance:
-    last_slice: OPR.0.5.0.3
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T00:11:43+00:00'
     reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif-indexed TS prior package (eta_tsopt.library), slices OPR.0.5.0.1-5. schema.py:
     TABLE_SCHEMA 'eta_tsopt.motif_priors/1', provenance schemes lit/mined/approved/synthetic,
@@ -704,8 +704,11 @@ nodes:
   - tests/unit/test_shipped_priors.py
   - research/transition1x-licence.md
   - src/eta_tsopt/library/data/**
+  - tools/merge_priors.py
+  - tests/unit/test_merge_priors.py
+  - tests/unit/test_shipped_priors_r5.py
   provenance:
-    last_slice: OPR.0.5.0.5
+    last_slice: OPR.0.5.0.6
   review:
     reviewed_at: '2026-12-07T03:49:41+00:00'
     reviewed_by: audit:OPR.0.5.0.5

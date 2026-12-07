@@ -10,7 +10,7 @@ intent: "Make the shipped mined records clean before the v0.5.0 push: a committe
 depends_on: [OPR.0.5.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/library/data/**", tools/merge_priors.py, tests/unit/test_merge_priors.py, tests/unit/test_shipped_priors_r5.py, research/transition1x-licence.md, README.md]
@@ -284,13 +284,13 @@ checked them: no `lit` record holds a local path.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Item 3: `tools/merge_priors.py` and `tests/unit/test_merge_priors.py`. Item 8's addendum,
+- [x] Item 3: `tools/merge_priors.py` and `tests/unit/test_merge_priors.py`. Item 8's addendum,
   with "TJ's answer: pending". Run the oracle and commit.
-- [ ] **Stop** until TJ's licence answer (item 2) is in this slice's progress, quoted with its
+- [x] **Stop** until TJ's licence answer (item 2) is in this slice's progress, quoted with its
   row. On C, stop and hand back to the lead.
-- [ ] Item 4: move the before-state, run `ts-v050-t1x-remine`, and check its `MINER` line.
-- [ ] Item 5: the faithfulness check and the new `RUN.md`.
-- [ ] Items 6, 7 and 9: the merge, `test_shipped_priors_r5.py`, the Credits bullet, the addendum's
+- [x] Item 4: move the before-state, run `ts-v050-t1x-remine`, and check its `MINER` line.
+- [x] Item 5: the faithfulness check and the new `RUN.md`.
+- [x] Items 6, 7 and 9: the merge, `test_shipped_priors_r5.py`, the Credits bullet, the addendum's
   answer line, and the page lines. Run the oracle, `check_priors` and the shipped-surface scan, and
   commit.
 
