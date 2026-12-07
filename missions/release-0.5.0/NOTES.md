@@ -21,7 +21,21 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.5.0.5) Transition1x real layout: energy dataset is wB97x_6-31G(d).energy (README says eV; attrs are all empty); the mine run read 10073 reactions with 1 coordinates skip (C5H6O2/rxn7369, rank deficient 33 vs 32), 267 mined keys at n>=10 and 297 below the floor; no mined key hit a literature or gap key (shadowed=0, filled=0), so the DA dihedral and the SN2 angle stay gaps. anchors: none
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.5.0.5) Verdict-page lines (item 9): credit Schreiner et al. (Transition1x, DOI 10.1038/s41597-022-01870-w; dataset DOI 10.6084/m9.figshare.19614657.v4); licences: data MIT (DataCite), paper CC BY 4.0, Kubelka 2017 CC-BY-NC-ND (one numeric fact, F7-A), Vermeeren 2018 CC-BY-4.0, Black 2012 PNAS none stated (one numeric fact, F7-A), loader repo no licence (not used); Q3 caveat verbatim: the slope was measured on small H/C/N/O molecules and may not transfer to Pd or other metals.; R3: slopes above 2000 samples are fitted on a stated strided subsample; dihedral statistics are taken on the circle (largest-gap frame) with bounds clipped to [-pi, pi]; skipped reactions are counted with reasons (1 of 10073: coordinates rank deficient); R4: energy unit eV from the Transition1x repository README (captured, sha256 7a42aa9a...), which describes the loader dictionary key of the same name as the HDF5 dataset; SHADOWED: none; FILLED: none. anchors: none
 
+## Errata (lead, mission close; the audited specs are left as written)
+
+- **Slice 05's executed-progress detail is off by two captures.** It says "all 8 sha256 re-hashed", but CAPTURE.md lists 10: the two Transition1x loader captures (README, project API) were added after the halt. The auditor re-hashed all 10, and every hash matches.
+- **A re-mine is byte-identical only at the same `--out` path.** Each mined record stores the miner's argv, which includes `--out`. The audit's re-mine to another path gave sha256 d9a0f840…; with the path normalised, the bytes equal `4a71e4de…73300` (slice 05's audit).
+- **Slice 05's literature counts are records, not entries.** check_priors counts `lit=`/`mined=`/`by_eye=` as provenance records. At v0.5.0 every entry carries exactly one record, so the counts equal entries.
+- **Slice 05's wall times for `ts-v050-t1x-layout` and `ts-v050-t1x-posunit` are labelled upper bounds,** queue included. The host keeps no per-job run time; the auditor accepted this.
+- **Known gaps for later, not defects against the spec:**
+  - The merge into the shipped table ran from an uncommitted scratch script. The audit verified the 267 mined entries are identical to the mine output, but a table refresh cannot yet be reproduced from the repo.
+  - The DA dihedral key `C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3` is not among the 267 mined keys. The 297 below-floor keys are not listed, so whether it fell below the floor is unknown. It ships as a gap.
+  - GFN2 AC3 A6b used a fixed caller ΔE of 0.2 Eh, because the spec is silent (slice 04's audit). A GFN2 single-point ΔE check needs relaxed end points; it is a v0.6.0 question.
+  - The slope prior was measured on small H/C/N/O molecules and may not transfer to Pd or other metals (TJ's Q3 caveat).
+  - At slice 05's audit the code-graph index was `stale_index`; the blast radius came from the diff and file globs.
+
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 4
+- replan commits: R1 fcca327 replans OPR.0.5.0.1 (slice 01 audit gaps: canonical key order and the citation rule, landed in slice 02); R2 bcdb4e9 replans OPR.0.5.0.2 (a numbering-independent dihedral pick; the builder's in-passing fix still failed on norbornene); R3 3575482 replans OPR.0.5.0.5 (miner robustness for real Transition1x data, R3-C/R/Z/S/D/E; the pre-fetched file and L2 from TJ's PDF); R4 f9996a3 replans OPR.0.5.0.5 (the real Transition1x layout: `--energy-dataset`, three child groups, energy unit eV cited to the README capture, precedence losers to RUN.md not gaps, `--ram-mb` 8192).
+- stories: pending. Four, one per replan (R1–R4), are drafted. The project's gate hook refuses the lore tool's `propose --type story` in bypassPermissions mode, and the operator declined to switch the scribe seat (row qitem-20261207040734-822f1addc6e9c78e). They are carried to the next release's mission close.
