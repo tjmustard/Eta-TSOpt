@@ -32,6 +32,7 @@
 - [Development](#development)
 - [Roadmap](#roadmap)
 - [Credits](#credits)
+- [References](#references)
 - [Licence](#licence)
 
 ## Features
@@ -168,6 +169,12 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
   ported module's header.
 - **Transition1x.** The v0.5.0 priors are mined from Schreiner et al.'s Transition1x
   dataset (DOI 10.1038/s41597-022-01870-w).
+
+## References
+
+- Schreiner, M., Bhowmik, A., Vegge, T., Busk, J. & Winther, O. Transition1x - a dataset for building
+  generalizable reactive machine learning potentials. *Scientific Data* 9, 779 (2022).
+  DOI 10.1038/s41597-022-01870-w.
 
 ## Licence
 
