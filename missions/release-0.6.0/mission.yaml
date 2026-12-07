@@ -22,10 +22,13 @@ composition:
     - ref: slices/04-cli/slice.yaml
       order: 40
       active: true
+    - ref: slices/06-core-record-hardening/slice.yaml
+      order: 45
+      active: true
     - ref: slices/05-shipped-cores/slice.yaml
       order: 50
       active: true
-    - ref: slices/06-core-record-hardening/slice.yaml
-      order: 45
+    - ref: slices/07-release-version-pin/slice.yaml
+      order: 60
       active: true
 # Optional team and SDLC sections are added here.

@@ -284,6 +284,27 @@ they raised one (marked "Part B").
   other audited line that breaks: the default argument keeps every existing `match_core` and
   projection call, and a template that was eligible is chosen identically. Gate steps 3 and 4
   are re-run after the change.
+- **R8 (2026-12-07, lead's row qitem-20261207205650-a49bd9c2b43042c3, resumed on row
+  qitem-20261207210136-1c9497ff, after the release bump to 0.6.0 at `623f1e6`).** The bump
+  breaks the audited v0.5.0 test `tests/unit/test_shipped_priors_r5.py:62`, which asserts every
+  mined record's `miner` equals `f"eta_tsopt {__version__}"` (host run `ts-v060-bump-unit`:
+  1 failed, 1275 passed). TJ's v0.5.0 decision is that a mined record carries the version that
+  mined it, and the shipped table was mined at 0.5.0. The lead's ruling, mechanical:
+  - the test pins the mining release as one module-level constant, `MINED_BY = "eta_tsopt
+    0.5.0"`; the `__version__` import goes and the line 48 docstring follows;
+  - **no re-mine:** it would change the priors sha that `check_cores rerun` requires
+    (`priors_sha256`) and cascade into the Diels-Alder core;
+  - `tools/merge_priors.py:109` keeps requiring the current version, because it checks a fresh
+    mine.
+
+  **Placement:** a new slice **07-release-version-pin** (OPR.0.6.0.7, after 05), since slices
+  01–06 are audited. A grep of `tests/` and `tools/` for `__version__`, `eta_tsopt_version` and
+  `"miner"` found no other line that pins shipped data to the current version.
+
+  **`mission.yaml`:** R1 listed slice 06 (order 45) after slice 05 (order 50), which
+  `hyper_scope.py` refuses (`lifecycle_order_invalid`). The two entries are swapped, orders
+  unchanged, by TJ's word (advisor row qitem-20261207210125-2ccaee7a, option A).
+- **Seed deviations (R8):** none. Slice 07 is new; no other slice changes.
 - **Seed deviations (R7):** slice 05's intent, `hacf_touches`, `lore_refs`, items 1, 2, 5, 6(b),
   7, 8 and 10–13, the task list, the Negative Space, the proof contract and the source material;
   this mission's F1 row, §5.4 step 2 and §5.6 eligibility.
@@ -764,6 +785,7 @@ A failed step 3 is reported to `advisor-lead@kernel` with the `AC1gfn2` line and
 | R5 | Slice 04 audit silences (replan, landed in slice 06) | `route` exits 1 on a False reaction match, with `match=` on the ROUTE line when checked; a missing xtb binary and `merge` on a missing CANDIDATES file exit 2 | **ADR-0051**, amends ADR-0045's F17 bullet, relates to ADR-0047 and ADR-0050 |
 | R6 | Slice 06 vs two audited tests (replan) | The rules stand; three named audited-test lines change: the `COMPUTED` fixture's `inputs` in `test_core_schema.py`, and ` match=True` in `test_cli.py` test (d) | None: R1 and R5 as written |
 | R7 | Slice 05 halt (replan) | Tier 1 picks each match by the active rule first, then by fit (twin ties no longer decided by float noise); the shipped-table test rewritten; builder decisions written into slice 05 | **ADR-0052**, amends ADR-0045's F1 bullet, relates to ADR-0046 |
+| R8 | The 0.6.0 bump vs the audited v0.5.0 hygiene test (replan) | A new slice 07 pins the shipped table's mined records to the release that mined it (`MINED_BY = "eta_tsopt 0.5.0"`), not the current `__version__`; no re-mine, no data or code change | None: TJ's v0.5.0 mining-version rule as written |
 
 All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 are the two amending ADRs TJ's Q1 answer requires (the draft's ADR-A and ADR-B). They go to TJ for approval on a page before the release (the lead builds it). ADR-0039 and ADR-0040 are not edited: the new nodes relate to them and say what they amend.
 
@@ -774,6 +796,7 @@ All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 
 4. **04-cli** (OPR.0.6.0.4, after 03). `cli.py`, `__main__.py`: `route` (staging into `--out` by default) and `learned review|merge`.
 5. **06-core-record-hardening** (OPR.0.6.0.6, after 01; ordered after 04, replan R1). Refuses local paths and malformed `inputs`/`env` in `computed` records, `fullmatch` on the template id, a truthful `relax_converged` (slice 01 audit dev 5, dev 4).
 6. **05-shipped-cores** (OPR.0.6.0.5, after 04 and 06). The isoprene fixture, `tools/check_cores.py`, the GFN2 core runs, `conserved_cores.json`, the shipped-core tests, AC1 on GFN2 (hard gate). TJ's Q1-A, Q2-A, F10-A.
+7. **07-release-version-pin** (OPR.0.6.0.7, after 05; replan R8). `test_shipped_priors_r5.py` pins the mined records to `MINED_BY = "eta_tsopt 0.5.0"` instead of the current `__version__`, so the 0.6.0 bump passes the light gate.
 
 `library/__init__.py` exports grow in slices 01, 03 and 05, in order.
 
@@ -841,7 +864,8 @@ All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 
 | OPR.0.6.0.3 | slices/03-learned-overlay | Add library/overlay.py for TJ's Q3-D learned loop: the router stages IRC-verified, reaction-matched R+P statistics to a caller-named candidates file under a flock with atomic replace, review shows them, and merge_candidates moves accepted ones into learned_priors.json (all or none, approved entries untouched, k_eff null, no read path), wired into UniversalTSRouter and proven by AC3. |
 | OPR.0.6.0.4 | slices/04-cli | Add cli.py and __main__.py: python -m eta_tsopt route over XYZ files (xtb or leps, staging into the fresh --out directory by default, strict JSON, exit 0/1/2 with every bad argument refused before any calculator call) and learned review/merge for the person approval step. |
 | OPR.0.6.0.5 | slices/05-shipped-cores | Ship the Diels-Alder and Pd(PH3)2/PhCl cores as computed records from GFN2 host runs of the router with committed artifacts, add tools/check_cores.py (derive, check, rerun) and the isoprene+ethylene fixture, and prove AC1 on GFN2 as the hard release gate. |
-| OPR.0.6.0.6 | slices/06-core-record-hardening | Replan R1 of slice 01's audit: refuse a local, home or parent-relative path and a malformed shape in a computed record's inputs and env, fullmatch the template id, and report relax_converged truthfully when the gate's coordinate build fails after a converged relaxation, each proven by a new unit test. |
+| OPR.0.6.0.6 | slices/06-core-record-hardening | Replan R1 of slice 01's audit: refuse a local, home or parent-relative path and a malformed shape in a computed record's inputs and env, fullmatch the template id, and report relax_converged truthfully when the gate's coordinate build fails after a converged relaxation, each proven by a new unit test; and (replan R5, slice 04's audit) three CLI exit rules: learned merge on a missing CANDIDATES file exits 2, a missing xtb binary exits 2, and route exits 1 on a False reaction match with match= on the ROUTE line. |
+| OPR.0.6.0.7 | slices/07-release-version-pin | Replan R8: the 0.6.0 release bump breaks the audited v0.5.0 hygiene test, so test_shipped_priors_r5.py line 62 asserts each mined record's miner against one stated constant, the release that mined the shipped table (eta_tsopt 0.5.0), instead of the current __version__, with no code, data or other test changed. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
