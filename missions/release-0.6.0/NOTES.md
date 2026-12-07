@@ -12,6 +12,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-12-07 - mission scaffolded.
+- 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.6.0.1) GeodesicMinimizer turns a CalculatorError into a result, so a caller that must propagate it has to keep the exception itself; the core surrogate P-RFO is start-sensitive (soft shear and spectator modes). anchors: none
 
 ## Lore capture
 

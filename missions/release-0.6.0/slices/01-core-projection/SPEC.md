@@ -2,7 +2,7 @@
 id: OPR.0.6.0.1
 slice: 01-core-projection
 mission: release-0.6.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Add library/cores.py (CoreTemplate3D with computed/lit/synthetic/approv
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/cores.py, src/eta_tsopt/library/projection.py, src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/data/conserved_cores.json, tests/unit/core_surrogate.py, tests/unit/v060_guards.py, tests/unit/test_core_schema.py, tests/unit/test_core_projection.py]

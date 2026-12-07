@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: AC1 surrogate core_rmsd=8.50e-18 relax=True spectator_bonds_kept=True gate_norm=0.000176 prfo_converged=True; 1105 unit passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

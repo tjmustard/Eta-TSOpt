@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.6.0.1 | 01-core-projection | executed |  | 2026-12-07T12:26:45+00:00 executed |
+| OPR.0.6.0.1 | 01-core-projection | audited |  | 2026-12-07T12:46:37+00:00 audited |
 | OPR.0.6.0.2 | 02-universal-router | compiled | OPR.0.6.0.1 | 2026-12-07T12:07:20+00:00 compiled |
 | OPR.0.6.0.3 | 03-learned-overlay | compiled | OPR.0.6.0.2 | 2026-12-07T12:07:21+00:00 compiled |
 | OPR.0.6.0.4 | 04-cli | compiled | OPR.0.6.0.3 | 2026-12-07T12:07:21+00:00 compiled |
