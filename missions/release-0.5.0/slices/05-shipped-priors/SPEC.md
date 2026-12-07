@@ -4,7 +4,7 @@ slice: 05-shipped-priors
 mission: release-0.5.0
 status: active
 stage: wip
-verified: "2026-12-07 against scaffold (replan R3)"
+verified: "2026-12-07 against scaffold (replan R4)"
 created: "2026-12-06"
 intent: "Make the miner robust for real Transition1x data (replan R3: per-reaction skips, a Z range check, a memory-bounded slope, circular dihedral statistics), ship motif_priors.json with literature entries L1-L5 read from captured sources and every uncited value as a gap, add the mechanical citation check tools/check_priors.py and the shipped-table tests, record the Transition1x licence evidence, and mine the pre-fetched Transition1x in host jobs and merge entries at or above the shipping floor."
 depends_on: [OPR.0.5.0.1, OPR.0.5.0.2, OPR.0.5.0.3, OPR.0.5.0.4]
@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: blocked
 node_id: library
 parent: eta_tsopt
-hacf_touches: ["src/eta_tsopt/library/data/**", src/eta_tsopt/library/miner.py, tests/unit/test_motif_miner_r3.py, tools/check_priors.py, tests/unit/test_shipped_priors.py, research/transition1x-licence.md]
+hacf_touches: ["src/eta_tsopt/library/data/**", src/eta_tsopt/library/miner.py, tests/unit/test_motif_miner_r3.py, tests/unit/test_motif_miner_r4.py, tools/check_priors.py, tests/unit/test_shipped_priors.py, research/transition1x-licence.md]
 hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
 lore_refs: [ADR-0039, ADR-0040, ADR-0042]
 hacf_legacy_source: null
@@ -54,8 +54,10 @@ Four things, in this order:
 - **The R3 rules were prototyped** (mission §2.4 R3, `proto/r3/`; all figures prototype).
 
 **What holds it below 10.**
-- **The file's own facts.** Transition1x's child-group names and energy unit are unknown until
-  the file is read. Items 7(b) and 7(c) have stop rules for them.
+- **The file's own facts.** Replan R4 pinned them from the builder's layout listing and the
+  captured README: the child groups are `reactant`, `transition_state` and `product`, the energy
+  dataset is `wB97x_6-31G(d).energy`, and its unit is eV. The listing covers one reaction; any
+  other reaction that differs becomes a `read:` skip, and item 7(e)'s 5 % stop rule bounds them.
 - **Timing.** The host jobs queue behind higher-priority work.
 - **The slope cap is a stated rule.** Above `MAX_SLOPE_SAMPLES`, the fitted slope is an estimate
   of the full Theil-Sen slope. In the prototype the full slope fell inside the capped fit's 95%
@@ -186,6 +188,57 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
        - **A set near 0.4:** median, IQR and bounds equal the plain rule.
        - **A set near π that does not cross it:** `max_bound` is clipped to π.
        - **Permutation** of the samples changes nothing.
+0a. **The energy dataset name (replan R4; a second commit, after item 0).** The real file names
+   its energy dataset `wB97x_6-31G(d).energy`, so the audited `child["energy"]` would make every
+   reaction a `read:` skip and the run exit 1 (R3-E). Edit `src/eta_tsopt/library/miner.py` only.
+   The tests go in a new `tests/unit/test_motif_miner_r4.py`. Neither `test_motif_miner.py`
+   (slice 03) nor `test_motif_miner_r3.py` (item 0) is edited; both must pass unchanged.
+   - **R4-N, the rule.**
+     - **The reader.** `read_t1x_hdf5` gains a keyword `energy_dataset: str = "energy"`.
+       `_read_child` reads `child[energy_dataset][0]` in place of `child["energy"][0]`. A missing
+       dataset is the existing R3-R `read:` skip, and its message names the dataset.
+     - **The CLI.** The `hdf5` subcommand gains `--energy-dataset NAME`, default `energy`. It is
+       passed to the reader as given. Help text: "the energy dataset in each child group
+       (default: energy)".
+     - **The default keeps slice 03's behaviour.** Slice 03's fixtures and AC1 pass no option, so
+       they read `energy` as audited, and both `AC1 …` lines stay byte-identical.
+     - **A bad name is an argument error.** An empty name, or one containing `/` (which h5py
+       would read as a path), makes the reader raise `ValueError` before it opens the file. The
+       CLI prints `error: --energy-dataset must be a non-empty name without '/'` to stderr,
+       writes nothing and returns 2, as for `--min-samples`.
+     - **The unit.** `energy_unit` is the unit of the named dataset.
+     - **Provenance.** The mined record's `command` (argv) carries the option as passed. No
+       schema change.
+     - **R3-E's message** becomes `error: every triplet was skipped; check the child-group names
+       and --energy-dataset`. It still contains the text `test_motif_miner_r3.py` asserts.
+     - **Docstrings.** The module docstring, `read_t1x_hdf5`'s layout line and `_read_child`
+       name the dataset as `<energy_dataset>`, default `energy`.
+   - **What R4 does not change.**
+     - **`positions` and `atomic_numbers`** carry those names in the real file, as in slice 03's
+       fixtures, so they get no option. The real `positions` is `(1, n, 3)`, so `positions[0]` is
+       `(n, 3)`, which R3-R already checks against `len(atomic_numbers)`.
+     - **Not read:** each child's `hash` and `wB97x_6-31G(d).forces`, and the datasets that sit
+       beside the three child groups at reaction level (`atomic_numbers`, `positions`,
+       `wB97x_6-31G(d).energy`, `wB97x_6-31G(d).forces`). The reader indexes the three named
+       child groups only, so they are ignored as audited.
+   - **The tests** (`tests/unit/test_motif_miner_r4.py`, `no_network`, synthetic data only; they
+     may import helpers from slice 03's and item 0's test modules).
+     - `test_r4_real_layout`: a test-written HDF5 in the observed layout. Each reaction group holds
+       the four reaction-level datasets and three child groups `reactant`, `transition_state` and
+       `product`. Each child holds `atomic_numbers (m,)` int32, `hash ()` int64, `positions
+       (1, m, 3)`, `wB97x_6-31G(d).energy (1,)` in eV and `wB97x_6-31G(d).forces (1, m, 3)`. Use
+       at least two reactions.
+       - With `energy_dataset="wB97x_6-31G(d).energy"`, the reader yields triplets equal (ids,
+         symbols, positions, energies) to those it yields with the default from the same
+         reactions written in slice 03's layout (`energy`).
+       - The CLI with `--energy-dataset 'wB97x_6-31G(d).energy'` exits 0 with `skipped=0`.
+     - `test_r4_default_name_on_real_layout`: the same file with no option. Every reaction is a
+       `read:` skip naming `'energy'`, the CLI returns 1, `--out` is not written, and stderr holds
+       R4's R3-E message.
+     - `test_r4_bad_energy_dataset_name`: `""` and `"a/b"`. The reader raises `ValueError`. The
+       CLI returns 2, prints the R4 error and does not write `--out`.
+     - `test_r4_default_is_energy`: `inspect.signature(read_t1x_hdf5)` gives `energy_dataset` the
+       default `"energy"`.
 1. **Read the sources yourself** from `~/.hacf/ts-hacf/sources/v0.5.0/`. Never take a number
    from the mission, the draft or this file.
    - **Check** each capture's sha256 against `CAPTURE.md`.
@@ -239,10 +292,16 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
    - the SN2 angle `Cl_none_cn0--C_sp3_cn4--Cl_term_cn1`: "no cited angle; Kubelka prints none";
    - the DA dihedral `C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3`: "no cited dihedral";
    - the Pd + CH₃Cl breaking key `C_sp3_cn4--breaking:ring3--Cl_term_cn1`: "no verified source";
-   - L2 only under item 2's fallback;
-   - a literature or mined entry that loses on precedence (item 7(f)).
+   - L2 only under item 2's fallback.
 
    Each `reason` is written as a sentence a reader of the page understands.
+   - **What a gap is (R4).** A gap is a key that ships **no** value. So the table's keys and the
+     gap keys are always disjoint. An entry that loses on precedence is not a gap: its key still
+     ships a value (item 7(f)).
+   - **A mined entry may fill a gap (R4).** If the merge ships a mined entry whose key is one of
+     the gaps above, that gap is removed (Q2-A: a `mined` record is a citation). With Transition1x
+     (H, C, N and O only) this can happen only to the DA dihedral; the Cl and Pd keys cannot be
+     mined.
 5. **`tools/check_priors.py`** (stdlib only; `mypy --strict` clean, since `tools` is in mypy's
    files).
    - **The command:** `python -I tools/check_priors.py --table <json> --sources <dir> [--mined
@@ -285,8 +344,10 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
      - every mined entry has `sample_count ≥ MIN_SHIPPED_MINED_SAMPLES`;
      - every mined dihedral's bounds lie in [−π, π] (R3-D);
      - every key passes `parse_key`;
-     - the table and gap keys are disjoint;
-     - the gaps include the angle, dihedral and Pd + CH₃Cl keys of item 4;
+     - the table and gap keys are disjoint (R4: this stays the rule; item 7(f) never writes a
+       shadowed key to `gaps`);
+     - each of item 4's angle, dihedral and Pd + CH₃Cl keys is either a gap or the key of a
+       mined entry (R4: a mined entry may fill a gap);
      - dump → load → dump is byte-identical with the committed file.
    - **`test_shipped_keys_match_fixtures`:** each `lit` key is emitted by `diff_reactant_product`
      on its fixture: SN2 for L1, DA for L2 (unless item 2's fallback made it a gap), and Pd for
@@ -321,12 +382,24 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
    - **(b) Read the layout** in one host job, `ts-v050-t1x-layout`. A short `uv run python` with
      h5py prints:
      - the top groups;
-     - for the first formula and reaction under `data`: the child-group names, the datasets and
-       their shapes, `attrs`, and the first three energies of each child.
+     - for the first formula and reaction under `data`: its members, the child groups' datasets
+       and their shapes, and `attrs`.
 
-     Copy the output to `RUN.md`. **Pin the three child names** from that listing. **Stop and
-     report** if there are not exactly three children recognisable as reactant, transition state
-     and product.
+     Copy the output to `RUN.md`. **Pin the three child names** from that listing.
+     - **"Children" means child groups (R4; the lead's ruling).** The reaction group's members
+       that are `h5py.Group`s are its children. Datasets beside them at reaction level do not
+       count and are not read.
+     - **Stop and report** if there are not exactly three child groups recognisable as reactant,
+       transition state and product.
+     - **Done (R4).** The job ran (exit 0) and its listing is in `RUN.md`. The reaction
+       `C2H2N2O/rxn2091` has seven members: the datasets `atomic_numbers`, `positions`,
+       `wB97x_6-31G(d).energy` and `wB97x_6-31G(d).forces`, and exactly three child groups.
+       **Pinned:** `reactant`, `transition_state`, `product`. Each child holds `atomic_numbers
+       (m,)`, `hash ()`, `positions (1, m, 3)`, `wB97x_6-31G(d).energy (1,)` and
+       `wB97x_6-31G(d).forces (1, m, 3)`.
+     - **No re-run (R4).** The old "first three energies" line printed nothing, because it looked
+       for `energy`. It is dropped, not repaired: the unit comes from item 7(c) and never from
+       magnitudes, so the energies decide nothing here.
    - **(c) The energy unit.**
      - **Look for a citable statement** of the unit: the paper (captured), the Figshare
        description (captured JSON), or the repository README (fetch it, capture it with sha256,
@@ -334,13 +407,41 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
      - **If found,** pass `--energy-unit` and cite it in `RUN.md`.
      - **If not,** mine with a placeholder unit, but drop every slope to 0.0 with `slope:
        "insufficient"` and record "unit not stated by the source" in `RUN.md` and on the page.
-       Never infer a unit from magnitudes.
+       Never infer a unit from magnitudes, or from the dataset name's suffix.
+     - **Found (R4): `--energy-unit eV`.**
+       - **The source.** `t1x_loader_README.md` in the sources folder: the Transition1x
+         repository's README, from
+         `https://gitlab.com/api/v4/projects/matschreiner%2FTransition1x/repository/files/README.md/raw?ref=HEAD`,
+         retrieved 2026-12-07, sha256
+         `7a42aa9a7e6aefb1241d9f3525c79049eac57d35759264cdeee34b9a6ae857a4` (`CAPTURE.md`).
+       - **The quote** (verbatim): "wB97x_6-31G(d).energy:             total energy of molecule in
+         eV." It also states: "positions: list of x, y, z coordinates of all atoms in the
+         molecule in Å."
+       - **The link between README and file.** The README describes the per-molecule dictionary
+         its loader returns. That dictionary's key `wB97x_6-31G(d).energy` is the same string as
+         the HDF5 dataset the miner reads (item 7(b)), so the statement covers that dataset. This
+         link is the citation. Do not read the loader code to strengthen it.
+       - **Nothing else states it.** The paper, the Figshare JSON and every HDF5 `attrs` (root,
+         reaction group, child groups, datasets; all `{}`) state no unit.
+       - **The fallback.** If the README's sha256 no longer matches `CAPTURE.md`, the "If not"
+         rule above applies.
    - **(d) The positions unit.** Accept Å only if the median reactant C–H distance (pairs bonded
      by the 1.30 rule) is within [1.0, 1.2]. Otherwise stop and report.
-   - **(e) Mine** in one host job, `ts-v050-t1x-mine`, after item 0 is committed:
+     - **Done (R4).** Host job `ts-v050-t1x-posunit` exit 0: 10073 reactions, 0 unreadable,
+       64172 C–H pairs, median 1.0945 Å (min 1.0672, max 1.1178). Å is accepted, and the README
+       states Å too.
+   - **(e) Mine** in one host job, `ts-v050-t1x-mine`, with `--ram-mb 8192`, after items 0 and 0a
+     are committed:
      ```sh
-     python -m eta_tsopt.library hdf5 <file> --reactant-group <r> --ts-group <ts> --product-group <p> --energy-unit <u> --dataset-doi 10.6084/m9.figshare.19614657.v4 --paper-doi 10.1038/s41597-022-01870-w --licence MIT --theory "wB97x/6-31G(d)" --ts-kind ci_neb_image --min-samples 10 --out ~/.hacf/ts-hacf/mined/v0.5.0/motif_priors_t1x.json
+     python3 /home/tjmustard/.openrig/specs/ts-hacf/bin/hacf-host.py job run --job ts-v050-t1x-mine --ram-mb 8192 -- uv run --frozen python -m eta_tsopt.library hdf5 ~/.hacf/ts-hacf/data/transition1x/Transition1x.h5 --reactant-group reactant --ts-group transition_state --product-group product --energy-dataset 'wB97x_6-31G(d).energy' --energy-unit eV --dataset-doi 10.6084/m9.figshare.19614657.v4 --paper-doi 10.1038/s41597-022-01870-w --licence MIT --theory "wB97x/6-31G(d)" --ts-kind ci_neb_image --min-samples 10 --out ~/.hacf/ts-hacf/mined/v0.5.0/motif_priors_t1x.json
      ```
+     - **The quotes matter.** `(` and `)` are shell syntax, so the dataset name is single-quoted.
+     - **The reservation (R4): 8192 MiB.** The CLI holds every triplet in memory (about 10⁴
+       reactions of three small H/C/N/O geometries: tens of MiB) and the per-key samples. The
+       largest single allocation is one capped `theilslopes` call, about 126 MiB at n = 2000
+       (R3-S, `proto/r3/r3_slope_cap.out`); keys are fitted one at a time. 8192 MiB is a ceiling
+       with a wide margin, not a measurement. If the job is killed for memory, stop and report;
+       do not raise the reservation on your own.
      - **Record in `RUN.md`:**
        - the `MINER …` line, `below_floor=` and `output_sha256:`;
        - the `SKIPPED` lines, tallied by reason class (`read:`, `coordinates:`, diff), with the
@@ -350,9 +451,17 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
    - **(f) Merge.**
      - Copy every entry with `sample_count ≥ 10` into the shipped table, unchanged.
      - **On a key that also has a literature entry:** the mined entry wins iff `sample_count ≥
-       MIN_SLOPE_SAMPLES` (30), else the literature one does. The loser goes in `gaps` with
-       reason `shadowed by <scheme>`.
-     - **Below-floor keys** are not listed one by one. Record their count in `RUN.md`.
+       MIN_SLOPE_SAMPLES` (30), else the literature one does.
+     - **The loser (R4).** It is dropped from the shipped table and is **not** written to `gaps`,
+       because its key still ships a value and the table and gap keys stay disjoint (item 6).
+       - `RUN.md` gets one line per loser, sorted by key: `SHADOWED key=<k> shipped=<lit|mined>
+         dropped=<lit|mined> mined_n=<n>`, then `shadowed=<count>`. A dropped literature entry's
+         line also names its capture and locator.
+       - Progress lists the same lines for the verdict page (item 9).
+     - **A mined entry on a gap key (R4).** It ships, and that gap is removed (item 4). `RUN.md`
+       gets `FILLED key=<k> mined_n=<n>` per such key, then `filled=<count>`.
+     - **Below-floor keys** are not listed one by one, in `gaps` or elsewhere. Record their count
+       in `RUN.md`.
    - **The record.** `RUN.md` also records the host job names, exit codes, wall times and the
      queueing note.
 8. **`research/transition1x-licence.md`** (F20) quotes:
@@ -374,6 +483,10 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
      - dihedral statistics are taken on the circle (largest-gap frame), with bounds clipped to
        [−π, π];
      - skipped reactions are counted, with their reasons.
+   - **R4:**
+     - the energy unit, eV, with its source (the Transition1x README capture) and the note that
+       the README describes the loader's dictionary key of the same name as the dataset;
+     - each `SHADOWED` and `FILLED` line from item 7(f), or "none".
 
 ## 3. Implementation Plan (Task List)
 
@@ -384,7 +497,10 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
 - [ ] Write `tools/check_priors.py`, `tests/unit/test_shipped_priors.py` and
   `research/transition1x-licence.md`.
 - [ ] Run the oracle, then `check_priors.py` on the literature table, then commit that state.
-- [ ] Run host jobs (a)–(e), merge (f), re-run the checks, and commit.
+- [ ] Item 0a (R4): `--energy-dataset` and `test_motif_miner_r4.py`. Run the oracle (slice 03's
+  and item 0's miner tests pass unedited, AC1's two lines byte-identical) and commit.
+- [ ] Run host jobs (a)–(e) ((a), (b) and (d) are already done and recorded), merge (f), re-run
+  the checks, and commit.
 
 ## 4. The Negative Space (Constraints)
 
@@ -416,6 +532,9 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
 
 - [ ] **Item 0.** `tests/unit/test_motif_miner_r3.py` passes, with its five `PASSED` lines, and
   `tests/unit/test_motif_miner.py` passes unedited.
+- [ ] **Item 0a (R4).** `tests/unit/test_motif_miner_r4.py` passes, with its four `PASSED`
+  lines. `test_motif_miner.py` and `test_motif_miner_r3.py` pass unedited, and AC1's two
+  `AC1 …` lines are byte-identical to slice 03's.
 - [ ] `data/motif_priors.json` is committed. `tests/unit/test_shipped_priors.py` passes, and its
   `test_shipped_table_provenance` `PASSED` line is the qa proof.
 - [ ] `uv run --frozen python -I tools/check_priors.py --table src/eta_tsopt/library/data/motif_priors.json
@@ -428,7 +547,8 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
   - the MD5 and sha256, and the pre-fetch line;
   - the layout listing and the pinned names;
   - the energy-unit source (or "not stated");
-  - the `MINER` summary, the skip tally and the output sha256.
+  - the `MINER` summary, the skip tally and the output sha256;
+  - the `SHADOWED` and `FILLED` lines with their counts (R4), and `below_floor=`.
 - [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`,
   `uv run ruff format --check .`, `uv run mypy`.
 
@@ -436,7 +556,7 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
 
 - **Mission.** `missions/release-0.5.0/SPEC.md`:
   - §2.2 (every row), §2.3 F1, F4, F5, F7, F12, F18, F20;
-  - **§2.4 R3**;
+  - **§2.4 R3 and R4**;
   - §5.6 (the miner, its R3 rules, the Transition1x run);
   - §5.7 (records, captures, gaps, the tool, precedence);
   - §5.12 (gate step 1).
