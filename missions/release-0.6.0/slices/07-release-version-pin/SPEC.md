@@ -2,7 +2,7 @@
 id: OPR.0.6.0.7
 slice: 07-release-version-pin
 mission: release-0.6.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Replan R8: the 0.6.0 release bump breaks the audited v0.5.0 hygiene tes
 depends_on: [OPR.0.6.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [tests/unit/test_shipped_priors_r5.py]

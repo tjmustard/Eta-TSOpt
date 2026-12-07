@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/07-qa.md - qa PASS: PASSED tests/unit/test_shipped_priors_r5.py::test_shipped_table_hygiene (1276 passed, pytest exit 0); MINED_BY mutant 0.4.0 fails (exit 1); data JSONs vs 623f1e6 exit 0; homescan exit 1
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
