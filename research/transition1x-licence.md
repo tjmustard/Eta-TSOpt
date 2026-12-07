@@ -60,3 +60,34 @@ All three were retrieved on 2026-12-06.
   (`https://ndownloader.figshare.com/files/36035789`) and is read with `h5py` by
   `eta_tsopt.library.miner`, which is written from the paper's published layout. Only the
   repository's README text was captured (for the energy unit, see the run record), never its code.
+
+## 5. Re-checked for v0.5.0's push (replan R5, 2026-12-07)
+
+TJ asked for the data licence to be verified at its source before the push (advisor row
+`qitem-20261207042727-7f01e72b`, Q3). The lead re-captured the sources on 2026-12-07T04:30Z with
+`curl -A eta-tsopt-resolve/0.5`. The files are kept outside the repository, in
+`~/.hacf/ts-hacf/sources/v0.5.0/`, and are recorded in its `CAPTURE.md` under "Captured for replan R5".
+
+| File | Retrieval URL | sha256 | What it says |
+|---|---|---|---|
+| `datacite_t1x_v4_r5.json` | <https://api.datacite.org/dois/10.6084/m9.figshare.19614657.v4> | `b6c6cd790133a0e2e028a3a48a96a5a49de89b3b6c738e36fb3b7cc06c81c313` | `rightsList`: `{"rights": "MIT License", "rightsIdentifier": "mit", "rightsIdentifierScheme": "SPDX", "rightsUri": "https://opensource.org/licenses/MIT"}`. Byte-identical to slice 05's `datacite_t1x_v4.json`. `relatedIdentifiers`: `IsIdenticalTo 10.6084/m9.figshare.19614657`. |
+| `datacite_t1x_unversioned_r5.json` | <https://api.datacite.org/dois/10.6084/m9.figshare.19614657> | `8b39bbe45b548176913f85e99f71b17baabd9518cfc76602fca5516c10ca5147` | The same `rightsList`: MIT, SPDX `mit`. |
+| `figshare_t1x_v4_r5.json` | <https://api.figshare.com/v2/articles/19614657/versions/4> | `dcae04f0505c7a4440ea6725c1fa36cad844248fdc9558d9a75397491587250d` | `"license": {"value": null, "name": null, "url": null}`. Byte-identical to slice 05's `figshare_t1x_v4.json`. The description names no licence. |
+| `figshare_t1x_unversioned_r5.json` | <https://api.figshare.com/v2/articles/19614657> | `2878b4e7569c443a740254d2f9c707fc60fc04ac98221537cb5c2dba8a3a1836` | `license` null; it resolves to version 4 (`doi` `10.6084/m9.figshare.19614657.v4`). |
+| (not kept) | <https://figshare.com/articles/dataset/Transition1x/19614657> | n/a | **Not retrievable:** HTTP 202 with an empty body (a bot challenge). No licence could be read from the page. |
+| `t1x_loader_tree_r5.json` | <https://gitlab.com/api/v4/projects/matschreiner%2FTransition1x/repository/tree?ref=HEAD&per_page=100> | `ce233a71541415bad375967445462ddc438e23b7c10fdf974286371a02d0ede5` | The repository root's **file names** only: `data/`, `example/`, `scripts/`, `transition1x/`, `.gitignore`, `README.md`, `download_t1x.py`, `setup.py`. **There is no LICENSE file.** |
+
+Already captured by slice 05 and unchanged: the paper (CC BY 4.0 for the article; its Data and
+Code Availability statements name no data licence), the README capture (no licence text), and the
+GitLab project record (`license` null).
+
+**The finding.** **MIT, single-source, uncontradicted.** The only licence statement for the
+Transition1x data is DataCite's `rightsList` (MIT, SPDX `mit`), on both the version-4 DOI and the
+unversioned DOI. No source names any other licence. Figshare's own `license` field is empty on both
+API records, the Figshare article page could not be fetched, the paper names no data licence, and
+the loader repository has no LICENSE file. So MIT is stated at the DOI registry, and nothing
+corroborates or contradicts it.
+
+The GitLab capture was the repository's root file listing only, and no file content was fetched.
+
+**TJ's answer** (advisor row `qitem-20261207044104-5415d158`, 2026-12-07): "A: MIT is the licence (Rec)". The re-mine passes `--licence MIT`.

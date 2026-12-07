@@ -166,6 +166,8 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 - **Eta-RxnCat.** Eta-TSOpt is part of the same Eta family. The molecular contract, the result field names and the
   UMA call path are ported from Eta-RxnCat's MIT code at commit `3b6d17b`, with attribution in each
   ported module's header.
+- **Transition1x.** The v0.5.0 priors are mined from Schreiner et al.'s Transition1x
+  dataset (DOI 10.1038/s41597-022-01870-w).
 
 ## Licence
 
