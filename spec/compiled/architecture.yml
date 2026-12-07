@@ -630,7 +630,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif-indexed TS prior package (eta_tsopt.library), slices OPR.0.5.0.1-6. schema.py:
     TABLE_SCHEMA 'eta_tsopt.motif_priors/1', provenance schemes lit/mined/approved/synthetic,
@@ -706,15 +706,22 @@ nodes:
   - tools/merge_priors.py
   - tests/unit/test_merge_priors.py
   - tests/unit/test_shipped_priors_r5.py
+  - src/eta_tsopt/library/cores.py
+  - src/eta_tsopt/library/projection.py
+  - src/eta_tsopt/library/data/conserved_cores.json
+  - tests/unit/core_surrogate.py
+  - tests/unit/v060_guards.py
+  - tests/unit/test_core_schema.py
+  - tests/unit/test_core_projection.py
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.6.0.1
   review:
     reviewed_at: '2026-12-07T05:07:48+00:00'
     reviewed_by: audit:OPR.0.5.0.6
     summary: patched description, inputs
 - id: router
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -738,3 +745,5 @@ nodes:
     implements: []
     member_of:
     - eta_tsopt
+  provenance:
+    last_slice: OPR.0.6.0.1

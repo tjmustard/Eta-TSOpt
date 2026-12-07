@@ -1,0 +1,14 @@
+{
+ "gaps": [
+  {
+   "reason": "v0.7.0 (TJ Q2-A)",
+   "template_id": "pd0_biarylphosphine_arbr_oa_v1"
+  },
+  {
+   "reason": "v0.7.0 (TJ Q2-A)",
+   "template_id": "rh1_phosphine_5plus2_cycloaddition_v1"
+  }
+ ],
+ "schema": "eta_tsopt.conserved_cores/1",
+ "templates": []
+}

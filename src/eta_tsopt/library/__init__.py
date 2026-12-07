@@ -1,5 +1,13 @@
-"""Motif-indexed prior table: schema, lookup, the graph diff, the miner and Tier 1.5 seeding."""
+"""Motif priors (schema, lookup, graph diff, miner, Tier 1.5 seeding) and conserved cores."""
 
+from eta_tsopt.library.cores import (
+    CORE_RECORD_SCHEMES,
+    CORES_SCHEMA,
+    IMAG_FREQ_TOL,
+    CoreTable,
+    CoreTemplate3D,
+    parse_core_record,
+)
 from eta_tsopt.library.matcher import (
     HYB_LABELS,
     ActivePrimitive,
@@ -16,6 +24,17 @@ from eta_tsopt.library.miner import (
     mine,
     read_t1x_hdf5,
     read_xyz_triplets,
+)
+from eta_tsopt.library.projection import (
+    CLASH_MIN_ANG,
+    CORE_FIT_RMSD_MAX_ANG,
+    CORE_MAX_MATCHES,
+    PROJECTION_STOP_REASONS,
+    TIER1_GATE_EH_PER_ANG,
+    CoreMatch,
+    CoreProjection,
+    match_core,
+    project_conserved_core,
 )
 from eta_tsopt.library.schema import (
     LOOKUP_LEVELS,
@@ -40,6 +59,21 @@ from eta_tsopt.library.seed import (
 )
 
 __all__ = [
+    "CORE_RECORD_SCHEMES",
+    "CORES_SCHEMA",
+    "IMAG_FREQ_TOL",
+    "CoreTable",
+    "CoreTemplate3D",
+    "parse_core_record",
+    "CLASH_MIN_ANG",
+    "CORE_FIT_RMSD_MAX_ANG",
+    "CORE_MAX_MATCHES",
+    "PROJECTION_STOP_REASONS",
+    "TIER1_GATE_EH_PER_ANG",
+    "CoreMatch",
+    "CoreProjection",
+    "match_core",
+    "project_conserved_core",
     "ACTIVE_TOL",
     "BONDED_FLOOR_RATIO",
     "FLOAT_DECIMALS",

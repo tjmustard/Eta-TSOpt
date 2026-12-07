@@ -10,7 +10,7 @@ intent: "Add library/cores.py (CoreTemplate3D with computed/lit/synthetic/approv
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/cores.py, src/eta_tsopt/library/projection.py, src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/data/conserved_cores.json, tests/unit/core_surrogate.py, tests/unit/v060_guards.py, tests/unit/test_core_schema.py, tests/unit/test_core_projection.py]
@@ -129,14 +129,14 @@ each fragment.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Add the constants, `parse_core_record`, `CoreTemplate3D` and `CoreTable` in `cores.py`; write the package `conserved_cores.json` (gaps only).
-- [ ] Add `match_core` (graph → RDKit → matches → per-fragment fit → pick).
-- [ ] Add the snap, relax and gate in `project_conserved_core`, and `CoreProjection`.
-- [ ] Add `v060_guards.py`.
-- [ ] Build `core_surrogate.py`; find and record its saddle; check the IRC and the graphs.
-- [ ] Write the schema tests.
-- [ ] Write the projection tests, including the AC1 and F2 tests.
-- [ ] Export from `library/__init__.py`; run the oracle.
+- [x] Add the constants, `parse_core_record`, `CoreTemplate3D` and `CoreTable` in `cores.py`; write the package `conserved_cores.json` (gaps only).
+- [x] Add `match_core` (graph → RDKit → matches → per-fragment fit → pick).
+- [x] Add the snap, relax and gate in `project_conserved_core`, and `CoreProjection`.
+- [x] Add `v060_guards.py`.
+- [x] Build `core_surrogate.py`; find and record its saddle; check the IRC and the graphs.
+- [x] Write the schema tests.
+- [x] Write the projection tests, including the AC1 and F2 tests.
+- [x] Export from `library/__init__.py`; run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
