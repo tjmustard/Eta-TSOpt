@@ -376,6 +376,7 @@ def project_conserved_core(
     ]
     geometry = snapped.reshape(-1)
     watched = _KeepsError(objective)
+    converged = False
     try:
         coords = GeodesicInternals(symbols, active_primitives=frozen)
         minimizer = GeodesicMinimizer(
@@ -391,13 +392,14 @@ def project_conserved_core(
             return result("coordinate_error", geometry)
         if not relaxed.converged:
             return result("relax_failed", geometry)
+        converged = True
 
         gradient = objective.at(geometry).gradient_eh_per_ang
         coords.build(geometry)
         b_frozen = coords.b_matrix(geometry)[: len(frozen)]
     except CoordinateError as exc:
         diagnostics["error"] = str(exc)
-        return result("coordinate_error", geometry)
+        return result("coordinate_error", geometry, relax_converged=converged)
 
     multipliers = scipy.linalg.lstsq(b_frozen.T, gradient)[0]
     rows = {frozenset(p.atoms): i for i, p in enumerate(frozen)}

@@ -25,6 +25,7 @@ import numpy as np
 
 from eta_tsopt.calculators.analytical import LEPSCalculator
 from eta_tsopt.calculators.xtb_cli import XTBCliCalculator
+from eta_tsopt.errors import CalculatorUnavailableError
 from eta_tsopt.library.cores import CoreTable
 from eta_tsopt.library.overlay import merge_candidates, review
 from eta_tsopt.router.universal import UniversalTSRouter
@@ -154,7 +155,10 @@ def _search(args: argparse.Namespace) -> TSResult:
         max_grad_calls=args.max_grad_calls,
         learned_staging_path=None if args.no_stage else out / _STAGING_NAME,
     )
-    calculator = backend.factory()
+    try:
+        calculator = backend.factory()
+    except CalculatorUnavailableError as exc:  # a bad invocation: exit 2
+        raise ValueError(str(exc)) from exc
 
     # The router stages into --out, so it exists before the search. Parents are not made.
     created = not out.exists()
@@ -180,12 +184,14 @@ def _route(args: argparse.Namespace) -> int:
         print(f"route: {exc}", file=sys.stderr)
         return 2
     _write_result(Path(args.out), result)
+    match = result.diagnostics["irc"]["irc_reaction_match"]
+    suffix = f" match={match}" if isinstance(match, bool) else ""
     print(
         f"ROUTE tier={result.tier_used} converged={result.converged} irc={result.irc_verified} "
         f"grad={result.n_grad_calls} hess={result.n_hess_calls} "
-        f"learned={result.diagnostics['learned']}"
+        f"learned={result.diagnostics['learned']}{suffix}"
     )
-    return 0 if result.converged and (result.irc_verified or args.no_irc) else 1
+    return 0 if result.converged and (result.irc_verified or args.no_irc) and match is not False else 1  # fmt: skip  # noqa: E501
 
 
 def _review(args: argparse.Namespace) -> int:
@@ -204,6 +210,9 @@ def _review(args: argparse.Namespace) -> int:
 
 def _merge(args: argparse.Namespace) -> int:
     accept = args.accept if args.accept == "all" else set(args.accept.split(","))
+    if not Path(args.candidates).is_file():
+        print(f"learned merge: no such file: {args.candidates}", file=sys.stderr)
+        return 2
     try:
         outcome = merge_candidates(args.candidates, args.into, accept)
     except ValueError as exc:

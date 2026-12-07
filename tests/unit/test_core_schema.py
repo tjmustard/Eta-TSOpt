@@ -30,7 +30,11 @@ COMPUTED: dict[str, Any] = {
     "method": "GFN2-xTB",
     "xtb_version": "test",
     "eta_tsopt_version": "test",
-    "inputs": {},
+    "inputs": {
+        "guess": {"path": "research/cores/t_v1/guess.xyz", "sha256": "0" * 64},
+        "reactant": {"path": "research/cores/t_v1/reactant.xyz", "sha256": "0" * 64},
+        "product": {"path": "research/cores/t_v1/product.xyz", "sha256": "0" * 64},
+    },
     "priors_sha256": "0" * 64,
     "artifact_dir": "research/cores/t_v1",
     "ts_sha256": "0" * 64,

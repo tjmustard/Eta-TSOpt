@@ -37,7 +37,7 @@ CORE_RECORD_SCHEMES: Final = ("computed", "lit", "synthetic", "approved")
 
 _TEMPLATE_ID_RE: Final = re.compile(r"^[a-z0-9_]+_v[0-9]+$")
 _DRIVE_RE: Final = re.compile(r"^[A-Za-z]:")
-_HOME_PARTS: Final = ("/home/", "/Users/", "/root/", "~/", "$HOME")
+_HOME_PARTS: Final = ("/home/", "/Users/", "/root/", "~/", "$HOME", "${HOME}")
 _LIT_LICENCES: Final = ("CC-BY-4.0", "CC0-1.0", "MIT")
 _FLOAT_DECIMALS: Final = 6
 
@@ -71,6 +71,8 @@ _REQUIRED: Final[dict[str, tuple[str, ...]]] = {
     "approved": ("by", "commit", "row"),
 }
 _SHA1_RE: Final = re.compile(r"^[0-9a-f]{40}$")
+_SHA256_RE: Final = re.compile(r"[0-9a-f]{64}")
+_INPUT_ROLES: Final = ("guess", "reactant", "product")
 
 
 def _is_local_path(value: str) -> bool:
@@ -80,6 +82,34 @@ def _is_local_path(value: str) -> bool:
         or _DRIVE_RE.match(value) is not None
         or any(part in value for part in _HOME_PARTS)
     )
+
+
+def _check_computed_inputs(inputs: Any) -> None:
+    """Check ``inputs``: the three roles, each a repo-relative ``path`` and its ``sha256``."""
+    if not isinstance(inputs, dict) or set(inputs) != set(_INPUT_ROLES):
+        raise ValueError(f"computed record: 'inputs' must be an object with keys {_INPUT_ROLES}")
+    for role in _INPUT_ROLES:
+        entry, name = inputs[role], f"computed record: inputs[{role!r}]"
+        if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
+            raise ValueError(f"{name} must be an object with exactly 'path' and 'sha256'")
+        path, digest = entry["path"], entry["sha256"]
+        if not isinstance(path, str) or not path:
+            raise ValueError(f"{name}.path must be a non-empty string")
+        if _is_local_path(path):
+            raise ValueError(f"{name}.path is absolute or a home path")
+        if ".." in re.split(r"[/\\]", path):
+            raise ValueError(f"{name}.path has a '..' segment")
+        if not isinstance(digest, str) or _SHA256_RE.fullmatch(digest) is None:
+            raise ValueError(f"{name}.sha256 must be 64 lowercase hex characters")
+
+
+def _check_computed_env(env: Any) -> None:
+    """Check ``env``: strings to strings, no value a local path."""
+    if not isinstance(env, dict) or not all(isinstance(v, str) for v in env.values()):
+        raise ValueError("computed record: 'env' must be an object of strings")
+    for key, value in env.items():
+        if _is_local_path(value):
+            raise ValueError(f"computed record: env[{key!r}] is absolute or a home path")
 
 
 def parse_core_record(s: str) -> dict[str, Any]:
@@ -96,7 +126,11 @@ def parse_core_record(s: str) -> dict[str, Any]:
             missing, a ``synthetic`` note or an ``approved`` field is malformed (the v0.5.0
             rules), a ``computed`` command or artifact directory is absolute or a home path, a
             ``computed`` verdict is not ``true``, a ``computed`` frame is not ``"centroid"``, or a
-            ``lit`` licence is not an accepted one.
+            ``lit`` licence is not an accepted one. Also if a ``computed`` ``inputs`` is not an
+            object with exactly the keys ``guess``, ``reactant`` and ``product``, each an object
+            with exactly ``path`` and ``sha256``; a ``path`` is empty, absolute, a home path or has
+            a ``..`` segment; a ``sha256`` is not 64 lowercase hex characters; or ``env`` is not
+            an object of strings or has a value that is absolute or a home path.
     """
     try:
         record = json.loads(s)
@@ -125,6 +159,8 @@ def parse_core_record(s: str) -> dict[str, Any]:
         for key in ("irc_verified", "irc_reaction_match"):
             if record[key] is not True:
                 raise ValueError(f"computed record: {key!r} must be true")
+        _check_computed_inputs(record["inputs"])
+        _check_computed_env(record["env"])
     elif scheme == "lit":
         if record["licence"] not in _LIT_LICENCES:
             raise ValueError(f"lit record: 'licence' must be one of {_LIT_LICENCES}")
@@ -191,7 +227,7 @@ class CoreTemplate3D(BaseModel):
 
     @model_validator(mode="after")
     def _check_template(self) -> Self:
-        if _TEMPLATE_ID_RE.match(self.template_id) is None:
+        if _TEMPLATE_ID_RE.fullmatch(self.template_id) is None:
             raise ValueError(f"template_id must match {_TEMPLATE_ID_RE.pattern}")
         if not self.reaction_class:
             raise ValueError("reaction_class must not be empty")

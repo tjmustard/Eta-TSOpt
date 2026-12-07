@@ -237,7 +237,7 @@ def test_route_stages_into_out(
     """(d): R and P on the surrogate stage into ``--out``."""
     surrogate_backend(monkeypatch)
     assert cli.main(surrogate_args(tmp_path)) == 0
-    assert capsys.readouterr().out.rstrip().endswith("learned=staged:8")
+    assert capsys.readouterr().out.rstrip().endswith("learned=staged:8 match=True")
     staged = load(tmp_path / "o" / "learned_candidates.json")["candidates"]
     assert len(staged) == 8 and staged[0]["provenance"]["theory"] == "LEPS"
 
@@ -248,7 +248,7 @@ def test_route_no_stage(
     """(d): ``--no-stage`` writes no candidates."""
     surrogate_backend(monkeypatch)
     assert cli.main(surrogate_args(tmp_path, "--no-stage")) == 0
-    assert capsys.readouterr().out.rstrip().endswith("learned=off")
+    assert capsys.readouterr().out.rstrip().endswith("learned=off match=True")
     assert sorted(p.name for p in (tmp_path / "o").iterdir()) == ["result.json", "ts.xyz"]
 
 

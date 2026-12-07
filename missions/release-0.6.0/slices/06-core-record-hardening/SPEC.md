@@ -10,7 +10,7 @@ intent: "Replan R1 of slice 01's audit: refuse a local, home or parent-relative 
 depends_on: [OPR.0.6.0.1, OPR.0.6.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/cores.py, src/eta_tsopt/library/projection.py, tests/unit/test_core_hardening.py, src/eta_tsopt/cli.py, tests/unit/test_cli_exits.py, tests/unit/test_core_schema.py, tests/unit/test_cli.py]
@@ -98,14 +98,14 @@ Close two items the slice 01 audit found (row qitem-20261207124732-89f4739b; the
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Add the `inputs` and `env` checks and `"${HOME}"` to `cores.py`, and update the docstring.
-- [ ] Change the template id check to use `fullmatch`.
-- [ ] Add the relaxation flag to `projection.py`.
-- [ ] Write `tests/unit/test_core_hardening.py`.
-- [ ] R5: the CANDIDATES check in `_merge`, the `CalculatorUnavailableError` → exit 2 at the factory call, the one-line exit rule and the ROUTE line's `match=` field in `cli.py`.
-- [ ] R5: write `tests/unit/test_cli_exits.py`.
-- [ ] R6: the one `COMPUTED` fixture edit in `test_core_schema.py` (item 6) and the two test (d) edits in `test_cli.py` (item 10).
-- [ ] Run the oracle.
+- [x] Add the `inputs` and `env` checks and `"${HOME}"` to `cores.py`, and update the docstring.
+- [x] Change the template id check to use `fullmatch`.
+- [x] Add the relaxation flag to `projection.py`.
+- [x] Write `tests/unit/test_core_hardening.py`.
+- [x] R5: the CANDIDATES check in `_merge`, the `CalculatorUnavailableError` → exit 2 at the factory call, the one-line exit rule and the ROUTE line's `match=` field in `cli.py`.
+- [x] R5: write `tests/unit/test_cli_exits.py`.
+- [x] R6: the one `COMPUTED` fixture edit in `test_core_schema.py` (item 6) and the two test (d) edits in `test_cli.py` (item 10).
+- [x] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
