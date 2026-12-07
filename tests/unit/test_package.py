@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_version_matches_metadata() -> None:
     """The module version equals the installed distribution version."""
-    assert eta_tsopt.__version__ == "0.4.0" == importlib.metadata.version("eta-tsopt")
+    assert eta_tsopt.__version__ == "0.5.0" == importlib.metadata.version("eta-tsopt")
 
 
 def test_wheel_ships_py_typed(tmp_path: Path) -> None:
