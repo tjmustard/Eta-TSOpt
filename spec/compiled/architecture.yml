@@ -630,10 +630,10 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: dirty
+  status: clean
   description: >-
     Motif priors, conserved cores and the learned loop (eta_tsopt.library), slices
-    OPR.0.5.0.1-6, OPR.0.6.0.1, OPR.0.6.0.3. schema.py: TABLE_SCHEMA motif_priors/1,
+    OPR.0.5.0.1-6, OPR.0.6.0.1, OPR.0.6.0.3-4. schema.py: TABLE_SCHEMA motif_priors/1,
     schemes lit/mined/approved/synthetic, lookup levels 1-3, MotifEntry, MotifTable
     (byte-deterministic; shipped load refuses synthetic, duplicate, uncited, below-floor
     mined). matcher.py: covalent_graph, diff_reactant_product -> ReactionDiff. miner.py:
@@ -641,18 +641,20 @@ nodes:
     seed.py: seed_tier15 -> Tier15Seed. data/motif_priors.json (6 lit, 267 mined,
     3 gaps); data/conserved_cores.json (0 templates, 2 gaps). cores.py: parse_core_record
     (R5-P on computed paths; irc_verified and irc_reaction_match true), CoreTemplate3D,
-    CoreTable (byte-deterministic; strict shipped load). projection.py: TIER1_GATE_EH_PER_ANG
-    0.08, CORE_FIT_RMSD_MAX_ANG 0.5; match_core (RDKit, per-fragment Kabsch) -> CoreMatch;
-    project_conserved_core (snap, frozen-core relax, lambda gate, core_rmsd) -> CoreProjection.
-    overlay.py (TJ's Q3-D): learned_candidates/1 and learned_priors/1 files; flock
-    on <path>.lock with timeout 10 s, atomic temp+fsync+replace writer (locked/lock_unavailable/unreadable/io_error:<Class>;
-    6-decimal rounding except approved entries); stage_candidates -> StageOutcome
-    staged:<n>, never raises, cap 10000; review -> lines, writes nothing; merge_candidates(candidates,
-    into, accept) -> MergeOutcome: candidates then into lock, all-or-none refusals
-    unknown_id/bad_key/not_finite/not_verified/path/approved, idempotent by candidate_id,
-    median/IQR via miner._statistics, cap 1000 per key, never sets approved, empirical_k_eff
-    null, into in the package is ValueError; no read path into seeding. tools/check_priors.py,
-    tools/merge_priors.py. Tests: surrogates, guard_home, schema/projection/miner/seed/shipped/overlay
+    CoreTable (strict shipped load). projection.py: TIER1_GATE_EH_PER_ANG 0.08, CORE_FIT_RMSD_MAX_ANG
+    0.5; match_core -> CoreMatch; project_conserved_core -> CoreProjection. overlay.py:
+    learned_candidates/1 and learned_priors/1; flock on <path>.lock (10 s; the empty
+    lock stays on disk by design), atomic temp+fsync+replace writer (locked/lock_unavailable/unreadable/io_error:<Class>;
+    6-decimal rounding except approved); a learned_priors file with a duplicate key
+    is unreadable (merge writes nothing, review raises ValueError); _has_path (R5-P
+    absolute/home path); stage_candidates -> StageOutcome staged:<n>, or refused_path
+    if any candidate holds a path (writes nothing, no lock), never raises, cap 10000;
+    review -> lines, writes nothing; merge_candidates(candidates, into, accept) ->
+    MergeOutcome: all-or-none refusals unknown_id/bad_key/not_finite/not_verified/path/approved,
+    idempotent by candidate_id, median/IQR via miner._statistics, cap 1000 per key,
+    never sets approved, empirical_k_eff null, into in the package is ValueError;
+    no read path into seeding. tools/check_priors.py, tools/merge_priors.py. Tests:
+    surrogates, guard_home, schema/projection/miner/seed/shipped/overlay/learned_paths
     tests, GFN2 AC3 acceptance.
   inputs:
   - data_type: R/TS/P XYZ triplet directory
@@ -733,12 +735,12 @@ nodes:
   provenance:
     last_slice: OPR.0.6.0.4
   review:
-    reviewed_at: '2026-12-07T14:53:46+00:00'
-    reviewed_by: audit:OPR.0.6.0.3
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-07T16:05:51+00:00'
+    reviewed_by: audit:OPR.0.6.0.4
+    summary: patched description
 - id: router
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -751,32 +753,37 @@ nodes:
   - tests/unit/test_router.py
   - tests/unit/test_learned_paths.py
   description: >-
-    Universal TS router (eta_tsopt.router), slices OPR.0.6.0.2-3. universal.py: UniversalTSRouter
-    (A5). The constructor validates tier1_gate, irc_mode (frequencies|eigenvalues),
-    max_grad_calls, prfo_kwargs, prober_kwargs (serial, relaxed) and learned_staging_path
-    (None, or a file outside the installed package and not a directory); cores/priors
+    Universal TS router (eta_tsopt.router) and command line (eta_tsopt.cli, __main__),
+    slices OPR.0.6.0.2-4. universal.py: UniversalTSRouter (A5). The constructor validates
+    tier1_gate, irc_mode (frequencies|eigenvalues), max_grad_calls, prfo_kwargs, prober_kwargs
+    and learned_staging_path (None, or a file outside the installed package, not a
+    directory; when set, a theory that is a path (_has_path) is ValueError); cores/priors
     default to the shipped tables. route() raises ValueError on bad input before any
-    calculator call, wraps the calculator in _CountingCalculator, picks the first
-    eligible core template by (fit_rmsd, template_id), then runs the cascade 1 (project_conserved_core,
+    calculator call, counts calls via _CountingCalculator, picks the first eligible
+    core template by (fit_rmsd, template_id), then runs the cascade 1 (project_conserved_core,
     P-RFO on gate pass), 2:projected, 1.5 (seed_tier15, Subspace2NProber), 2:direct,
     3 (GeodesicLanczosRFO), each at most once. Success: converged, IRC-verified and,
-    with R+P, _ends_match on the IRC ends (replan R2). TSOptError/ValueError after
-    the first call become escalations; max_grad_calls stops with a budget record.
-    Returns TSResult with call totals and JSON-plain diagnostics (stages, escalations,
-    per_stage, tier1, projection, seed, probe, irc, learned, energy_finite, budget).
-    learned: off without a staging path; else skipped:no_reactant_product, skipped:not_verified,
-    skipped:reaction_mismatch (match not True, incl. irc=False and an IRC mismatch),
-    skipped:coordinates (CoordinateError or non-finite value at x_ts; whole run),
-    or one candidate per diff primitive (id <run_id>:<n>:<key>, k_eff null) staged
-    by library.overlay.stage_candidates -> staged:<n> or skipped:<status>. Writes
-    only the caller-named staging file and its lock; never reads or writes learned_priors.json.
-    Tests: test_router.py (AC1, AC2, F1, F3/L2, F5, L1, budget, validation), test_overlay.py
-    (staging wire-in), integration test_universal_router.py.
+    with R+P, _ends_match. Later TSOptError/ValueError become escalations; max_grad_calls
+    stops with a budget record. Returns TSResult with JSON-plain diagnostics. learned:
+    off without a staging path; else skipped:no_reactant_product|not_verified|reaction_mismatch|coordinates,
+    or one candidate per diff primitive (id <run_id>:<n>:<key>) staged by library.overlay.stage_candidates
+    -> staged:<n> or skipped:<status> (e.g. skipped:refused_path). Writes only the
+    staging file and its lock. cli.py: python -m eta_tsopt route --guess [--reactant
+    --product] [--active bond:i-j,...] --calc xtb|leps (XTBCliCalculator, LEPSCalculator
+    3 atoms) --charge --mult [--irc-mode --no-irc --no-cores --no-stage --max-grad-calls]
+    --out (new or empty dir; writes only ts.xyz, result.json, learned_candidates.json;
+    one ROUTE stdout line); learned review <candidates> [--learned] and learned merge
+    <candidates> --into --accept ids|all (overlay review/merge_candidates). Exit 0
+    success, 1 unverified/refused/skipped, 2 bad argument or file before any calculator
+    call. Tests: test_router.py, test_overlay.py, test_cli.py, test_learned_paths.py,
+    integration test_universal_router.py.
   inputs:
   - data_type: Molecule, InternalPrimitive, TSResult; TSOptError, CoordinateError
     source_id: core_contract
-  - data_type: Objective (on the counting proxy)
+  - data_type: Objective (on the counting proxy); LEPSCalculator (cli --calc leps)
     source_id: calculators_core
+  - data_type: XTBCliCalculator (cli --calc xtb)
+    source_id: external_calculators
   - data_type: GeodesicInternals (values at P, P-RFO and Lanczos coordinates), LINEAR_ANGLE_DEG
     source_id: coordinates
   - data_type: GeodesicMinimizer, FMAX_PHYSICAL (IRC minimizer factory)
@@ -788,17 +795,38 @@ nodes:
     source_id: probe
   - data_type: CoreTable, CoreTemplate3D, match_core, project_conserved_core, TIER1_GATE_EH_PER_ANG,
       CORE_FIT_RMSD_MAX_ANG, MotifTable, seed_tier15, diff_reactant_product, covalent_graph,
-      stage_candidates
+      stage_candidates, review, merge_candidates, _has_path, _inside_package
     source_id: library
   - data_type: molecule, calculator, reactant, product, active_primitives, delta_e_rxn_eh,
       router settings, theory, learned_staging_path
     external: caller
+  - data_type: CLI arguments and one-frame XYZ files (--guess, --reactant, --product)
+      for python -m eta_tsopt route
+    external: cli_route_args
+  - data_type: CLI arguments for python -m eta_tsopt learned review|merge (candidates
+      file, --learned, --into, --accept)
+    external: cli_learned_args
+  - data_type: learned candidates file (learned_candidates/1; learned review, merge)
+    external: learned_candidates_json
+  - data_type: learned priors table (learned_priors/1; learned review --learned, merge
+      --into)
+    external: learned_priors_json
   outputs:
   - data_type: TSResult (tier_used, method_used, irc_verified, call totals, wall time,
       JSON-plain diagnostics)
     external: caller
-  - data_type: staged learned candidates (caller-named file, learned_candidates/1)
+  - data_type: staged learned candidates (caller-named file or <out>/learned_candidates.json,
+      learned_candidates/1)
     external: learned_candidates_json
+  - data_type: learned priors table written by learned merge --into (via library.overlay.merge_candidates)
+    external: learned_priors_json
+  - data_type: <out>/ts.xyz (TS geometry, Angstrom, tier/converged/irc/energy comment)
+    external: ts_xyz
+  - data_type: <out>/result.json (TSResult as sorted JSON-plain document)
+    external: result_json
+  - data_type: stdout ROUTE line (tier, converged, irc, grad, hess, learned) or MERGED/REFUSED/SKIPPED/review
+      lines; exit code 0/1/2
+    external: cli_stdout
   edges:
     depends_on:
     - library
@@ -808,12 +836,13 @@ nodes:
     - coordinates
     - calculators_core
     - core_contract
+    - external_calculators
     implements: []
     member_of:
     - eta_tsopt
   provenance:
     last_slice: OPR.0.6.0.4
   review:
-    reviewed_at: '2026-12-07T14:53:46+00:00'
-    reviewed_by: audit:OPR.0.6.0.3
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-07T16:05:51+00:00'
+    reviewed_by: audit:OPR.0.6.0.4
+    summary: patched description, inputs, outputs, edges.depends_on

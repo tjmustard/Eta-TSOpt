@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: R4 checks each caught by mutation; 1230 passed; every bad route argument exits 2 with zero calculator calls
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
