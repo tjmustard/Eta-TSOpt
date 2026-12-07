@@ -2,7 +2,7 @@
 id: OPR.0.6.0.5
 slice: 05-shipped-cores
 mission: release-0.6.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Ship the Diels-Alder and Pd(PH3)2/PhCl cores as computed records from G
 depends_on: [OPR.0.6.0.4, OPR.0.6.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [tools/check_cores.py, src/eta_tsopt/library/data/conserved_cores.json, "research/cores/v0.6.0/**", "tests/data/isoprene_ethylene/*", tests/unit/test_shipped_cores.py, tests/acceptance/test_ac1_core_xtb.py, src/eta_tsopt/library/projection.py, src/eta_tsopt/router/universal.py, tests/unit/test_core_match_rule.py, tests/unit/test_core_schema.py]

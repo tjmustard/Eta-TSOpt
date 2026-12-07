@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: PASSED tests/acceptance/test_ac1_core_xtb.py::test_ac1_core_gfn2 (1 passed, exit: 0); AC1gfn2 template=diels_alder_c6_4plus2_v1 core_rmsd=2.29e-14 gate_norm=0.0033 irc=True match=True; RERUN diels_alder_c6_4plus2_v1 ok; CORES computed=1 failures=0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
