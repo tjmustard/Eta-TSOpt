@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: R1/R5 checks each caught by mutation; ADR-0051 revert breaks only the match=False case; 1255 passed; missing xtb exits 2 with zero calculator calls
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

@@ -2,7 +2,7 @@
 id: OPR.0.6.0.6
 slice: 06-core-record-hardening
 mission: release-0.6.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Replan R1 of slice 01's audit: refuse a local, home or parent-relative 
 depends_on: [OPR.0.6.0.1, OPR.0.6.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/cores.py, src/eta_tsopt/library/projection.py, tests/unit/test_core_hardening.py, src/eta_tsopt/cli.py, tests/unit/test_cli_exits.py, tests/unit/test_core_schema.py, tests/unit/test_cli.py]
