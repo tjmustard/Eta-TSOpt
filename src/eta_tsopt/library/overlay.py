@@ -7,6 +7,8 @@ changed.
 
 Both files are written under an ``fcntl.flock`` on a ``<path>.lock`` sidecar, through a temporary
 file and ``os.replace``. ``flock`` on a network filesystem is a known limit.
+The empty ``<path>.lock`` stays on disk by design, also after a skip such as ``locked``: the next
+call reuses it, and removing a lock file that another process may hold would race.
 
 Values are in Angstrom or radians.
 """
@@ -56,8 +58,8 @@ class StageOutcome:
     """What ``stage_candidates`` did.
 
     Attributes:
-        status: ``staged:<n>``, ``locked``, ``lock_unavailable``, ``unreadable`` or
-            ``io_error:<ClassName>``.
+        status: ``staged:<n>``, ``refused_path``, ``locked``, ``lock_unavailable``,
+            ``unreadable`` or ``io_error:<ClassName>``.
     """
 
     status: str
@@ -147,6 +149,9 @@ def _read(path: Path, schema: str, name: str) -> Document:
         isinstance(item, dict) and isinstance(item.get(ident), str) for item in items
     ):
         raise _Halt("unreadable")
+    # A merge goes by key, so a second entry of a key would be silently dropped.
+    if name == "entries" and len({item["key"] for item in items}) != len(items):
+        raise _Halt("unreadable")
     return doc
 
 
@@ -198,6 +203,8 @@ def stage_candidates(path: PathLike, candidates: Sequence[Mapping[str, Any]]) ->
 
     Never raises.
     """
+    if _has_path([dict(c) for c in candidates]):
+        return StageOutcome("refused_path")
     target = Path(path)
     try:
         with _locked(target):

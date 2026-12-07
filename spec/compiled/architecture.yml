@@ -630,7 +630,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif priors, conserved cores and the learned loop (eta_tsopt.library), slices
     OPR.0.5.0.1-6, OPR.0.6.0.1, OPR.0.6.0.3. schema.py: TABLE_SCHEMA motif_priors/1,
@@ -731,14 +731,14 @@ nodes:
   - src/eta_tsopt/library/overlay.py
   - tests/unit/test_overlay.py
   provenance:
-    last_slice: OPR.0.6.0.3
+    last_slice: OPR.0.6.0.4
   review:
     reviewed_at: '2026-12-07T14:53:46+00:00'
     reviewed_by: audit:OPR.0.6.0.3
     summary: patched description, inputs, outputs
 - id: router
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -749,6 +749,7 @@ nodes:
   - src/eta_tsopt/router/__init__.py
   - src/eta_tsopt/router/universal.py
   - tests/unit/test_router.py
+  - tests/unit/test_learned_paths.py
   description: >-
     Universal TS router (eta_tsopt.router), slices OPR.0.6.0.2-3. universal.py: UniversalTSRouter
     (A5). The constructor validates tier1_gate, irc_mode (frequencies|eigenvalues),
@@ -811,7 +812,7 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.6.0.3
+    last_slice: OPR.0.6.0.4
   review:
     reviewed_at: '2026-12-07T14:53:46+00:00'
     reviewed_by: audit:OPR.0.6.0.3

@@ -10,7 +10,7 @@ intent: "Add cli.py and __main__.py: python -m eta_tsopt route over XYZ files (x
 depends_on: [OPR.0.6.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: router
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/cli.py, src/eta_tsopt/__main__.py, tests/unit/test_cli.py, src/eta_tsopt/router/universal.py, src/eta_tsopt/library/overlay.py, tests/unit/test_learned_paths.py]
@@ -109,11 +109,11 @@ Exit codes are 0/1/2, and the JSON is strict.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Write the argparse tree and the XYZ reader/writer.
-- [ ] Write the `route` validation (exit 2) and the router call.
-- [ ] Write the JSON converter, the outputs, and the exit codes.
-- [ ] Write `learned review` and `learned merge`.
-- [ ] Write the tests; run the oracle.
+- [x] Write the argparse tree and the XYZ reader/writer.
+- [x] Write the `route` validation (exit 2) and the router call.
+- [x] Write the JSON converter, the outputs, and the exit codes.
+- [x] Write `learned review` and `learned merge`.
+- [x] Write the tests; run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

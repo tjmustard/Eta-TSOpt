@@ -41,7 +41,7 @@ from eta_tsopt.coords.geodesic import GeodesicInternals
 from eta_tsopt.errors import CoordinateError, TSOptError
 from eta_tsopt.library.cores import CoreTable, CoreTemplate3D
 from eta_tsopt.library.matcher import ReactionDiff, covalent_graph, diff_reactant_product
-from eta_tsopt.library.overlay import _inside_package, stage_candidates
+from eta_tsopt.library.overlay import _has_path, _inside_package, stage_candidates
 from eta_tsopt.library.projection import (
     CORE_FIT_RMSD_MAX_ANG,
     TIER1_GATE_EH_PER_ANG,
@@ -247,6 +247,8 @@ class UniversalTSRouter:
                 raise ValueError(
                     "learned_staging_path must be a file outside the installed package"
                 )
+            if isinstance(theory, str) and _has_path(theory):
+                raise ValueError("theory must not be a path when learned staging is on")
             self._staging_path = path
         if cores is None:
             cores = CoreTable.load_shipped()
