@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 49
+  ADR: 50
   STORY: 11
   CANON: 0
 nodes:
@@ -2426,6 +2426,48 @@ nodes:
   approval: null
   history:
   - at: '2026-12-07T12:08:22+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0050
+  type: decision
+  title: 'IRC reaction match amended: R-end holds none of F, bonds outside the diff
+    equal end to end (replaces ADR-0047''s rule)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0050-irc-reaction-match-amended-r-end-holds-none-of-f-bonds-outsi.md
+  content_sha256: e939f00cb16117abf22e2139a330d24af7f131052ba082121c3903c08896514b
+  anchors:
+    components:
+    - library
+    - saddle_search
+    - router
+    files:
+    - src/eta_tsopt/router/universal.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0047
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T13:24:54+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T13:24:54+00:00'
     from: null
     to: PROPOSED
     by: agent

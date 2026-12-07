@@ -83,7 +83,13 @@ limits on test surfaces.
 
    Values at P come from `GeodesicInternals(symbols, prims).values(P_flat)[:k]`.
 6. **Success** (F5). A stage's `TSResult` must be `converged`. If `irc` is set, `IRCVerifier(lambda: GeodesicMinimizer(GeodesicInternals(symbols), fmax=FMAX_PHYSICAL), mode=irc_mode).verify(objective, ts_x)` must give `irc_verified`. With R+P, `irc_reaction_match` must be `True`:
-   - over the diff's F (forming) and B (breaking), using `covalent_graph` of `report.forward.x` and `report.backward.x`, one end is the **P-end** (all of F present, none of B) and the other the **R-end** (all of B present, not all of F present), in either order;
+   - over the diff's forming set F and breaking set B (F ∪ B is never empty: `diff_reactant_product` refuses a pair with no bond change), using `covalent_graph` of `IRCReport.forward.x` and `backward.x`, the match holds when all three hold, with the ends either way round:
+     1. one end is the **P-end**: every bond of F is present and no bond of B is present;
+     2. the other end is the **R-end**: every bond of B is present and no bond of F is present;
+     3. the bonds outside F ∪ B are the same set at both ends.
+
+     An empty F (a pure bond breaking) or an empty B (a pure bond formation) needs no special case. Rule 3 compares the two IRC ends with each other, never with the caller's R or P, so a pre-complex or other spectator bonding that differs from the caller's R is ignored, while a bond that changes along the IRC outside the diff (a larger exchange) is a mismatch. An end holding only part of F (a stepwise intermediate) is a mismatch: success needs the elementary step that turns the caller's R into P (replan R2);
+   - the rule is one pure function over edge sets, `_ends_match(forming, breaking, first, second) -> bool`, which `_reaction_match` calls with the two IRC ends' covalent graphs;
    - without R+P it is `"unchecked"`;
    - with `irc=False` the IRC is skipped, `irc_verified` is `False` and the match is `"unchecked"`, and success needs convergence only.
 
@@ -116,7 +122,18 @@ limits on test surfaces.
     - **(d) The input shapes** (integration): `test_route_tier1_template` (surrogate + template); `test_route_tier15_reactant_product` (surrogate R+P, empty cores, a synthetic `MotifTable` seeding its bonds → `"1.5"`); `test_route_tier2_active_primitives` (`active_primitives` only → `"2"`); `test_route_tier3_guess_only` (LEPS H₃ near its saddle, `molecule` only → `"3"`, converged).
     - **(e) F1:** a template whose actives differ from the R/P diff is skipped (`active_mismatch`), stage `1.5` runs, and Tier 3, if reached, starts from `molecule` (assert the Lanczos `x0` via a spy).
     - **(f) F3 and L2:** `Subspace2NProber.run` patched to raise `CoordinateError`, and in another case `ValueError`, after Tier 1 spent calls. Both are recorded `exception:…`, the cascade continues, and `route()` returns. A 4-atom molecule on `LEPSCalculator` escalates through every stage and returns `converged=False` without raising.
-    - **(g) F5:** a surrogate R/P pair whose bond change is not the saddle's: IRC-verified, yet `irc_reaction_mismatch` escalates.
+    - **(g) F5:** a surrogate R/P pair whose bond change is not the saddle's: IRC-verified, yet `irc_reaction_mismatch` escalates. It is kept unchanged and must still pass.
+    - **(g1) `test_f5_ends_match_table`** (R2): `_ends_match` on edge sets, with atoms A–D = 0–3 and a spectator pair X–Y. Each case holds with the ends in both orders:
+      - F=∅, B={AB}, ends {AB,XY}/{XY} → True;
+      - F={AC}, B={AB,CD}, ends {AB,CD}/{AC,BD} (the larger exchange) → False;
+      - the same diff, ends {AB,CD}/{AC} → True;
+      - F={AC}, B={AB}, ends {AB,XY}/{AC,XY} (a pre-complex) → True;
+      - the same diff, ends {AB}/{AC,XY} (XY forms along the IRC) → False;
+      - F={AC,BD}, B=∅, ends {AC}/{AC,BD} (a partial-F end) → False;
+      - F=∅, B={AB}, ends {AB}/{AB} → False.
+    - **(g2) `test_f5_bond_breaking_only_succeeds`** (R2): a route whose R/P diff has F = ∅. `IRCVerifier.verify` is patched to return a verified report whose ends are the caller's R and P. The route succeeds with `irc_reaction_match is True`.
+    - **(g3) `test_f5_precomplex_matches`** (R2): a route whose caller R lacks a spectator bond that both IRC ends hold (patched as in (g2)) succeeds with `irc_reaction_match is True`.
+    - **(g4) `test_f5_larger_exchange_mismatches`** (R2): a route whose diff is F={AC}, B={AB,CD}, with IRC ends AB+CD and AC+BD (patched as in (g2)). It escalates with `irc_reaction_mismatch` and `irc_reaction_match is False`.
     - **(h) L1:** collinear LEPS H₃ with `active_primitives=[bond 0-1, bond 1-2]` → stage 2 fails or succeeds as measured. If it fails, Tier 3 converges. The test asserts the final result converged and records the stages.
     - **(i) Counts:** the proxy totals equal an outer counting wrapper's totals, and `sum(per_stage)` equals the totals.
     - **(j) Budget:** `max_grad_calls=1` stops after the first stage with `budget`.
