@@ -123,6 +123,15 @@ class _Route:
     probed_15: bool = False
     diagnostics: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def required_bonds(self) -> set[tuple[int, ...]] | None:
+        """The F1 set a core's active bonds must equal; ``None`` with the molecule only."""
+        if self.diff is not None:
+            return {tuple(sorted(e)) for e in (*self.diff.forming, *self.diff.breaking)}
+        if self.actives is not None:
+            return {tuple(sorted(p.atoms)) for p in self.actives if p.kind == "bond"}
+        return None
+
 
 def _plain(value: float | None) -> float | None:
     """Return a finite float, else ``None``."""
@@ -414,14 +423,11 @@ class UniversalTSRouter:
 
     def _eligibility(self, run: _Route) -> list[dict[str, Any]]:
         """Match every template, record each, and set the first eligible one on ``run``."""
-        required: set[tuple[int, ...]] | None = None
-        if run.diff is not None:
-            required = {tuple(sorted(e)) for e in (*run.diff.forming, *run.diff.breaking)}
-        elif run.actives is not None:
-            required = {tuple(sorted(p.atoms)) for p in run.actives if p.kind == "bond"}
+        required = run.required_bonds
         x_match = run.x0 if run.reactant is None else run.reactant
         candidates: list[tuple[CoreMatch, CoreTemplate3D]] = [
-            (match_core(run.molecule.symbols, x_match, t), t) for t in self._cores.templates
+            (match_core(run.molecule.symbols, x_match, t, required_bonds=required), t)
+            for t in self._cores.templates
         ]
         candidates.sort(
             key=lambda c: (c[0].fit_rmsd if c[0].matched else math.inf, c[1].template_id)
@@ -509,7 +515,11 @@ class UniversalTSRouter:
         run.diagnostics["projection"] = record
         x_match = run.x0 if run.reactant is None else run.reactant
         projection = project_conserved_core(
-            run.objective, x_match, run.template, tier1_gate=self._tier1_gate
+            run.objective,
+            x_match,
+            run.template,
+            tier1_gate=self._tier1_gate,
+            required_bonds=run.required_bonds,
         )
         run.projection = projection
         record["core_rmsd"] = _plain(projection.core_rmsd)

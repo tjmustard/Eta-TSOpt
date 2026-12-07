@@ -10,7 +10,7 @@ intent: "Ship the Diels-Alder and Pd(PH3)2/PhCl cores as computed records from G
 depends_on: [OPR.0.6.0.4, OPR.0.6.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [tools/check_cores.py, src/eta_tsopt/library/data/conserved_cores.json, "research/cores/v0.6.0/**", "tests/data/isoprene_ethylene/*", tests/unit/test_shipped_cores.py, tests/acceptance/test_ac1_core_xtb.py, src/eta_tsopt/library/projection.py, src/eta_tsopt/router/universal.py, tests/unit/test_core_match_rule.py, tests/unit/test_core_schema.py]
@@ -150,15 +150,15 @@ It also writes the builder's in-passing decisions into items 1, 2, 5 and 7, so t
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Write the isoprene + ethylene generator; run it; write its margin and diff tests.
-- [ ] Write `tools/check_cores.py` (`derive`, `check`, `rerun`) and its synthetic unit cases.
-- [ ] Write `template.json` for both cores.
-- [ ] Run the two host jobs (item 3).
-- [ ] Run `derive`; build `conserved_cores.json` and its gaps; commit the artifacts of the shipped cores.
-- [ ] Write `test_shipped_cores.py`.
-- [ ] Write `test_ac1_core_xtb.py`.
-- [ ] R7: items 10–11 in `projection.py` and `universal.py`; `tests/unit/test_core_match_rule.py`; item 13's test rewrite.
-- [ ] Run gate steps 1, 3 and 4 and record the lines (steps 3 and 4 after R7); run the oracle.
+- [x] Write the isoprene + ethylene generator; run it; write its margin and diff tests.
+- [x] Write `tools/check_cores.py` (`derive`, `check`, `rerun`) and its synthetic unit cases.
+- [x] Write `template.json` for both cores.
+- [x] Run the two host jobs (item 3).
+- [x] Run `derive`; build `conserved_cores.json` and its gaps; commit the artifacts of the shipped cores.
+- [x] Write `test_shipped_cores.py`.
+- [x] Write `test_ac1_core_xtb.py`.
+- [x] R7: items 10–11 in `projection.py` and `universal.py`; `tests/unit/test_core_match_rule.py`; item 13's test rewrite.
+- [x] Run gate steps 1, 3 and 4 and record the lines (steps 3 and 4 after R7); run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

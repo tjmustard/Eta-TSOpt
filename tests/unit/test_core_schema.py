@@ -230,12 +230,19 @@ def test_synthetic_loads_only_when_allowed(tmp_path: Path) -> None:
         CoreTable.load(path)
 
 
-def test_shipped_table_has_gaps_only() -> None:
-    """The package file: no template, two gaps."""
+def test_shipped_table_cores_and_gaps() -> None:
+    """The package file: the two v0.7.0 gaps, and each v0.6.0 core as a template or a gap."""
     table = CoreTable.load_shipped()
-    assert table.templates == ()
-    assert table.gaps == [
-        {"template_id": "pd0_biarylphosphine_arbr_oa_v1", "reason": "v0.7.0 (TJ Q2-A)"},
-        {"template_id": "rh1_phosphine_5plus2_cycloaddition_v1", "reason": "v0.7.0 (TJ Q2-A)"},
-    ]
+    gaps = {g["template_id"]: g["reason"] for g in table.gaps}
+    templates = {t.template_id: t for t in table.templates}
+    later = ("pd0_biarylphosphine_arbr_oa_v1", "rh1_phosphine_5plus2_cycloaddition_v1")
+    for name in later:
+        assert gaps[name] == "v0.7.0 (TJ Q2-A)"
+    cores = {"diels_alder_c6_4plus2_v1", "pd0_pph3x2_arcl_oa_v1"}
+    assert not set(templates) & set(gaps)
+    assert set(templates) | set(gaps) == cores | set(later)
+    for template in templates.values():
+        assert any(r["scheme"] == "computed" for r in template.records())
+    for name in cores & set(gaps):
+        assert isinstance(gaps[name], str) and gaps[name]
     assert CoreTable.empty().templates == () and CoreTable.empty().gaps == []

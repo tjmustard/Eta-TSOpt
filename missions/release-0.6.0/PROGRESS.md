@@ -17,6 +17,6 @@
 | OPR.0.6.0.2 | 02-universal-router | audited | OPR.0.6.0.1 | 2026-12-07T13:46:31+00:00 audited |
 | OPR.0.6.0.3 | 03-learned-overlay | audited | OPR.0.6.0.2 | 2026-12-07T14:54:09+00:00 audited |
 | OPR.0.6.0.4 | 04-cli | audited | OPR.0.6.0.3 | 2026-12-07T16:18:07+00:00 audited |
-| OPR.0.6.0.5 | 05-shipped-cores | compiled | OPR.0.6.0.4, OPR.0.6.0.6 | 2026-12-07T12:07:21+00:00 compiled |
+| OPR.0.6.0.5 | 05-shipped-cores | executed | OPR.0.6.0.4, OPR.0.6.0.6 | 2026-12-07T20:15:54+00:00 executed |
 | OPR.0.6.0.6 | 06-core-record-hardening | audited | OPR.0.6.0.1, OPR.0.6.0.4 | 2026-12-07T18:50:07+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->

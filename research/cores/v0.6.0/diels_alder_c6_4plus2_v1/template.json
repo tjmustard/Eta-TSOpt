@@ -1,0 +1,66 @@
+{
+ "active_primitives": [
+  {
+   "atoms": [
+    0,
+    5
+   ],
+   "kind": "bond",
+   "weight": 1.0
+  },
+  {
+   "atoms": [
+    3,
+    4
+   ],
+   "kind": "bond",
+   "weight": 1.0
+  }
+ ],
+ "atom_map": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "command": [
+  "python",
+  "-m",
+  "eta_tsopt",
+  "route",
+  "--guess",
+  "tests/data/diels_alder/reactant.xyz",
+  "--reactant",
+  "tests/data/diels_alder/reactant.xyz",
+  "--product",
+  "tests/data/diels_alder/product_nearest.xyz",
+  "--calc",
+  "xtb",
+  "--charge",
+  "0",
+  "--mult",
+  "1",
+  "--no-cores",
+  "--no-stage",
+  "--out",
+  "research/cores/v0.6.0/diels_alder_c6_4plus2_v1"
+ ],
+ "core_smarts": "[#6:1]~[#6:2]~[#6:3]~[#6:4].[#6:5]~[#6:6]",
+ "core_symbols": [
+  "C",
+  "C",
+  "C",
+  "C",
+  "C",
+  "C"
+ ],
+ "inputs": {
+  "guess": "tests/data/diels_alder/reactant.xyz",
+  "product": "tests/data/diels_alder/product_nearest.xyz",
+  "reactant": "tests/data/diels_alder/reactant.xyz"
+ },
+ "reaction_class": "diels_alder_4plus2",
+ "template_id": "diels_alder_c6_4plus2_v1"
+}

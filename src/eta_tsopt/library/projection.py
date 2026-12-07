@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from itertools import combinations
 from typing import Any, Final
@@ -189,16 +189,25 @@ def _fit(
     return moved, float(np.sqrt(np.sum(difference**2) / len(atom_map)))
 
 
-def match_core(symbols: Sequence[str], x: ArrayLike, template: CoreTemplate3D) -> CoreMatch:
+def match_core(
+    symbols: Sequence[str],
+    x: ArrayLike,
+    template: CoreTemplate3D,
+    *,
+    required_bonds: Collection[tuple[int, ...]] | None = None,
+) -> CoreMatch:
     """Match a template's core on the connectivity graph of ``x`` and fit it; no calculator.
 
     Args:
         symbols: Element symbols, one per atom.
         x: Coordinates in Angstrom, shape ``(3N,)`` or ``(N, 3)``; never modified.
         template: The core template.
+        required_bonds: Sorted atom pairs the mapped active bonds should equal, or ``None``.
 
     Returns:
         The match with the lowest ``fit_rmsd``; ties go to the smallest map-ordered atom tuple.
+        With ``required_bonds``, the choice is among the matches whose mapped active bonds equal
+        that set, if there is one. ``n_matches`` and ``truncated`` count every match.
 
     Raises:
         ValueError: If an element is unknown, the shape is wrong or a value is not finite.
@@ -215,7 +224,9 @@ def match_core(symbols: Sequence[str], x: ArrayLike, template: CoreTemplate3D) -
         return CoreMatch(False, 0, False, (), math.nan, _readonly(positions))
     components = _components(_neighbours(len(symbols), edges))
     core = np.array(template.core_coords, dtype=np.float64)
+    required = None if required_bonds is None else set(required_bonds)
     best: tuple[float, tuple[int, ...], Vector] | None = None
+    best_required: tuple[float, tuple[int, ...], Vector] | None = None
     for match in found:
         in_map_order = [0] * len(order)
         for query_index, target in enumerate(match):
@@ -224,6 +235,12 @@ def match_core(symbols: Sequence[str], x: ArrayLike, template: CoreTemplate3D) -
         moved, rmsd = _fit(positions, components, atom_map, core)
         if best is None or (rmsd, atom_map) < best[:2]:
             best = (rmsd, atom_map, moved)
+        if required is not None and required == {
+            tuple(sorted(atom_map[a] for a in p.atoms)) for p in template.active_primitives
+        }:
+            if best_required is None or (rmsd, atom_map) < best_required[:2]:
+                best_required = (rmsd, atom_map, moved)
+    best = best_required or best
     assert best is not None
     return CoreMatch(
         True,
@@ -288,6 +305,7 @@ def project_conserved_core(
     fmax: float = FMAX_PHYSICAL,
     max_steps: int = 200,
     tier1_gate: float = TIER1_GATE_EH_PER_ANG,
+    required_bonds: Collection[tuple[int, ...]] | None = None,
 ) -> CoreProjection:
     """Project a conserved core onto ``x``, relax the rest and apply the Tier 1 gate.
 
@@ -302,6 +320,7 @@ def project_conserved_core(
         fmax: Convergence threshold of the frozen-core relaxation, Hartree/Angstrom.
         max_steps: Step cap of the relaxation, ``>= 1``.
         tier1_gate: The gate on ``gate_norm``, Hartree/Angstrom, ``> 0``.
+        required_bonds: Passed to ``match_core``.
 
     Returns:
         The projection.
@@ -320,7 +339,7 @@ def project_conserved_core(
     if max_steps < 1:
         raise ValueError(f"max_steps must be >= 1, got {max_steps}")
     counts = (objective.n_grad_calls, objective.n_hess_calls)
-    match = match_core(symbols, start, template)
+    match = match_core(symbols, start, template, required_bonds=required_bonds)
     atom_map = match.atom_map
     core = np.array(template.core_coords, dtype=np.float64)
     active = tuple(

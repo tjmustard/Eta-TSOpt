@@ -5,10 +5,88 @@
    "template_id": "pd0_biarylphosphine_arbr_oa_v1"
   },
   {
+   "reason": "v0.6.0 GFN2 run: route exit 1, not converged (tier 1.5 probe_not_converged, tier 3 max_steps); DERIVE FAIL:not_converged",
+   "template_id": "pd0_pph3x2_arcl_oa_v1"
+  },
+  {
    "reason": "v0.7.0 (TJ Q2-A)",
    "template_id": "rh1_phosphine_5plus2_cycloaddition_v1"
   }
  ],
  "schema": "eta_tsopt.conserved_cores/1",
- "templates": []
+ "templates": [
+  {
+   "active_primitives": [
+    {
+     "atoms": [
+      0,
+      5
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    },
+    {
+     "atoms": [
+      3,
+      4
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    }
+   ],
+   "approved": false,
+   "core_coords": [
+    [
+     -0.351889,
+     0.005227,
+     -1.545443
+    ],
+    [
+     0.237384,
+     -1.05455,
+     -0.942881
+    ],
+    [
+     1.091464,
+     -0.91369,
+     0.177474
+    ],
+    [
+     1.379257,
+     0.290698,
+     0.725253
+    ],
+    [
+     -0.770774,
+     0.903422,
+     1.327214
+    ],
+    [
+     -1.585442,
+     0.768893,
+     0.258384
+    ]
+   ],
+   "core_smarts": "[#6:1]~[#6:2]~[#6:3]~[#6:4].[#6:5]~[#6:6]",
+   "core_symbols": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C"
+   ],
+   "expected_imag_freq_range": [
+    -492.50232,
+    -295.501392
+   ],
+   "provenance": [
+    "{\"artifact_dir\": \"research/cores/v0.6.0/diels_alder_c6_4plus2_v1\", \"atom_map\": [0, 1, 2, 3, 4, 5], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"tests/data/diels_alder/reactant.xyz\", \"--reactant\", \"tests/data/diels_alder/reactant.xyz\", \"--product\", \"tests/data/diels_alder/product_nearest.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--no-cores\", \"--no-stage\", \"--out\", \"research/cores/v0.6.0/diels_alder_c6_4plus2_v1\"], \"date\": \"2026-12-07\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.5.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -394.0018559664674, \"inputs\": {\"guess\": {\"path\": \"tests/data/diels_alder/reactant.xyz\", \"sha256\": \"2752e5e33097576d5073667920c2c31fb913a3212e2c8e13507c0e627b0d515e\"}, \"product\": {\"path\": \"tests/data/diels_alder/product_nearest.xyz\", \"sha256\": \"37323f34f0fb8c196197c14895c6f176a45b7d8f48e44ea5715c2cd77ef56f15\"}, \"reactant\": {\"path\": \"tests/data/diels_alder/reactant.xyz\", \"sha256\": \"2752e5e33097576d5073667920c2c31fb913a3212e2c8e13507c0e627b0d515e\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"99d1edb3374a3d15b1026c8988562b24896bb9ce4ffd372b99f25df3be51c60c\", \"scheme\": \"computed\", \"template_id\": \"diels_alder_c6_4plus2_v1\", \"tier_used\": \"1.5\", \"ts_sha256\": \"76cd1b26ef7c2e3151a1573ff384580bfb38cb4cc234274f376905c6cf857eb9\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}"
+   ],
+   "reaction_class": "diels_alder_4plus2",
+   "template_id": "diels_alder_c6_4plus2_v1"
+  }
+ ]
 }
