@@ -204,6 +204,23 @@ they raised one (marked "Part B").
   **Changed:** slice 03 (items 3, 4, 6, 7, tests 9(a), 9(b), and (l)–(n) added) and this
   mission (§5.7, §5.9). Slice 04's text already prints `SKIPPED <status>` and splits ids on
   commas, which motif keys never contain, so it is unchanged, as are slices 01, 02, 05 and 06.
+- **R4 (2026-12-07, lead's row qitem-20261207145523-01643f43d4336bb0, on the slice 03 audit,
+  row qitem-20261207145457-12acf4ce).** The lead's rulings, all mechanical:
+  - **the `theory` path gap** (audit point 8; a caller's path-bearing `theory` was staged
+    verbatim): option A, a `ValueError` at construction when staging is on, plus
+    `stage_candidates` refusing any path-bearing candidate as `refused_path`;
+  - **the status-order errata** for slice 03 item 6 (§5.7);
+  - **duplicate keys in a learned file** are `unreadable`, so an approved entry is never
+    dropped (F12);
+  - **CLI notes:** the first review omits `--learned`, no traceback, and the `.lock` sidecar
+    is documented.
+
+  **Placement:** slice 04, whose `hacf_touches` gains `router/universal.py`,
+  `library/overlay.py` and `tests/unit/test_learned_paths.py`, with each audited edit limited to
+  the named check. Slices 01–03 are audited and their requirements are not reopened. Slices 05
+  and 06 are unchanged.
+- **Seed deviations (R4):** slice 04 items 5, 7–10, its Negative Space, proof contract and
+  `hacf_touches`.
 - **Seed deviations (R3):** slice 03 items 3, 4, 6, 7 and 9. No ADR: ADR-0048's loop stands,
   and these are its mechanics.
 
@@ -439,6 +456,13 @@ the read path (F4) and with `k_eff` null (F9).
   or `io_error:<Class>`; the router adds the `skipped:` prefix to `stage_candidates`' bare
   status. On success it is `staged:<n>`. A `CoordinateError` or non-finite value at x_ts skips
   the whole run (`skipped:coordinates`, nothing written; replan R3).
+- **Errata (R4, binding reading of slice 03 item 6):** an IRC reaction mismatch
+  (`irc_reaction_mismatch`) gives `skipped:reaction_mismatch`; any other failure of the returned
+  stage gives `skipped:not_verified`. Either way nothing is staged unless the match is `True`.
+- **No path in the loop (R4, slice 04 items 7–8):** with staging on, a `theory` that is a path
+  (R5-P) is a `ValueError` at construction; `stage_candidates` refuses any path-bearing candidate
+  as `refused_path` (`skipped:refused_path`); a learned file with a duplicate `key` is
+  `unreadable`. The `.lock` sidecar beside each locked file is left on disk by design.
 - **What:** one candidate per primitive of `diff_reactant_product(symbols, R, P)` (bonds, angles,
   dihedrals):
   - `candidate_id` (`<run_id>:<n>:<key>`, n = the primitive's index in the diff, so two
@@ -533,7 +557,8 @@ the read path (F4) and with `k_eff` null (F9).
   - `DIR/result.json`, `TSResult.model_dump(mode="python")` through a plain-type converter (NaN/inf → `null`), `json.dumps(sort_keys=True, indent=1, allow_nan=False)`;
   - one stdout line, `ROUTE tier=<t> converged=<b> irc=<b> grad=<n> hess=<n> learned=<off|staged:n|skipped:reason>`.
 - **Exit codes:** 0, 1 and 2 as F17. Argument and file errors go to stderr with exit 2, before any calculator call.
-- **`python -m eta_tsopt learned review CANDIDATES [--learned LEARNED.json]`** prints the review lines. It writes nothing; exit 0, or 2 on a missing or unreadable file.
+- **`python -m eta_tsopt learned review CANDIDATES [--learned LEARNED.json]`** prints the review lines. It writes nothing; exit 0, or 2 on a missing or unreadable file, with one
+  stderr line and no traceback. The first review, before any merge, omits `--learned` (R4).
 - **`python -m eta_tsopt learned merge CANDIDATES --into LEARNED.json --accept ID[,ID...]|all`**:
   - prints `MERGED n=<a> keys=<k> remaining=<r>`, or `REFUSED <id> <reason>` lines;
   - exits 0 on a merge, 1 on a refusal (nothing written) or a lock or IO outcome (`SKIPPED
@@ -656,6 +681,7 @@ A failed step 3 is reported to `advisor-lead@kernel` with the `AC1gfn2` line and
 | R1 | Close slice 01 audit dev 5 and dev 4 (replan) | A new slice 06, before 05, edits the audited `cores.py` parser (the one choke point every load goes through) and one branch of `projection.py`; slices 02–04 are unchanged | None: no new rule; it enforces §5.3 and §6 as written |
 | R2 | Fix the F5 match rule (replan of slice 02) | The R-end holds none of F; the bonds outside F ∪ B are equal between the two IRC ends (not against the caller's R, so a pre-complex still matches); a partial-F end is a mismatch | **ADR-0050**, relates to ADR-0047 (it replaces ADR-0047's rule paragraph) |
 | R3 | Slice 03 mechanics (replan) | Unique `<run_id>:<n>:<key>` ids, one observation per primitive; `skipped:<status>`; `skipped:coordinates` skips the whole run; merge idempotent on `candidate_id` | None: ADR-0048 stands |
+| R4 | Slice 03 audit gaps (replan, landed in slice 04) | `theory` path refused at construction (A) plus `refused_path` in `stage_candidates`; duplicate learned keys `unreadable`; status-order errata; CLI review without traceback; `.lock` documented | None: enforces §6 and F12 as written |
 
 All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 are the two amending ADRs TJ's Q1 answer requires (the draft's ADR-A and ADR-B). They go to TJ for approval on a page before the release (the lead builds it). ADR-0039 and ADR-0040 are not edited: the new nodes relate to them and say what they amend.
 

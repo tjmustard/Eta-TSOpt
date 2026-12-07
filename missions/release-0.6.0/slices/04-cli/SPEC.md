@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: router
 parent: eta_tsopt
-hacf_touches: [src/eta_tsopt/cli.py, src/eta_tsopt/__main__.py, tests/unit/test_cli.py]
+hacf_touches: [src/eta_tsopt/cli.py, src/eta_tsopt/__main__.py, tests/unit/test_cli.py, src/eta_tsopt/router/universal.py, src/eta_tsopt/library/overlay.py, tests/unit/test_learned_paths.py]
 hacf_oracle: [[uv, run, pytest, tests/unit, tests/integration/test_universal_router.py], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
 lore_refs: []
 hacf_legacy_source: null
@@ -71,12 +71,24 @@ Exit codes are 0/1/2, and the JSON is strict.
    - **stdout,** exactly one line: `ROUTE tier=<t> converged=<b> irc=<b> grad=<n> hess=<n> learned=<diagnostics["learned"]>`.
    - **Exit codes:** 0 iff `converged` and (`irc_verified` or `--no-irc`); 1 otherwise.
 5. **`learned review CANDIDATES [--learned LEARNED.json]`** prints `review(...)`'s lines. Exit 0; exit 2 on a `ValueError` (a missing or unreadable file). It writes nothing.
+   - **`--learned` is optional, and the first review (before any merge) omits it,** because `review` raises on a missing learned file. The `--help` text says so.
+   - **A missing or unreadable file** prints one stderr line, `learned review: <message>`, where the message is the `ValueError`'s text, and exits 2. A missing `--learned` file adds ` (omit --learned before the first merge)`. **No traceback** is printed for any `ValueError` from `review` or `merge_candidates` (replan R4).
 6. **`learned merge CANDIDATES --into LEARNED.json --accept ID[,ID...]|all`** calls `merge_candidates`:
    - on `merged`: prints `MERGED n=<a> keys=<k> remaining=<r>`, exit 0;
    - on `refused`: prints one `REFUSED <id> <reason>` per refusal, exit 1;
    - on a lock or IO outcome: prints `SKIPPED <status>`, exit 1;
    - on a `ValueError` or a missing `--into`: exit 2.
-7. **Tests** (`tests/unit/test_cli.py`; `no_network`, `guard_home`; LEPS and the surrogate only):
+7. **The `theory` path check (replan R4, slice 03 audit point 8; the lead's option A).** It enforces slice 03's Negative Space and mission §6 (no absolute or home path in any file of the learned loop). Its code edits are limited to these two checks:
+   - **(a) In the router** (`router/universal.py`, constructor): if `learned_staging_path` is set and `theory` is a string for which `overlay`'s existing R5-P predicate (`_has_path`: `^(/|~|[A-Za-z]:)`, or a string containing `/home/`, `/Users/`, `/root/`, `~/` or `$HOME`); no new regex is true, raise `ValueError("theory must not be a path when learned staging is on")`. This happens before any call. With staging off, `theory` is not checked (it is written nowhere).
+   - **(b) In `stage_candidates`** (`library/overlay.py`), as defence in depth: if `_has_path` is true for any candidate, the call writes nothing and returns the bare status `refused_path`, which the router records as `skipped:refused_path`. It never raises. The constructor check covers the one caller-supplied string, `theory`; this one covers every other provenance field (for example a calculator type name) without trusting the router.
+   - **(c) At the CLI:** the CLI has no `--theory` argument; `theory` comes from `--calc` (`"GFN2-xTB"` or `"LEPS"`). A path-bearing theory reaching the constructor is item 3's last case (exit 2, no call).
+8. **Duplicate keys in a learned file (replan R4, slice 03 audit point 3).** A learned file holding two entries with the same `key` is `unreadable`:
+   - `merge_candidates` returns `status="unreadable"`, writes nothing, and leaves both files byte-identical;
+   - `review(..., learned_path)` raises `ValueError` (`unreadable: …`).
+
+   Without the check, merge would collapse the duplicates by key and could drop a hand-approved entry, breaking F12. The edit is limited to that check, in `overlay.py`'s learned-file read.
+9. **The `.lock` sidecar is documented behaviour.** The F11 writer leaves `<path>.lock` (empty) beside each file it locks, also after a skip such as `skipped:locked`. It is reused by the next call and never removed, because removing a lock file that another process may hold races. The `learned` help text and `overlay.py`'s module docstring say so. No code change.
+10. **Tests** (`tests/unit/test_cli.py`; `no_network`, `guard_home`; LEPS and the surrogate only):
    - **(a)** `main(["route", ...])` on LEPS H₃ near its saddle with `--no-irc --out tmp/o`:
      - exit 0;
      - `ts.xyz` parses back to 3 atoms;
@@ -87,6 +99,13 @@ Exit codes are 0/1/2, and the JSON is strict.
    - **(d)** The surrogate with R+P through `main` (the surrogate is injected by monkeypatching the `leps` factory to the slice 01 surrogate; documented in the test). It writes `DIR/learned_candidates.json`, and `--no-stage` writes none.
    - **(e)** `learned review` prints one line per candidate and changes nothing. `learned merge --accept all` prints `MERGED …`, exit 0. A refused id prints `REFUSED <id> unknown_id`, exit 1, nothing written.
    - **(f)** One subprocess smoke test: `sys.executable -m eta_tsopt route --help` exits 0.
+   - **(g)** `learned review` with `--learned` naming a missing file exits 2, prints the one stderr line with the omit hint, and prints no `Traceback`. Without `--learned`, the same candidates review exits 0.
+   - **(h)** At the CLI, with the `leps` factory's theory monkeypatched to `"/" + "home/someone/basis"`, `route` with R+P exits 2, makes no calculator call and creates no `--out`.
+   - **New module `tests/unit/test_learned_paths.py`** (`no_network`, `guard_home`; the audited `test_overlay.py` is not edited):
+     - **(i)** `UniversalTSRouter(theory="/" + "home/someone/basis", learned_staging_path=tmp_path/"c.json")` raises `ValueError`, as do `"~/basis"` and `"$HOME/basis"`. The same theories with `learned_staging_path=None` construct.
+     - **(j)** A clean theory (`"GFN2-xTB"`, and `"B3LYP/def2-SVP"`, which holds a `/` but is not a path) stages on the surrogate (`learned == "staged:8"`), and the file holds the theory string.
+     - **(k)** `stage_candidates` with one candidate whose provenance `calculator` is `"/" + "home/x"` returns `refused_path`, creates no file, and does not raise.
+     - **(l)** A learned file with two entries of one key, one `approved: true`: merging a candidate of that key, and in a second case a candidate of another key, each returns `unreadable` with both files byte-identical. `review` with that `learned_path` raises `ValueError`.
 
 ## 3. Implementation Plan (Task List)
 
@@ -104,11 +123,14 @@ Exit codes are 0/1/2, and the JSON is strict.
 - **DO NOT** add a calculator beyond `xtb` and `leps`.
 - **DO NOT** run xtb in a unit test.
 - **DO NOT** run `learned merge` in any test against a real home path, or from a seat on TJ's behalf.
-- **DO NOT** edit audited files, or slice 01–03 modules beyond a bug fix the audit is told about.
+- **DO NOT** edit audited files, or slice 01–03 modules, beyond items 7(a), 7(b) and 8 (replan R4) or a bug fix the audit is told about. Each of those edits is the named check and nothing else, and slice 02/03 tests are not edited.
+- **DO NOT** add a `--theory` argument, or a regex other than `overlay`'s R5-P predicate.
 
 ## Proof contract
 
-- [ ] `tests/unit/test_cli.py` passes, including (a) the `ROUTE` line, (b) `null` for NaN, (c) every exit-2 case with zero calls, and (e) review and merge.
+- [ ] `tests/unit/test_cli.py` passes, including (a) the `ROUTE` line, (b) `null` for NaN, (c) every exit-2 case with zero calls, (e) review and merge, (g) no traceback, and (h) the theory refusal.
+- [ ] `tests/unit/test_learned_paths.py` (i)–(l) passes, and the audited slice 02/03 tests still pass unchanged.
+- [ ] `git diff b042fe8 -- src/eta_tsopt/router/universal.py src/eta_tsopt/library/overlay.py` holds only items 7(a), 7(b), 8 and 9's docstring.
 - [ ] `python -m eta_tsopt route --help` exits 0.
 - [ ] The oracle exits 0: `uv run pytest tests/unit tests/integration/test_universal_router.py`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`.
 
@@ -127,4 +149,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.6.0.3 (03-learned-overlay): `learned_staging_path`, `review` and `merge_candidates`. Through it, slice 02's router.
+- OPR.0.6.0.3 (03-learned-overlay): `learned_staging_path`, `review` and `merge_candidates`. Through it, slice 02's router. Items 7–9 amend both (replan R4).
