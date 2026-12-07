@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 42
+  ADR: 49
   STORY: 11
   CANON: 0
 nodes:
@@ -2127,3 +2127,307 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.5.0/SPEC.md
+- id: ADR-0043
+  type: decision
+  title: 'Cited values: a computed record for core geometries (amends ADR-0039; TJ
+    Q1-A)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0043-cited-values-a-computed-record-for-core-geometries-amends-ad.md
+  content_sha256: f517ac3d5f45b894212a7eb81e1353e2f861834c49471e79e19819ca9409cc32
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/cores.py
+    - src/eta_tsopt/library/data/conserved_cores.json
+    - tools/check_cores.py
+    - research/cores/**
+  relates_to:
+  - ADR-0039
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:09+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:09+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0044
+  type: decision
+  title: Core templates ship geometry; mined data and learned files still do not (amends
+    ADR-0040; TJ Q1-A)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0044-core-templates-ship-geometry-mined-data-and-learned-files-st.md
+  content_sha256: 246c0f571158b0b9aa370ee5b2e059c0b89656ca2bbaefe637bd7e5a49e90a41
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/data/conserved_cores.json
+    - src/eta_tsopt/library/overlay.py
+  relates_to:
+  - ADR-0040
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:12+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:12+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0045
+  type: decision
+  title: 'UniversalTSRouter A5: stage cascade, Tier 1 eligibility, error containment,
+    exact counts, CLI conventions'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0045-universaltsrouter-a5-stage-cascade-tier-1-eligibility-error.md
+  content_sha256: 0696411b0de3d9222c149d054e3b05ff433f556f37025e2c9ed0a931c198f6a0
+  anchors:
+    components:
+    - library
+    - probe
+    - saddle_search
+    files: []
+    symbols: []
+  planned:
+    components:
+    - router
+    files:
+    - src/eta_tsopt/router/universal.py
+    - src/eta_tsopt/cli.py
+    - src/eta_tsopt/__main__.py
+  relates_to:
+  - ADR-0001
+  - ADR-0008
+  - ADR-0027
+  - ADR-0033
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:15+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:15+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0046
+  type: decision
+  title: 'Conserved-core projection: reactant-graph ~ SMARTS, per-fragment fit, anchor-carry
+    snap, all-pairs frozen relax, min-norm lambda gate'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0046-conserved-core-projection-reactant-graph-smarts-per-fragment.md
+  content_sha256: 4f63bb3a18a4a4c016b3279b8a0335de07dcb1fc5262e81410dfb49f7e47bc76
+  anchors:
+    components:
+    - library
+    - minimizer
+    - coordinates
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/projection.py
+  relates_to:
+  - ADR-0013
+  - ADR-0014
+  - ADR-0022
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:17+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:17+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0047
+  type: decision
+  title: A successful route is converged, IRC-verified and matched to the caller's
+    R/P bond change
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0047-a-successful-route-is-converged-irc-verified-and-matched-to.md
+  content_sha256: 92bc461fc788fe8a23da9a41414ac152045c5c5c3cda9dd9c2c783324163f660
+  anchors:
+    components:
+    - saddle_search
+    - library
+    files: []
+    symbols: []
+  planned:
+    components:
+    - router
+    files:
+    - src/eta_tsopt/router/universal.py
+  relates_to:
+  - ADR-0009
+  - ADR-0033
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:18+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:18+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0048
+  type: decision
+  title: 'Learned priors loop (TJ Q3-D): stage, then a person''s review and merge;
+    no read path; k_eff null'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0048-learned-priors-loop-tj-q3-d-stage-then-a-person-s-review-and.md
+  content_sha256: 8b48999ea9eaea8abc3ba10b09f2a97ab931b668e623dffc11f81b4e0f01c7b3
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_tsopt/library/overlay.py
+    - src/eta_tsopt/cli.py
+  relates_to:
+  - ADR-0037
+  - ADR-0040
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:20+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:20+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md
+- id: ADR-0049
+  type: decision
+  title: 'v0.6.0 evidence: core surrogate units plus AC1 on GFN2 as a hard release
+    gate (TJ F10-A); check_cores check and rerun'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0049-v0-6-0-evidence-core-surrogate-units-plus-ac1-on-gfn2-as-a-h.md
+  content_sha256: f493a0ce82e8d0a41fb9cdb4f777c3a251fd3280275497b967a8442fe1fe1a55
+  anchors:
+    components:
+    - library
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/acceptance/test_ac1_core_xtb.py
+    - tools/check_cores.py
+  relates_to:
+  - ADR-0026
+  - ADR-0042
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:08:22+00:00'
+    source: missions/release-0.6.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:08:22+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.6.0/SPEC.md

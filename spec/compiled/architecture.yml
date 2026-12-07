@@ -712,3 +712,29 @@ nodes:
     reviewed_at: '2026-12-07T05:07:48+00:00'
     reviewed_by: audit:OPR.0.5.0.6
     summary: patched description, inputs
+- id: router
+  dimension: Module
+  status: dirty
+  files:
+  - src/eta_tsopt/router/*
+  - src/eta_tsopt/cli.py
+  - src/eta_tsopt/__main__.py
+  - tests/unit/test_router*.py
+  - tests/unit/test_cli.py
+  - tests/integration/test_universal_router.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - library
+    - probe
+    - saddle_search
+    - scanner
+    - minimizer
+    - coordinates
+    - calculators_core
+    - core_contract
+    implements: []
+    member_of:
+    - eta_tsopt
