@@ -6,6 +6,26 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+
+- Motif-indexed prior table, `MotifTable`, with its key schema and lookup. Each entry gives a distance, angle or dihedral prior for one reaction motif. `MotifTable.load` and `dump` read and write it, and `allow_synthetic` controls whether synthetic entries load.
+- Reactant-to-product graph diff, `diff_reactant_product`. It compares the two graphs and emits the motif keys that the prior table is indexed by. It was checked on SN2, Diels-Alder and Pd(PH3)2 + PhCl.
+- Prior miner, `python -m eta_tsopt.library`. It reads xyz files and Transition1x-layout HDF5 files, and fits a Theil-Sen slope with per-key floors. `--energy-dataset` names the HDF5 energy dataset. Reactions it cannot use are counted and reported with a reason. Slopes from more than 2000 samples are fitted on a stated strided subsample. Dihedral statistics are taken on the circle.
+- Tier 1.5 seeding, `seed_tier15`, in modes A6a and A6b. It seeds a transition-state search from the prior table.
+- Shipped, cited prior table, `src/eta_tsopt/library/data/motif_priors.json`. It holds 273 entries: 6 from the literature and 267 mined from Transition1x. Every entry is `approved=false` until the maintainer approves it.
+- `tools/check_priors.py`, which checks the citations in the shipped table.
+
+Not promised:
+
+- Every shipped entry is `approved=false` until the maintainer approves it.
+- The Hammond slope was measured on small H/C/N/O molecules and may not transfer to Pd or other metals.
+- Three keys ship as gaps with no value: the SN2 angle, the Diels-Alder dihedral, and the Pd + CH3Cl C–Cl breaking key.
+- Three literature values are read from a figure (Vermeeren 2018, Fig. 4), and one is taken from a PDF table (Black 2012).
+
+The priors are mined from Transition1x (Schreiner et al., DOI 10.1038/s41597-022-01870-w). This release makes no benchmark claims. The v0.9.4 benchmark will test the table.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added

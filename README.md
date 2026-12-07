@@ -14,14 +14,15 @@
 - Ships the molecular contract, the calculators, geodesic coordinates, the licence gate, the P-RFO saddle search and the IRC verifier (v0.1.0);
 - Adds two bracketed bisection scanners that bracket a relaxed-PES ridge to a mass-aware step cutoff and keep the scan trajectory (v0.2.0);
 - Adds a parallel 2N active-subspace Hessian probe whose run() takes a P-RFO jump or a bracketed scan (v0.3.0);
-- Adds two blind baselines: a Hessian-free geodesic Lanczos-RFO saddle search (B0) and a CI-NEB pipeline seeded by IDPP (B1) (v0.4.0).
+- Adds two blind baselines: a Hessian-free geodesic Lanczos-RFO saddle search (B0) and a CI-NEB pipeline seeded by IDPP (B1) (v0.4.0);
+- Adds a motif-indexed prior table, mined from Transition1x and seeding a Tier 1.5 search, with its reaction-graph diff (v0.5.0).
 <!-- /hacf:pitch -->
 
-> **Status: v0.4.0 is the current release.** It adds the blind baselines B0 and B1 to the v0.1.0
-> foundation (the molecular contract, the calculators, the coordinate systems, the geodesic
-> minimizer, the P-RFO saddle search and the IRC verifier), the v0.2.0 bracketed bisection scanners
-> and the v0.3.0 2N active-subspace Hessian probing. There are still no benchmark results; those come
-> in the v0.9.x series.
+> **Status: v0.5.0 is the current release.** It adds the motif-indexed prior table, the reactant-to-product
+> graph diff, the miner and Tier 1.5 seeding to the v0.4.0 blind baselines B0 and B1, the v0.1.0
+> foundation, the v0.2.0 bracketed bisection scanners and the v0.3.0 2N active-subspace Hessian probing.
+> Every shipped prior is unapproved until the maintainer approves it. There are still no benchmark
+> results; those come in the v0.9.x series.
 
 ## Table of Contents
 
@@ -89,6 +90,15 @@
 - **Stop reasons.** `LANCZOS_STOP_REASONS` and `NEB_STOP_REASONS` name every stop.
 - **Known limits.** The band IDPP does not converge on the all-CH2-swapped Diels-Alder map, and the per-image fallback runs there. The Diels-Alder test proves no collision only, not that the path is chemically sensible. The P-RFO is weak from far collinear starts.
 
+### Motif-Indexed TS Prior Table (v0.5.0)
+
+- **Prior table.** `MotifTable` holds distance, angle and dihedral priors indexed by reaction motif. `MotifTable.load` and `dump` read and write it, and `allow_synthetic` controls whether synthetic entries load.
+- **Graph diff.** `diff_reactant_product` compares a reactant and a product graph and emits the motif keys the table is indexed by.
+- **Miner.** `python -m eta_tsopt.library` reads xyz files and Transition1x-layout HDF5 files. `--energy-dataset` names the energy dataset. Skipped reactions are counted with a reason, and the slope is fitted with Theil-Sen.
+- **Tier 1.5 seeding.** `seed_tier15` seeds a search from the prior table in modes A6a and A6b.
+- **Shipped table.** `src/eta_tsopt/library/data/motif_priors.json` holds 273 entries: 6 from the literature and 267 mined from Transition1x. `tools/check_priors.py` checks their citations.
+- **Known limits.** Every shipped entry is `approved=false` until the maintainer approves it. The Hammond slope was measured on small H/C/N/O molecules and may not transfer to Pd or other metals. Three keys ship as gaps with no value: the SN2 angle, the Diels-Alder dihedral, and the Pd + CH3Cl C–Cl breaking key.
+
 ## Installation
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13.
@@ -132,10 +142,10 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 - v0.2.0: Clean-Room Persistent OTS Bracketed Bisection Scanner
 - v0.3.0: Parallel 2N Active-Subspace Hessian Probing
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
+- v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table
 
 ### Planned
 
-- v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table
 - v0.6.0: Conserved-Core 3D Template Projection & Initial Router
 - v0.7.0: Comprehensive TS Library Expansion & Geometric Tooling
 - v0.8.0: Curating & Verifying the 40-Reaction Benchmark Suite
