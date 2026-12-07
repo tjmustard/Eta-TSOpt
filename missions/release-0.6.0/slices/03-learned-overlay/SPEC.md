@@ -2,7 +2,7 @@
 id: OPR.0.6.0.3
 slice: 03-learned-overlay
 mission: release-0.6.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Add library/overlay.py for TJ's Q3-D learned loop: the router stages IR
 depends_on: [OPR.0.6.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/overlay.py, src/eta_tsopt/library/__init__.py, src/eta_tsopt/router/universal.py, tests/unit/test_overlay.py]

@@ -630,30 +630,30 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: dirty
+  status: clean
   description: >-
-    Motif priors and conserved cores (eta_tsopt.library), slices OPR.0.5.0.1-6 and
-    OPR.0.6.0.1. schema.py: TABLE_SCHEMA 'eta_tsopt.motif_priors/1', schemes lit/mined/approved/synthetic,
-    lookup levels 1-3, MotifEntry, MotifTable (byte-deterministic; shipped loads refuse
-    synthetic, duplicate, uncited, below-floor mined). matcher.py: covalent_graph,
-    diff_reactant_product -> ReactionDiff. miner.py: XYZ triplets and Transition1x
-    HDF5 -> MotifTable; CLI python -m eta_tsopt.library. seed.py: seed_tier15 -> Tier15Seed.
-    data/motif_priors.json: 6 lit, 267 mined, 3 gaps. data/conserved_cores.json: schema
-    eta_tsopt.conserved_cores/1, 0 templates, 2 gaps (v0.7.0, TJ Q2-A). cores.py:
-    IMAG_FREQ_TOL, CORES_SCHEMA; parse_core_record (computed/lit/synthetic/approved;
-    R5-P on computed command and artifact_dir; irc_verified and irc_reaction_match
-    true; frame centroid); CoreTemplate3D (frozen, extra=forbid; mapped ~-only SMARTS,
-    one element per atom, bond-only actives); CoreTable (load/load_shipped/empty/dump,
-    byte-deterministic; shipped load refuses uncited, synthetic, duplicate id, gap=template
-    id, other schema). projection.py: TIER1_GATE_EH_PER_ANG 0.08, CORE_FIT_RMSD_MAX_ANG
-    0.5, CORE_MAX_MATCHES 10000, CLASH_MIN_ANG 0.5; match_core (RDKit on the covalent
-    graph, per-fragment proper Kabsch fit, pick by fit_rmsd then atom tuple) -> CoreMatch;
-    project_conserved_core (anchor-carry snap with clash stop, all-core-pairs frozen
-    GeodesicMinimizer relax, min-norm lstsq lambda gate on active rows, Kabsch core_rmsd;
-    CalculatorError propagates) -> CoreProjection with stop_reason projected/no_match/coordinate_error/relax_failed.
-    tools/check_priors.py, tools/merge_priors.py. Tests: IDPP and core surrogates,
-    guard_home (v060_guards.py), schema/projection/miner/seed/shipped tests, GFN2
-    AC3 acceptance test.
+    Motif priors, conserved cores and the learned loop (eta_tsopt.library), slices
+    OPR.0.5.0.1-6, OPR.0.6.0.1, OPR.0.6.0.3. schema.py: TABLE_SCHEMA motif_priors/1,
+    schemes lit/mined/approved/synthetic, lookup levels 1-3, MotifEntry, MotifTable
+    (byte-deterministic; shipped load refuses synthetic, duplicate, uncited, below-floor
+    mined). matcher.py: covalent_graph, diff_reactant_product -> ReactionDiff. miner.py:
+    XYZ triplets and Transition1x HDF5 -> MotifTable; CLI python -m eta_tsopt.library.
+    seed.py: seed_tier15 -> Tier15Seed. data/motif_priors.json (6 lit, 267 mined,
+    3 gaps); data/conserved_cores.json (0 templates, 2 gaps). cores.py: parse_core_record
+    (R5-P on computed paths; irc_verified and irc_reaction_match true), CoreTemplate3D,
+    CoreTable (byte-deterministic; strict shipped load). projection.py: TIER1_GATE_EH_PER_ANG
+    0.08, CORE_FIT_RMSD_MAX_ANG 0.5; match_core (RDKit, per-fragment Kabsch) -> CoreMatch;
+    project_conserved_core (snap, frozen-core relax, lambda gate, core_rmsd) -> CoreProjection.
+    overlay.py (TJ's Q3-D): learned_candidates/1 and learned_priors/1 files; flock
+    on <path>.lock with timeout 10 s, atomic temp+fsync+replace writer (locked/lock_unavailable/unreadable/io_error:<Class>;
+    6-decimal rounding except approved entries); stage_candidates -> StageOutcome
+    staged:<n>, never raises, cap 10000; review -> lines, writes nothing; merge_candidates(candidates,
+    into, accept) -> MergeOutcome: candidates then into lock, all-or-none refusals
+    unknown_id/bad_key/not_finite/not_verified/path/approved, idempotent by candidate_id,
+    median/IQR via miner._statistics, cap 1000 per key, never sets approved, empirical_k_eff
+    null, into in the package is ValueError; no read path into seeding. tools/check_priors.py,
+    tools/merge_priors.py. Tests: surrogates, guard_home, schema/projection/miner/seed/shipped/overlay
+    tests, GFN2 AC3 acceptance.
   inputs:
   - data_type: R/TS/P XYZ triplet directory
     external: xyz_triplets
@@ -663,6 +663,10 @@ nodes:
     external: prior_source_captures
   - data_type: mined motif-prior table JSON (merge_priors --mined)
     external: motif_table_json
+  - data_type: learned candidates file (learned_candidates/1; review, merge_candidates)
+    external: learned_candidates_json
+  - data_type: learned priors table (learned_priors/1; merge into, review)
+    external: learned_priors_json
   outputs:
   - data_type: mined motif-prior table JSON (statistics and provenance only)
     external: motif_table_json
@@ -675,6 +679,10 @@ nodes:
   - data_type: 'Tier 1 CoreProjection: projected geometry, target-index active bonds
       and gate result'
     external: core_projection
+  - data_type: learned candidates file, appended by stage_candidates, emptied by merge
+    external: learned_candidates_json
+  - data_type: learned priors table, written only by a person's merge_candidates
+    external: learned_priors_json
   edges:
     depends_on:
     - core_contract
@@ -725,12 +733,12 @@ nodes:
   provenance:
     last_slice: OPR.0.6.0.3
   review:
-    reviewed_at: '2026-12-07T12:45:56+00:00'
-    reviewed_by: audit:OPR.0.6.0.1
-    summary: patched description, outputs
+    reviewed_at: '2026-12-07T14:53:46+00:00'
+    reviewed_by: audit:OPR.0.6.0.3
+    summary: patched description, inputs, outputs
 - id: router
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -742,32 +750,29 @@ nodes:
   - src/eta_tsopt/router/universal.py
   - tests/unit/test_router.py
   description: >-
-    Universal TS router package (eta_tsopt.router), slice OPR.0.6.0.2. universal.py:
-    UniversalTSRouter (A5). The constructor validates tier1_gate (finite, > 0), irc_mode
-    (frequencies | eigenvalues), max_grad_calls (None or int >= 1), prfo_kwargs (no
-    initial_mode/coords) and prober_kwargs (executor serial, mode relaxed); cores=None
-    loads CoreTable.load_shipped(), priors=None the shipped motif_priors.json. route()
-    raises ValueError on bad input before any calculator call (R/P shapes and finiteness,
-    product with active_primitives, active indices, duplicates, angle window, delta_e_rxn_eh,
-    diff_reactant_product), wraps the calculator in _CountingCalculator, ranks every
-    core template by (fit_rmsd, template_id) and takes the first eligible one (matched,
-    not truncated, fit_rmsd <= CORE_FIT_RMSD_MAX_ANG, active pairs equal to the diff's
-    forming|breaking or the caller's bond actives), then runs the cascade 1 (project_conserved_core,
-    P-RFO on gate pass), 2:projected, 1.5 (seed_tier15 then Subspace2NProber), 2:direct,
-    3 (GeodesicLanczosRFO from the caller's molecule), each at most once. Success:
-    converged, IRC-verified (IRCVerifier) and, with R+P, _ends_match over the two
-    IRC ends' covalent graphs (one end P-like, the other R-like on F|B, bonds outside
-    F|B equal at both ends; replan R2). TSOptError/ValueError after the first call
-    are recorded as exception:<Class>: <msg> escalations; other exceptions propagate.
-    max_grad_calls stops the cascade with a budget record. Returns TSResult with proxy
-    call totals, per-stage counts and JSON-plain diagnostics (stages, escalations,
-    per_stage, tier1, projection, seed, probe, irc, learned 'off', energy_finite,
-    budget). Writes no file. __init__.py re-exports UniversalTSRouter. Tests: tests/unit/test_router.py
-    (AC1 router, AC2, F1, F3/L2, F5 incl. R2 _ends_match table, L1, counts, budget,
-    validation, JSON); tests/integration/test_universal_router.py (AC2 via the public
-    import, the four input shapes).
+    Universal TS router (eta_tsopt.router), slices OPR.0.6.0.2-3. universal.py: UniversalTSRouter
+    (A5). The constructor validates tier1_gate, irc_mode (frequencies|eigenvalues),
+    max_grad_calls, prfo_kwargs, prober_kwargs (serial, relaxed) and learned_staging_path
+    (None, or a file outside the installed package and not a directory); cores/priors
+    default to the shipped tables. route() raises ValueError on bad input before any
+    calculator call, wraps the calculator in _CountingCalculator, picks the first
+    eligible core template by (fit_rmsd, template_id), then runs the cascade 1 (project_conserved_core,
+    P-RFO on gate pass), 2:projected, 1.5 (seed_tier15, Subspace2NProber), 2:direct,
+    3 (GeodesicLanczosRFO), each at most once. Success: converged, IRC-verified and,
+    with R+P, _ends_match on the IRC ends (replan R2). TSOptError/ValueError after
+    the first call become escalations; max_grad_calls stops with a budget record.
+    Returns TSResult with call totals and JSON-plain diagnostics (stages, escalations,
+    per_stage, tier1, projection, seed, probe, irc, learned, energy_finite, budget).
+    learned: off without a staging path; else skipped:no_reactant_product, skipped:not_verified,
+    skipped:reaction_mismatch (match not True, incl. irc=False and an IRC mismatch),
+    skipped:coordinates (CoordinateError or non-finite value at x_ts; whole run),
+    or one candidate per diff primitive (id <run_id>:<n>:<key>, k_eff null) staged
+    by library.overlay.stage_candidates -> staged:<n> or skipped:<status>. Writes
+    only the caller-named staging file and its lock; never reads or writes learned_priors.json.
+    Tests: test_router.py (AC1, AC2, F1, F3/L2, F5, L1, budget, validation), test_overlay.py
+    (staging wire-in), integration test_universal_router.py.
   inputs:
-  - data_type: Molecule, InternalPrimitive, TSResult; TSOptError
+  - data_type: Molecule, InternalPrimitive, TSResult; TSOptError, CoordinateError
     source_id: core_contract
   - data_type: Objective (on the counting proxy)
     source_id: calculators_core
@@ -781,15 +786,18 @@ nodes:
   - data_type: Subspace2NProber, ProbeRun, DELTA_ANGULAR_RAD
     source_id: probe
   - data_type: CoreTable, CoreTemplate3D, match_core, project_conserved_core, TIER1_GATE_EH_PER_ANG,
-      CORE_FIT_RMSD_MAX_ANG, MotifTable, seed_tier15, diff_reactant_product, covalent_graph
+      CORE_FIT_RMSD_MAX_ANG, MotifTable, seed_tier15, diff_reactant_product, covalent_graph,
+      stage_candidates
     source_id: library
   - data_type: molecule, calculator, reactant, product, active_primitives, delta_e_rxn_eh,
-      router settings
+      router settings, theory, learned_staging_path
     external: caller
   outputs:
   - data_type: TSResult (tier_used, method_used, irc_verified, call totals, wall time,
       JSON-plain diagnostics)
     external: caller
+  - data_type: staged learned candidates (caller-named file, learned_candidates/1)
+    external: learned_candidates_json
   edges:
     depends_on:
     - library
@@ -805,6 +813,6 @@ nodes:
   provenance:
     last_slice: OPR.0.6.0.3
   review:
-    reviewed_at: '2026-12-07T13:45:58+00:00'
-    reviewed_by: audit:OPR.0.6.0.2
-    summary: patched description, inputs, outputs, edges.depends_on
+    reviewed_at: '2026-12-07T14:53:46+00:00'
+    reviewed_by: audit:OPR.0.6.0.3
+    summary: patched description, inputs, outputs

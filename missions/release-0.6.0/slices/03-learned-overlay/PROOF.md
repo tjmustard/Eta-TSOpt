@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: AC3 staged=8 merged=7 keys=4 approved_untouched=True shipped_unchanged=True router_wrote_learned=False; 1192 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
