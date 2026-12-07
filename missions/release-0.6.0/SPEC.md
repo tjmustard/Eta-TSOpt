@@ -244,6 +244,22 @@ they raised one (marked "Part B").
   - a `ValueError` raised mid-search, after calculator calls, also exits 2, which is broader
     than "before any calculator call";
   - extended XYZ (more than 4 fields a row, or more than one frame) is refused with exit 2.
+- **R6 (2026-12-07, lead's row qitem-20261207163259-c4f2141d81d446b2, after the slice 06 builder
+  halted, row qitem-20261207163238-5776da2a).** Two audited tests conflicted with R1 and R5. The
+  lead's ruling, option A: the rules stand, and exactly three named lines of audited tests change:
+  - **`test_core_schema.py:33`**, the valid `COMPUTED` fixture's `"inputs": {}`, gains the three
+    roles with repo-relative paths and a 64-hex sha (R1 item 1 refuses an empty `inputs`). No
+    shipped or packaged record is affected: `conserved_cores.json` holds no templates, and no
+    other file in the repo carries a `computed` record;
+  - **`test_cli.py:240,251`**, test (d)'s `endswith("learned=staged:8")` and
+    `endswith("learned=off")`, gain ` match=True` (R5's field, on a matched R+P run). Printing
+    `match=` only on False was rejected: True and unchecked would look the same.
+
+  **Changed:** slice 06 (items 6, 9 and 10, the task list, the Negative Space, the proof
+  contract, and `hacf_touches`). A grep of every test for ROUTE-line expectations and
+  computed-record fixtures found no other conflict.
+- **Seed deviations (R6):** slice 06's items 6, 9 and 10, the task list, the Negative Space, the
+  proof contract and `hacf_touches`.
 - **Seed deviations (R5):** slice 06's intent, `depends_on`, `hacf_touches`, `lore_refs`,
   items 7–10, task list, Negative Space, proof contract and Dependencies; this mission's F17
   row and §5.9.
@@ -717,6 +733,7 @@ A failed step 3 is reported to `advisor-lead@kernel` with the `AC1gfn2` line and
 | R3 | Slice 03 mechanics (replan) | Unique `<run_id>:<n>:<key>` ids, one observation per primitive; `skipped:<status>`; `skipped:coordinates` skips the whole run; merge idempotent on `candidate_id` | None: ADR-0048 stands |
 | R4 | Slice 03 audit gaps (replan, landed in slice 04) | `theory` path refused at construction (A) plus `refused_path` in `stage_candidates`; duplicate learned keys `unreadable`; status-order errata; CLI review without traceback; `.lock` documented | None: enforces §6 and F12 as written |
 | R5 | Slice 04 audit silences (replan, landed in slice 06) | `route` exits 1 on a False reaction match, with `match=` on the ROUTE line when checked; a missing xtb binary and `merge` on a missing CANDIDATES file exit 2 | **ADR-0051**, amends ADR-0045's F17 bullet, relates to ADR-0047 and ADR-0050 |
+| R6 | Slice 06 vs two audited tests (replan) | The rules stand; three named audited-test lines change: the `COMPUTED` fixture's `inputs` in `test_core_schema.py`, and ` match=True` in `test_cli.py` test (d) | None: R1 and R5 as written |
 
 All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 are the two amending ADRs TJ's Q1 answer requires (the draft's ADR-A and ADR-B). They go to TJ for approval on a page before the release (the lead builds it). ADR-0039 and ADR-0040 are not edited: the new nodes relate to them and say what they amend.
 

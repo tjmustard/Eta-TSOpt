@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: library
 parent: eta_tsopt
-hacf_touches: [src/eta_tsopt/library/cores.py, src/eta_tsopt/library/projection.py, tests/unit/test_core_hardening.py, src/eta_tsopt/cli.py, tests/unit/test_cli_exits.py]
+hacf_touches: [src/eta_tsopt/library/cores.py, src/eta_tsopt/library/projection.py, tests/unit/test_core_hardening.py, src/eta_tsopt/cli.py, tests/unit/test_cli_exits.py, tests/unit/test_core_schema.py, tests/unit/test_cli.py]
 hacf_oracle: [[uv, run, pytest, tests/unit], [uv, run, ruff, check, .], [uv, run, ruff, format, "--check", .], [uv, run, mypy]]
 lore_refs: [ADR-0051]
 hacf_legacy_source: null
@@ -57,7 +57,9 @@ Close two items the slice 01 audit found (row qitem-20261207124732-89f4739b; the
    - the `except CoordinateError` branch returns `result("coordinate_error", geometry, relax_converged=<that flag>)`;
    - a `CoordinateError` raised before or during the relaxation still reports `relax_converged=False`;
    - nothing else in the function changes, and `diagnostics["error"]` is still set.
-6. **Tests:** a new `tests/unit/test_core_hardening.py`, with `no_network` and `guard_home`. The audited `test_core_schema.py` and `test_core_projection.py` are not edited.
+6. **Tests:** a new `tests/unit/test_core_hardening.py`, with `no_network` and `guard_home`. The audited `test_core_projection.py` is not edited. The audited `test_core_schema.py` gets **exactly one edit** (replan R6), because its valid `COMPUTED` fixture has `"inputs": {}`, which item 1 refuses:
+   - line 33, `"inputs": {},`, becomes `"inputs": {"guess": {"path": "research/cores/t_v1/guess.xyz", "sha256": "0" * 64}, "reactant": {"path": "research/cores/t_v1/reactant.xyz", "sha256": "0" * 64}, "product": {"path": "research/cores/t_v1/product.xyz", "sha256": "0" * 64}}`, on as many lines as `ruff format` makes of it;
+   - no other line of that file changes.
    - **(a)** A valid `computed` record (built from the slice 01 test helper or written inline) loads. Then each of the following is refused, one at a time:
      - `inputs.reactant.path` set to `/abs/r.xyz`, `~/r.xyz`, `$HOME/r.xyz`, `${HOME}/r.xyz`, `C:/r.xyz` and `../r.xyz`;
      - an empty path;
@@ -80,16 +82,19 @@ Close two items the slice 01 audit found (row qitem-20261207124732-89f4739b; the
 9. **A reaction mismatch is not a successful route** (R5, audit silence 4; mission F17 as amended, ADR-0051). Let `match = result.diagnostics["irc"]["irc_reaction_match"]`:
    - **The exit rule** is one line: `return 0 if result.converged and (result.irc_verified or args.no_irc) and match is not False else 1`. Reverting to F17 as first written means deleting `and match is not False` and nothing else.
    - **`"unchecked"`** (no R+P given, or the IRC did not run or verify) keeps the earlier rule.
-   - **The ROUTE line** gains ` match=<True|False>` at its end when `match` is a bool, and has no `match=` field when it is `"unchecked"`: `ROUTE tier=<t> converged=<b> irc=<b> grad=<n> hess=<n> learned=<…>[ match=<True|False>]`. The field is omitted for `"unchecked"` because slice 04's audited test (a) `fullmatch`es the line of an unchecked run (`--no-irc`, no product) against a regex ending at `learned=…$`. That test is not edited and must still pass.
+   - **The ROUTE line** gains ` match=<True|False>` at its end when `match` is a bool, and has no `match=` field when it is `"unchecked"`: `ROUTE tier=<t> converged=<b> irc=<b> grad=<n> hess=<n> learned=<…>[ match=<True|False>]`. The field is omitted for `"unchecked"` because slice 04's audited test (a) `fullmatch`es the line of an unchecked run (`--no-irc`, no product) against a regex ending at `learned=…$`. That test is not edited and must still pass. Slice 04's test (d) runs with R and P and a True match, so its two `endswith` expectations gain ` match=True` (item 10, replan R6).
    - `ts.xyz`'s comment line and `result.json` are unchanged.
-10. **Tests** for items 7–9: a new `tests/unit/test_cli_exits.py` (`no_network`, `guard_home`; LEPS and monkeypatches only). The audited `tests/unit/test_cli.py` is not edited.
+10. **Tests** for items 7–9: a new `tests/unit/test_cli_exits.py` (`no_network`, `guard_home`; LEPS and monkeypatches only). The audited `tests/unit/test_cli.py` gets **exactly two edits** (replan R6), in test (d), whose surrogate runs have R and P and a True match:
+    - line 240 becomes `assert capsys.readouterr().out.rstrip().endswith("learned=staged:8 match=True")`;
+    - line 251 becomes `assert capsys.readouterr().out.rstrip().endswith("learned=off match=True")`;
+    - no other line of that file changes, test (a)'s `ROUTE_LINE` included.
     - **(d)** `learned merge` with CANDIDATES naming a missing file, and in a second case a directory, exits 2. stderr is exactly one line, `learned merge: no such file: <path>`, with no `Traceback`. stdout is empty. The tmp tree is unchanged: no `--into` file and no `.lock` file.
     - **(e)** With `cli.CALCULATORS["xtb"]` monkeypatched (`setitem`) to a backend whose factory raises `CalculatorUnavailableError`, `route --calc xtb` on H₃ exits 2. stderr is one line starting `route: `, with no `Traceback`. stdout is empty and `--out` does not exist.
     - **(f)** `UniversalTSRouter.route` is monkeypatched to return a real LEPS H₃ result (from an unpatched route of the same input), with `model_copy` setting `converged=True`, `irc_verified=True` and the `irc` diagnostics' `irc_reaction_match` to each of the following, `route` run without `--no-irc`:
       - `False`: exit 1, and the line fullmatches `^ROUTE tier=\d converged=True irc=True grad=\d+ hess=\d+ learned=\S+ match=False$`;
       - `True`: exit 0, with `match=True` at the end;
       - `"unchecked"`: exit 0, and the line has no `match=` field.
-    - **(g)** `tests/unit/test_cli.py` passes unedited, including test (a)'s `ROUTE_LINE` regex.
+    - **(g)** `tests/unit/test_cli.py` passes with only the two item-10 edits, including test (a)'s unedited `ROUTE_LINE` regex.
 
 ## 3. Implementation Plan (Task List)
 
@@ -99,14 +104,15 @@ Close two items the slice 01 audit found (row qitem-20261207124732-89f4739b; the
 - [ ] Write `tests/unit/test_core_hardening.py`.
 - [ ] R5: the CANDIDATES check in `_merge`, the `CalculatorUnavailableError` → exit 2 at the factory call, the one-line exit rule and the ROUTE line's `match=` field in `cli.py`.
 - [ ] R5: write `tests/unit/test_cli_exits.py`.
+- [ ] R6: the one `COMPUTED` fixture edit in `test_core_schema.py` (item 6) and the two test (d) edits in `test_cli.py` (item 10).
 - [ ] Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
 - **DO NOT** change any other rule, constant, tolerance or behaviour in `cores.py` or `projection.py`, and **DO NOT** change the gate or the snap. This slice is the three named fixes.
-- **DO NOT** edit the audited tests `test_core_schema.py`, `test_core_projection.py` or `core_surrogate.py`, or `conftest.py`.
+- **DO NOT** edit the audited tests `test_core_projection.py` or `core_surrogate.py`, or `conftest.py`, or `test_core_schema.py` beyond item 6's one fixture edit.
 - **DO NOT** touch the router, overlay or `conserved_cores.json`. The CLI (`cli.py`) is touched only for items 7–9 (R5), and `__main__.py` not at all.
-- **DO NOT** edit `tests/unit/test_cli.py`, change the ROUTE line's existing fields or their order, or add a `match=` field to an unchecked run.
+- **DO NOT** edit `tests/unit/test_cli.py` beyond item 10's two lines, change the ROUTE line's existing fields or their order, or add a `match=` field to an unchecked run.
 - **DO NOT** catch `CalculatorUnavailableError` beyond the factory call, catch `OSError` on writing `ts.xyz` or `result.json`, or change the `ValueError` → exit 2 rule (R5 FYIs, mission §2.4).
 - **DO NOT** write an absolute home path in any file. The test strings use the literal patterns above.
 - **DO NOT** read Sella's or ASE's source, nMAP code, or anything in the legacy Eta scripts folder under `~/Documents/GitHub`. Licence rule 9 applies.
@@ -114,9 +120,9 @@ Close two items the slice 01 audit found (row qitem-20261207124732-89f4739b; the
 ## Proof contract
 
 - [ ] `tests/unit/test_core_hardening.py` PASSED, every case named in item 6, recorded as qa proof.
-- [ ] The slice 01 tests are still PASSED, unchanged (`tests/unit/test_core_schema.py`, `tests/unit/test_core_projection.py`).
+- [ ] The slice 01 tests are still PASSED: `tests/unit/test_core_projection.py` unchanged, and `tests/unit/test_core_schema.py` with only item 6's fixture edit. `git diff f2cfc59 -- tests/unit/test_core_schema.py` holds only the `inputs` line(s) of `COMPUTED`.
 - [ ] `git diff 92ed3fa -- src/eta_tsopt/library/` touches only `cores.py` and `projection.py`, and only the lines of items 1–5.
-- [ ] R5: `tests/unit/test_cli_exits.py` (d)–(f) PASSED, and `tests/unit/test_cli.py` PASSED unedited (g).
+- [ ] R5: `tests/unit/test_cli_exits.py` (d)–(f) PASSED, and `tests/unit/test_cli.py` PASSED (g). `git diff f2cfc59 -- tests/unit/test_cli.py` holds only item 10's two lines (240 and 251).
 - [ ] R5: `git diff 7afbce0 -- src/eta_tsopt/cli.py` holds only items 7, 8 and 9.
 - [ ] The oracle exits 0: `uv run pytest tests/unit`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`.
 
