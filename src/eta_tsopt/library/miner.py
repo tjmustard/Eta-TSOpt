@@ -15,6 +15,20 @@ slice 05 applies the shipped load to what it ships.
 Units: Angstrom for bonds, radians for angles and dihedrals, Eh for energies, Angstrom per Eh or
 radians per Eh for a slope. ``h5py`` is imported lazily, only by the HDF5 reader.
 
+Stated rules (replan R3, release-0.5.0; each is a rule of this miner, like the floors, and none is
+a cited value):
+
+* R3-C: a ``CoordinateError`` from building or evaluating a triplet's internals, or a non-finite
+  value, skips that triplet (reason ``coordinates: ...``); it never ends the run.
+* R3-R: the HDF5 reader, given a ``skips`` list, skips a bad reaction (reason ``read: ...``)
+  instead of raising; file-level faults still abort.
+* R3-Z: an atomic number outside ``1..len(ELEMENT_SYMBOLS)`` is a ``ValueError``.
+* R3-S: a slope over more than ``MAX_SLOPE_SAMPLES`` samples is fitted on a deterministic strided
+  subsample (positions ``(i * n) // MAX_SLOPE_SAMPLES``); the label and ``n`` are unchanged.
+* R3-D: dihedral statistics are taken on the circle in the largest-gap frame, and a dihedral's
+  bounds are clipped to [-pi, pi].
+* R3-E: a run that read at least one triplet and skipped every one writes no table and exits 1.
+
 The CLI is ``python -m eta_tsopt.library.miner``.
 """
 
@@ -37,6 +51,7 @@ from scipy.stats import theilslopes  # type: ignore[import-untyped]  # no stubs;
 import eta_tsopt
 from eta_tsopt.coords.geodesic import GeodesicInternals
 from eta_tsopt.elements import ELEMENT_SYMBOLS
+from eta_tsopt.errors import CoordinateError
 from eta_tsopt.library.matcher import diff_reactant_product
 from eta_tsopt.library.schema import MotifEntry, MotifTable
 from eta_tsopt.units import HARTREE_EV
@@ -46,6 +61,9 @@ MIN_SLOPE_SAMPLES: Final = 30
 
 MIN_DE_SPREAD_EH: Final = 0.01
 """Least spread (90th minus 10th percentile of the reaction energy, in Eh) for a slope fit."""
+
+MAX_SLOPE_SAMPLES: Final = 2000
+"""Most samples one Theil-Sen fit takes; above it a strided subsample is fitted (R3-S, a rule)."""
 
 FLOAT_DECIMALS: Final = 6
 """Every float in the output is rounded to this many decimals."""
@@ -196,6 +214,7 @@ def read_t1x_hdf5(
     transition_state: str,
     product: str,
     energy_unit: str,
+    skips: list[tuple[str, str]] | None = None,
 ) -> Iterator[Triplet]:
     """Read the reactions of a Transition1x-layout HDF5 from its ``data`` group only.
 
@@ -216,23 +235,34 @@ def read_t1x_hdf5(
         transition_state: Name of the transition-state child group.
         product: Name of the product child group.
         energy_unit: ``"eV"`` or ``"Eh"``, the unit of every ``energy`` dataset.
+        skips: ``None`` (the default) raises ``ValueError`` on the first bad reaction. A list
+            makes a bad reaction a skip (R3-R): ``(<formula>/<reaction>, "read: <message>")`` is
+            appended and the reaction is not yielded. A bad reaction is a missing child group or
+            dataset, children that disagree on ``atomic_numbers``, an atomic number out of range
+            (R3-Z), a ``positions[0]`` whose shape is not ``(len(atomic_numbers), 3)``, or a
+            non-finite position or energy. File-level faults (no ``data`` group, a file that will
+            not open, any other h5py exception) still abort the run.
 
     Returns:
         An iterator of ``Triplet``, ids ``<formula>/<reaction>``.
 
     Raises:
         ImportError: If h5py is not installed.
-        ValueError: If ``energy_unit`` is neither ``"eV"`` nor ``"Eh"``, or (while iterating) a
-            reaction's three children disagree on the atoms or lack a dataset.
+        ValueError: If ``energy_unit`` is neither ``"eV"`` nor ``"Eh"``, or (while iterating, and
+            only when ``skips`` is ``None``) a reaction is bad as described above.
     """
     if energy_unit not in _ENERGY_UNITS:
         raise ValueError(f"energy_unit must be one of {_ENERGY_UNITS}, got {energy_unit!r}")
     h5py = _import_h5py()
-    return _iter_t1x(h5py, Path(path), (reactant, transition_state, product), energy_unit)
+    return _iter_t1x(h5py, Path(path), (reactant, transition_state, product), energy_unit, skips)
 
 
 def _iter_t1x(
-    h5py: Any, path: Path, children: tuple[str, str, str], energy_unit: str
+    h5py: Any,
+    path: Path,
+    children: tuple[str, str, str],
+    energy_unit: str,
+    skips: list[tuple[str, str]] | None,
 ) -> Iterator[Triplet]:
     scale = 1.0 / HARTREE_EV if energy_unit == "eV" else 1.0
     with h5py.File(path, "r") as handle:
@@ -241,9 +271,15 @@ def _iter_t1x(
             for reaction in sorted(data[formula]):
                 group = data[formula][reaction]
                 label = f"{formula}/{reaction}"
-                read = [_read_child(group, name, label) for name in children]
-                if not (read[0][0] == read[1][0] == read[2][0]):
-                    raise ValueError(f"{label}: the atoms differ across the three children")
+                try:
+                    read = [_read_child(group, name, label) for name in children]
+                    if not (read[0][0] == read[1][0] == read[2][0]):
+                        raise ValueError(f"{label}: the atoms differ across the three children")
+                except ValueError as exc:
+                    if skips is None:
+                        raise
+                    skips.append((label, f"read: {exc}"))
+                    continue
                 energies = [e * scale for _, _, e in read]
                 yield Triplet(label, read[0][0], read[0][1], read[1][1], read[2][1], *energies)
 
@@ -257,6 +293,18 @@ def _read_child(group: Any, name: str, label: str) -> tuple[tuple[str, ...], Coo
         energy = float(child["energy"][0])
     except KeyError as exc:
         raise ValueError(f"{label}/{name}: missing dataset {exc}") from exc
+    for z in numbers:
+        if not 1 <= int(z) <= len(ELEMENT_SYMBOLS):
+            raise ValueError(
+                f"{label}/{name}: atomic number {int(z)} out of range 1..{len(ELEMENT_SYMBOLS)}"
+            )
+    if positions.shape != (len(numbers), 3):
+        raise ValueError(
+            f"{label}/{name}: positions[0] has shape {positions.shape}, "
+            f"expected {(len(numbers), 3)}"
+        )
+    if not (bool(np.all(np.isfinite(positions))) and math.isfinite(energy)):
+        raise ValueError(f"{label}/{name}: non-finite position or energy")
     symbols = tuple(ELEMENT_SYMBOLS[int(z) - 1] for z in numbers)
     return symbols, positions, energy
 
@@ -274,16 +322,45 @@ def _rounded(x: float) -> float:
     return round(float(x), FLOAT_DECIMALS)
 
 
+def _circular_frame(v: Coords) -> tuple[Coords, float]:
+    """Unwrap dihedral samples in (-pi, pi] to the largest-gap frame (R3-D).
+
+    Returns the samples ``u`` in the sample order of ``v`` (each ``v`` if it is at or above the
+    start of the cut, else ``v + 2 pi``) and the cut's start. The wrap gap wins a tie; otherwise
+    the first gap in sorted order wins.
+    """
+    s = np.sort(v)
+    gaps = np.diff(s)
+    wrap = float(s[0] + 2.0 * math.pi - s[-1])
+    if len(gaps) == 0 or wrap >= float(gaps.max()):
+        start = float(s[0])
+    else:
+        start = float(s[int(np.argmax(gaps)) + 1])
+    return np.where(v >= start, v, v + 2.0 * math.pi), start
+
+
 def _statistics(
     kind: str, values: Sequence[float], de: Sequence[float | None]
 ) -> tuple[float, float, float, float, float, str]:
-    """Return median, IQR, min bound, max bound, slope and the slope label of one key."""
+    """Return median, IQR, min bound, max bound, slope and the slope label of one key.
+
+    Dihedrals are measured in the largest-gap frame and their bounds clipped to [-pi, pi]
+    (R3-D); a slope over more than ``MAX_SLOPE_SAMPLES`` samples is fitted on a strided subsample
+    (R3-S), the gate being checked on all of them.
+    """
     v = np.asarray(values, dtype=np.float64)
+    if kind == "dihedral":
+        v, _ = _circular_frame(v)
     q1, q3 = np.percentile(v, 25, method="linear"), np.percentile(v, 75, method="linear")
     iqr = float(q3 - q1)
     low, high = float(v.min()) - iqr, float(v.max()) + iqr
+    median = float(np.median(v))
     if kind == "angle":
         low, high = max(low, 0.0), min(high, math.pi)
+    elif kind == "dihedral":
+        shift = -2.0 * math.pi if median > math.pi else 0.0
+        median += shift
+        low, high = max(low + shift, -math.pi), min(high + shift, math.pi)
     slope, label = 0.0, "insufficient"
     if len(v) >= MIN_SLOPE_SAMPLES and all(d is not None for d in de):
         d = np.asarray(de, dtype=np.float64)
@@ -291,8 +368,12 @@ def _statistics(
             np.percentile(d, 90, method="linear") - np.percentile(d, 10, method="linear")
         )
         if spread >= MIN_DE_SPREAD_EH:
-            slope, label = float(theilslopes(v, d).slope), "theil_sen"
-    return float(np.median(v)), iqr, low, high, slope, label
+            fit_v, fit_d = v, d
+            if len(v) > MAX_SLOPE_SAMPLES:
+                idx = (np.arange(MAX_SLOPE_SAMPLES, dtype=np.int64) * len(v)) // MAX_SLOPE_SAMPLES
+                fit_v, fit_d = v[idx], d[idx]
+            slope, label = float(theilslopes(fit_v, fit_d).slope), "theil_sen"
+    return median, iqr, low, high, slope, label
 
 
 def _check_meta(source_meta: Mapping[str, Any]) -> None:
@@ -315,10 +396,17 @@ def _mine(
             skipped.append(_Skip(t.id, str(exc)))
             continue
         actives = [*diff.bonds, *diff.angles, *diff.dihedrals]
-        internals = GeodesicInternals(t.symbols, [a.primitive for a in actives])
         flat_ts = np.asarray(t.x_ts, dtype=np.float64).reshape(-1)
-        internals.build(flat_ts)
-        values = internals.values(flat_ts)[: len(actives)]
+        try:
+            internals = GeodesicInternals(t.symbols, [a.primitive for a in actives])
+            internals.build(flat_ts)
+            values = internals.values(flat_ts)[: len(actives)]
+        except CoordinateError as exc:
+            skipped.append(_Skip(t.id, f"coordinates: {exc}"))
+            continue
+        if not bool(np.all(np.isfinite(values))):
+            skipped.append(_Skip(t.id, "coordinates: non-finite value"))
+            continue
         de = None if t.e_r is None or t.e_p is None else t.e_p - t.e_r
         for active, value in zip(actives, values, strict=True):
             kind = active.primitive.kind
@@ -363,16 +451,23 @@ def mine(triplets: Sequence[Triplet], *, source_meta: Mapping[str, Any]) -> Moti
     """Mine a motif table from R/TS/P triplets.
 
     Per triplet, ``diff_reactant_product`` gives the active primitives; a triplet it rejects
-    (``ValueError``, for example no bond change) is skipped, not fatal. Each primitive's value is
-    read at the transition state (dihedrals wrapped to (-pi, pi]) and filed under its motif key.
-    Per key, over the samples taken in sorted triplet order:
+    (``ValueError``, for example no bond change) is skipped, not fatal. So is a triplet whose
+    internals raise ``CoordinateError`` or give a non-finite value (R3-C, reason ``coordinates:
+    ...``). Each primitive's value is read at the transition state (dihedrals wrapped to
+    (-pi, pi]) and filed under its motif key. Per key, over the samples taken in sorted triplet
+    order:
 
     * ``median_val`` is ``np.median``; ``iqr_val`` is the linear 75th minus 25th percentile;
     * the bounds are ``min - iqr`` and ``max + iqr`` (angles clipped to [0, pi]), the stated rule
       ``"rule:min-iqr,max+iqr"``;
+    * a dihedral's median, IQR and bounds are measured on the circle (R3-D): the samples are cut
+      at the largest gap (the wrap gap wins a tie), unwrapped past it, the median is returned to
+      (-pi, pi] and the bounds are clipped to [-pi, pi]; the label stays the same rule;
     * ``hammond_slope`` is the Theil-Sen slope of value against E_P - E_R when the key has at
       least ``MIN_SLOPE_SAMPLES`` samples, all with an energy, and the 10th-90th percentile
-      spread of E_P - E_R is at least ``MIN_DE_SPREAD_EH``; otherwise 0.0 and ``"insufficient"``;
+      spread of E_P - E_R over all of them is at least ``MIN_DE_SPREAD_EH``; otherwise 0.0 and
+      ``"insufficient"``. Above ``MAX_SLOPE_SAMPLES`` samples the fit runs on the samples at
+      positions ``(i * n) // MAX_SLOPE_SAMPLES`` (R3-S; deterministic, label and ``n`` unchanged);
     * ``approved`` is False and ``empirical_k_eff`` is None; one ``mined`` record carries
       ``source_meta`` and the run's ``n``, ``bounds`` and ``slope``.
 
@@ -389,7 +484,6 @@ def mine(triplets: Sequence[Triplet], *, source_meta: Mapping[str, Any]) -> Moti
 
     Raises:
         ValueError: If ``source_meta`` lacks a field or a provenance field is malformed.
-        CoordinateError: If a transition state's coordinates cannot be built.
     """
     return _mine(triplets, source_meta)[0]
 
@@ -432,7 +526,12 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the miner CLI; return its exit code (0, or 2 on an argument error).
+    """Run the miner CLI; return its exit code.
+
+    The exit code is 0, 1 when every triplet was skipped, or 2 on an argument error. The
+    ``MINER`` line counts every reaction read, reader skips included, and every skip (reader,
+    diff and coordinate) in ``skipped=``. A run that read at least one triplet and skipped all of
+    them writes no table, prints an error to stderr and returns 1 (R3-E).
 
     Args:
         argv: The arguments, default ``sys.argv[1:]``.
@@ -448,6 +547,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.min_samples < 1:
         print("error: --min-samples must be >= 1", file=sys.stderr)
         return 2
+    reader_skips: list[tuple[str, str]] = []
     if args.source == "xyz":
         directory = Path(args.directory)
         triplets = read_xyz_triplets(directory)
@@ -461,6 +561,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 transition_state=args.ts_group,
                 product=args.product_group,
                 energy_unit=args.energy_unit,
+                skips=reader_skips,
             )
         )
     sha = _sha256_stream(files)
@@ -473,13 +574,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         "ts_kind": args.ts_kind,
         "theory": args.theory,
     }
-    table, skipped = _mine(triplets, meta)
+    table, mine_skips = _mine(triplets, meta)
+    read_count = len(triplets) + len(reader_skips)
+    skipped = sorted(
+        [*(_Skip(i, r) for i, r in reader_skips), *mine_skips], key=lambda item: item.id
+    )
+    if read_count > 0 and len(skipped) == read_count:
+        print("error: every triplet was skipped; check the child-group names", file=sys.stderr)
+        return 1
     kept = [e for e in table.entries if e.sample_count >= args.min_samples]
     below_floor = len(table) - len(kept)
     result = MotifTable(kept, (), allow_synthetic=True)
     result.dump(args.out)
     print(
-        f"MINER source={args.source} triplets={len(triplets)} skipped={len(skipped)} "
+        f"MINER source={args.source} triplets={read_count} skipped={len(skipped)} "
         f"keys={len(result)} sha256={sha}"
     )
     print(f"below_floor={below_floor}")
@@ -490,6 +598,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 __all__ = [
     "FLOAT_DECIMALS",
+    "MAX_SLOPE_SAMPLES",
     "MIN_DE_SPREAD_EH",
     "MIN_SLOPE_SAMPLES",
     "Triplet",
