@@ -28,6 +28,8 @@ a cited value):
 * R3-D: dihedral statistics are taken on the circle in the largest-gap frame, and a dihedral's
   bounds are clipped to [-pi, pi].
 * R3-E: a run that read at least one triplet and skipped every one writes no table and exits 1.
+* R4-N (replan R4): the HDF5 energy dataset in each child group is named by ``energy_dataset``
+  (``--energy-dataset``), default ``energy``; an empty name or one with ``/`` is an argument error.
 
 The CLI is ``python -m eta_tsopt.library.miner``.
 """
@@ -81,6 +83,7 @@ _SOURCE_META_FIELDS: Final = (
     "theory",
 )
 _ENERGY_RE: Final = re.compile(r"(?:^|\s)energy_eh=(\S+)")
+_BAD_ENERGY_DATASET: Final = "--energy-dataset must be a non-empty name without '/'"
 _HDF5_NEEDS_H5PY: Final = "the HDF5 reader needs h5py: pip install 'eta-tsopt[mining]'"
 _BLOCK: Final = 1 << 20
 _ENERGY_UNITS: Final = ("eV", "Eh")
@@ -215,10 +218,12 @@ def read_t1x_hdf5(
     product: str,
     energy_unit: str,
     skips: list[tuple[str, str]] | None = None,
+    energy_dataset: str = "energy",
 ) -> Iterator[Triplet]:
     """Read the reactions of a Transition1x-layout HDF5 from its ``data`` group only.
 
-    The layout is ``data/<formula>/<reaction>/<child>/{atomic_numbers, positions, energy}``. It
+    The layout is ``data/<formula>/<reaction>/<child>/{atomic_numbers, positions,
+    <energy_dataset>}``, the energy dataset being named ``energy`` by default. It
     goes formula by formula and reaction by reaction, each in ``sorted()`` order, and never reads
     ``train``, ``val`` or ``test``: they hold the same reactions again. The paper's ``hash``
     dataset is not used either: a product reused as another reaction's reactant is a different
@@ -235,6 +240,9 @@ def read_t1x_hdf5(
         transition_state: Name of the transition-state child group.
         product: Name of the product child group.
         energy_unit: ``"eV"`` or ``"Eh"``, the unit of every ``energy`` dataset.
+        energy_dataset: The name of the energy dataset in each child group (R4-N), default
+            ``"energy"``; the real Transition1x file names it ``wB97x_6-31G(d).energy``. An empty
+            name, or one containing ``/``, is a ``ValueError`` raised before the file is opened.
         skips: ``None`` (the default) raises ``ValueError`` on the first bad reaction. A list
             makes a bad reaction a skip (R3-R): ``(<formula>/<reaction>, "read: <message>")`` is
             appended and the reaction is not yielded. A bad reaction is a missing child group or
@@ -248,13 +256,18 @@ def read_t1x_hdf5(
 
     Raises:
         ImportError: If h5py is not installed.
-        ValueError: If ``energy_unit`` is neither ``"eV"`` nor ``"Eh"``, or (while iterating, and
+        ValueError: If ``energy_unit`` is neither ``"eV"`` nor ``"Eh"``, if ``energy_dataset`` is
+            empty or contains ``/``, or (while iterating, and
             only when ``skips`` is ``None``) a reaction is bad as described above.
     """
     if energy_unit not in _ENERGY_UNITS:
         raise ValueError(f"energy_unit must be one of {_ENERGY_UNITS}, got {energy_unit!r}")
+    if not energy_dataset or "/" in energy_dataset:
+        raise ValueError(_BAD_ENERGY_DATASET)
     h5py = _import_h5py()
-    return _iter_t1x(h5py, Path(path), (reactant, transition_state, product), energy_unit, skips)
+    return _iter_t1x(
+        h5py, Path(path), (reactant, transition_state, product), energy_unit, skips, energy_dataset
+    )
 
 
 def _iter_t1x(
@@ -263,6 +276,7 @@ def _iter_t1x(
     children: tuple[str, str, str],
     energy_unit: str,
     skips: list[tuple[str, str]] | None,
+    energy_dataset: str,
 ) -> Iterator[Triplet]:
     scale = 1.0 / HARTREE_EV if energy_unit == "eV" else 1.0
     with h5py.File(path, "r") as handle:
@@ -272,7 +286,7 @@ def _iter_t1x(
                 group = data[formula][reaction]
                 label = f"{formula}/{reaction}"
                 try:
-                    read = [_read_child(group, name, label) for name in children]
+                    read = [_read_child(group, name, label, energy_dataset) for name in children]
                     if not (read[0][0] == read[1][0] == read[2][0]):
                         raise ValueError(f"{label}: the atoms differ across the three children")
                 except ValueError as exc:
@@ -284,13 +298,15 @@ def _iter_t1x(
                 yield Triplet(label, read[0][0], read[0][1], read[1][1], read[2][1], *energies)
 
 
-def _read_child(group: Any, name: str, label: str) -> tuple[tuple[str, ...], Coords, float]:
-    """Read one child group: its symbols, ``positions[0]`` and ``energy[0]``."""
+def _read_child(
+    group: Any, name: str, label: str, energy_dataset: str = "energy"
+) -> tuple[tuple[str, ...], Coords, float]:
+    """Read one child group: its symbols, ``positions[0]`` and ``<energy_dataset>[0]``."""
     try:
         child = group[name]
         numbers = np.asarray(child["atomic_numbers"][()], dtype=np.int64)
         positions = np.asarray(child["positions"][0], dtype=np.float64)
-        energy = float(child["energy"][0])
+        energy = float(child[energy_dataset][0])
     except KeyError as exc:
         raise ValueError(f"{label}/{name}: missing dataset {exc}") from exc
     for z in numbers:
@@ -522,6 +538,11 @@ def _parser() -> argparse.ArgumentParser:
     hdf5.add_argument("--ts-group", required=True)
     hdf5.add_argument("--product-group", required=True)
     hdf5.add_argument("--energy-unit", required=True, choices=_ENERGY_UNITS)
+    hdf5.add_argument(
+        "--energy-dataset",
+        default="energy",
+        help="the energy dataset in each child group (default: energy)",
+    )
     return parser
 
 
@@ -547,6 +568,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.min_samples < 1:
         print("error: --min-samples must be >= 1", file=sys.stderr)
         return 2
+    if args.source == "hdf5" and (not args.energy_dataset or "/" in args.energy_dataset):
+        print(f"error: {_BAD_ENERGY_DATASET}", file=sys.stderr)
+        return 2
     reader_skips: list[tuple[str, str]] = []
     if args.source == "xyz":
         directory = Path(args.directory)
@@ -562,6 +586,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 product=args.product_group,
                 energy_unit=args.energy_unit,
                 skips=reader_skips,
+                energy_dataset=args.energy_dataset,
             )
         )
     sha = _sha256_stream(files)
@@ -580,7 +605,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         [*(_Skip(i, r) for i, r in reader_skips), *mine_skips], key=lambda item: item.id
     )
     if read_count > 0 and len(skipped) == read_count:
-        print("error: every triplet was skipped; check the child-group names", file=sys.stderr)
+        print(
+            "error: every triplet was skipped; check the child-group names and --energy-dataset",
+            file=sys.stderr,
+        )
         return 1
     kept = [e for e in table.entries if e.sample_count >= args.min_samples]
     below_floor = len(table) - len(kept)
