@@ -21,7 +21,7 @@ from __future__ import annotations
 import math
 import os
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from importlib import resources
 from typing import Any, Final
@@ -138,21 +138,33 @@ def _angle(positions: Vector, atoms: tuple[int, ...]) -> float:
     return float(np.arctan2(np.linalg.norm(np.cross(u, v)), np.dot(u, v)))
 
 
+def _ends_match(
+    forming: Iterable[tuple[int, int]],
+    breaking: Iterable[tuple[int, int]],
+    first: frozenset[tuple[int, int]],
+    second: frozenset[tuple[int, int]],
+) -> bool:
+    """Whether two IRC end graphs are the elementary step of this bond change, either way round.
+
+    One end holds all of ``forming`` and none of ``breaking``, the other all of ``breaking`` and
+    none of ``forming``, and the bonds outside both sets are the same at both ends.
+    """
+    formed, broken = frozenset(forming), frozenset(breaking)
+    changed = formed | broken
+    if first - changed != second - changed:
+        return False
+    ends = (first & changed, second & changed)
+    return ends in ((formed, broken), (broken, formed))
+
+
 def _reaction_match(symbols: Sequence[str], diff: ReactionDiff, report: IRCReport) -> bool:
     """Whether one IRC end is bonded as the product and the other as the reactant."""
     assert report.forward is not None and report.backward is not None
-    forming, breaking = set(diff.forming), set(diff.breaking)
-
-    def is_product(graph: frozenset[tuple[int, int]]) -> bool:
-        return forming <= graph and not breaking & graph
-
-    def is_reactant(graph: frozenset[tuple[int, int]]) -> bool:
-        return breaking <= graph and not forming <= graph
-
-    first = covalent_graph(symbols, report.forward.x)
-    second = covalent_graph(symbols, report.backward.x)
-    return (is_product(first) and is_reactant(second)) or (
-        is_product(second) and is_reactant(first)
+    return _ends_match(
+        diff.forming,
+        diff.breaking,
+        covalent_graph(symbols, report.forward.x),
+        covalent_graph(symbols, report.backward.x),
     )
 
 

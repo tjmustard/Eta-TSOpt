@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import functools
 import json
+import types
 from collections.abc import Sequence
 from typing import Any
 
@@ -33,13 +34,14 @@ from eta_tsopt.library import (
     diff_reactant_product,
     projection,
 )
-from eta_tsopt.opt.irc import IRCVerifier
+from eta_tsopt.opt.irc import IRCReport, IRCVerifier
 from eta_tsopt.opt.lanczos import GeodesicLanczosRFO
 from eta_tsopt.opt.minimize import GeodesicMinimizer
 from eta_tsopt.opt.objective import Objective
 from eta_tsopt.opt.prfo import GeodesicPRFOOptimizer
 from eta_tsopt.probe.subspace_2n import Subspace2NProber
 from eta_tsopt.router import UniversalTSRouter
+from eta_tsopt.router.universal import _ends_match
 from eta_tsopt.types import InternalPrimitive, Molecule, TSResult
 
 pytestmark = pytest.mark.usefixtures("no_network", "guard_home")
@@ -391,6 +393,110 @@ def test_f5_reaction_mismatch_escalates() -> None:
     assert result.irc_verified is True
     assert result.diagnostics["irc"]["irc_reaction_match"] is False
     assert reasons(result)[-1] == "irc_reaction_mismatch"
+
+
+AB, CD, AC, BD, XY = (0, 1), (2, 3), (0, 2), (1, 3), (4, 5)
+
+
+@pytest.mark.parametrize(
+    ("forming", "breaking", "first", "second", "expected"),
+    [
+        (set(), {AB}, {AB, XY}, {XY}, True),
+        ({AC}, {AB, CD}, {AB, CD}, {AC, BD}, False),
+        ({AC}, {AB, CD}, {AB, CD}, {AC}, True),
+        ({AC}, {AB}, {AB, XY}, {AC, XY}, True),
+        ({AC}, {AB}, {AB}, {AC, XY}, False),
+        ({AC, BD}, set(), {AC}, {AC, BD}, False),
+        (set(), {AB}, {AB}, {AB}, False),
+    ],
+)
+def test_f5_ends_match_table(
+    forming: set[tuple[int, int]],
+    breaking: set[tuple[int, int]],
+    first: set[tuple[int, int]],
+    second: set[tuple[int, int]],
+    expected: bool,
+) -> None:
+    """R2: the match rule on edge sets, with the ends either way round."""
+    assert _ends_match(forming, breaking, frozenset(first), frozenset(second)) is expected
+    assert _ends_match(forming, breaking, frozenset(second), frozenset(first)) is expected
+
+
+def moved(x: Coords, **atoms: tuple[float, float]) -> Coords:
+    """Return ``x`` with atoms (named ``a<index>``) put at new in-plane positions."""
+    positions = x.reshape(-1, 3).copy()
+    for name, (px, py) in atoms.items():
+        positions[int(name[1:])] = (px, py, 0.0)
+    return positions.reshape(-1)
+
+
+def route_with_ends(
+    monkeypatch: pytest.MonkeyPatch, reactant: Coords, product: Coords, ends: tuple[Coords, Coords]
+) -> TSResult:
+    """Route from the saddle guess with an IRC patched to verify and reach ``ends``."""
+
+    def verify(self: IRCVerifier, objective: Objective, x_ts: Any) -> IRCReport:
+        report = types.SimpleNamespace(
+            irc_verified=True,
+            n_below_cutoff=1,
+            imaginary_freq_cm1=None,
+            forward=types.SimpleNamespace(x=ends[0]),
+            backward=types.SimpleNamespace(x=ends[1]),
+        )
+        return report  # type: ignore[return-value]
+
+    monkeypatch.setattr(IRCVerifier, "verify", verify)
+    router = UniversalTSRouter(cores=CoreTable.empty(), priors=no_priors())
+    return route_surrogate(
+        router, start=surrogate.saddle_start(), reactant=reactant, product=product
+    )
+
+
+def changes(reactant: Coords, product: Coords) -> tuple[set[Any], set[Any]]:
+    """The forming and breaking sets of a pair."""
+    diff = diff_reactant_product(surrogate.SYMBOLS, reactant, product)
+    return set(diff.forming), set(diff.breaking)
+
+
+def test_f5_bond_breaking_only_succeeds(monkeypatch: pytest.MonkeyPatch) -> None:
+    """R2: a diff with no forming bond can match."""
+    reactant = surrogate.reactant()
+    product = moved(reactant, a1=(4.0, -1.4))
+    assert changes(reactant, product) == (set(), {AB})
+    result = route_with_ends(monkeypatch, reactant, product, (reactant, product))
+    assert result.converged and result.diagnostics["irc"]["irc_reaction_match"] is True
+    assert "irc_reaction_mismatch" not in reasons(result)
+
+
+def test_f5_precomplex_matches(monkeypatch: pytest.MonkeyPatch) -> None:
+    """R2: a spectator bond at both IRC ends but not in the caller's R is ignored."""
+    far = (-1.1, 6.0)
+    reactant = moved(surrogate.reactant(), a5=far)
+    product = moved(compact_product(), a5=far)
+    assert (2, 5) not in covalent_graph(surrogate.SYMBOLS, reactant)
+    ends = (surrogate.reactant(), compact_product())
+    assert all((2, 5) in covalent_graph(surrogate.SYMBOLS, end) for end in ends)
+    result = route_with_ends(monkeypatch, reactant, product, ends)
+    assert result.converged and result.diagnostics["irc"]["irc_reaction_match"] is True
+    assert "irc_reaction_mismatch" not in reasons(result)
+
+
+def test_f5_larger_exchange_mismatches(monkeypatch: pytest.MonkeyPatch) -> None:
+    """R2: IRC ends that change a bond outside the caller's diff are another reaction."""
+    reactant = surrogate.reactant()
+    product = moved(
+        reactant,
+        a0=(-0.7, -0.7),
+        a1=(4.0, -1.4),
+        a2=(-0.7, 0.7),
+        a3=(4.0, 1.4),
+        a4=(-1.1, -1.71),
+        a5=(-1.1, 1.71),
+    )
+    assert changes(reactant, product) == ({AC}, {AB, CD})
+    result = route_with_ends(monkeypatch, reactant, product, (reactant, compact_product()))
+    assert reasons(result)[-1] == "irc_reaction_mismatch"
+    assert result.diagnostics["irc"]["irc_reaction_match"] is False
 
 
 def test_l1_collinear_h3() -> None:
