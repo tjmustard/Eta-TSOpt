@@ -10,7 +10,7 @@ hacf_schema: 1
 hacf_type: SuperPRD
 hacf_status: compiled
 node_id: null
-lore_refs: [ADR-0001, ADR-0005, ADR-0008, ADR-0009, ADR-0013, ADR-0014, ADR-0022, ADR-0026, ADR-0027, ADR-0033, ADR-0037, ADR-0038, ADR-0039, ADR-0040, ADR-0042, ADR-0043, ADR-0044, ADR-0045, ADR-0046, ADR-0047, ADR-0048, ADR-0049, ADR-0050]
+lore_refs: [ADR-0001, ADR-0005, ADR-0008, ADR-0009, ADR-0013, ADR-0014, ADR-0022, ADR-0026, ADR-0027, ADR-0033, ADR-0037, ADR-0038, ADR-0039, ADR-0040, ADR-0042, ADR-0043, ADR-0044, ADR-0045, ADR-0046, ADR-0047, ADR-0048, ADR-0049, ADR-0050, ADR-0051]
 hacf_source: {draft: spec/active/Draft_PRD.md}
 ---
 
@@ -163,7 +163,7 @@ they raised one (marked "Part B").
 | F14 | medium | **Resolved.** <br>• **Which graph:** a template's SMARTS is written against its parent's **reactant** covalent graph (the 1.30 rule). The router matches `reactant` when given, else `molecule`. A TS-like `molecule` may not match, and then Tier 1 is skipped (`no_template_match`). <br>• **How many matches:** `maxMatches = CORE_MAX_MATCHES = 10000`. A list that reaches it sets `match_truncated`, and Tier 1 is skipped. <br>• **Test:** slice 05 tests that each shipped core matches its own reactant fixture with the intended atom map. | §5.3, §5.4, slices 01, 05 |
 | F15 | medium | **Resolved.** <br>• `max_grad_calls: int \| None = None`. The budget is checked between stages: once the counted calls reach it, no later stage starts, and the escalation records `budget`. Default `None` (unbounded) is stated. <br>• The IRC runs per stage, because success needs it (F5). <br>• **Counts** come from a counting proxy around the caller's calculator. The prober therefore runs serially, and a non-serial `executor` is refused up front. Per-stage counts are proxy deltas, so the totals are exact by construction. | §5.6, slice 02 |
 | F16 | medium | **Resolved as a statement; no TS code.** Through eta's sketched `find_saddle(state, engine, *, options: Mapping[str, ScalarValue])`, only Tier 1 (a match on `state`) and Tier 3 are reachable, because scalar options cannot carry `reactant`, `product` or `active_primitives`. Mapping `TSResult` to eta's `TSValidation` (`n_imaginary`, `imaginary_frequency_cm1`, NaN energy) is eta's adapter, in eta's release. The router's docstring says this. | §5.6, §7 R7, slice 02 |
-| F17 | low | **Resolved.** <br>• **`route` exit codes:** 0 when converged and (IRC-verified or `--no-irc`); 1 otherwise; 2 on bad arguments. <br>• **JSON:** `allow_nan=False`, with NaN/inf written as `null`, numpy values as plain types, and `sort_keys=True, indent=1`. <br>• **`--out`** must not exist or must be empty, else exit 2. <br>• **Inputs:** guess, R and P must share the same element sequence, else exit 2. `--calc leps` takes 3 atoms only, else exit 2. A `--stage-to` path or a `learned merge --into` path inside the installed package exits 2. <br>• **`learned` exit codes:** 0, 1 (a refused candidate, or a lock or IO skip), 2. | §5.9, slice 04 |
+| F17 | low | **Resolved.** <br>• **`route` exit codes:** 0 when converged, (IRC-verified or `--no-irc`) and `irc_reaction_match` is not False (R5, ADR-0051); 1 otherwise; 2 on bad arguments, including a missing xtb binary (R5). <br>• **JSON:** `allow_nan=False`, with NaN/inf written as `null`, numpy values as plain types, and `sort_keys=True, indent=1`. <br>• **`--out`** must not exist or must be empty, else exit 2. <br>• **Inputs:** guess, R and P must share the same element sequence, else exit 2. `--calc leps` takes 3 atoms only, else exit 2. A `--stage-to` path or a `learned merge --into` path inside the installed package exits 2. <br>• **`learned` exit codes:** 0, 1 (a refused candidate, or a lock or IO skip), 2 (including `merge` on a missing CANDIDATES file, R5). | §5.9, slice 04 |
 | F18 | low | **Resolved.** `cores.py` has its own record parser. The `lit` core record has its own fields (§5.3), not ADR-0039's `read_from`/`unit`/`quote`. No `lit` core ships (TJ's Q2-A). | §5.3, slice 01 |
 | F19 | low | **Resolved.** A new test surface, `tests/unit/core_surrogate.py`, is a deliverable of slice 01. It is an analytic energy and gradient with a central finite-difference Hessian of the analytic gradient (step 1e-4 Å), it has a first-order saddle whose IRC verifies in `"eigenvalues"` mode, and it carries a synthetic template cut from that saddle (§5.8). | §5.8, slice 01 |
 | F20 | low | **Resolved.** <br>• **`guard_home`** (new `tests/unit/v060_guards.py`): it points `HOME` at `tmp_path/home` and asserts that the real home's `.eta_tsopt` is unchanged (existence and mtime, read via `pwd`). Every v0.6.0 test module uses it with `no_network`. <br>• **The host-queue rule** moves from §6 to the process rules. <br>• **The missing constraints** are added to §6: <br>  – no file when `learned_staging_path is None`; <br>  – the router never writes or reads `learned_priors.json`; <br>  – inputs are never modified; <br>  – a Tier 1 failure never discards caller inputs; <br>  – nothing is staged without `irc_reaction_match`. | §6, slices 01–04 |
@@ -219,6 +219,34 @@ they raised one (marked "Part B").
   `library/overlay.py` and `tests/unit/test_learned_paths.py`, with each audited edit limited to
   the named check. Slices 01–03 are audited and their requirements are not reopened. Slices 05
   and 06 are unchanged.
+- **R5 (2026-12-07, lead's row qitem-20261207161916-441904cb5c4684af, on the slice 04 audit,
+  row qitem-20261207161849-09f25bc5).** The lead's rulings:
+  - **`learned merge` on a missing CANDIDATES file** exits 2 with one stderr line, writing
+    nothing (mechanical);
+  - **`--calc xtb` with no binary** exits 2 with one stderr line and no `--out` (mechanical);
+  - **a False `irc_reaction_match`** makes `route` exit 1, and the ROUTE line gains `match=`.
+    F17 and ADR-0047 conflicted; this resolves toward the ADR as a spec fix, not new science
+    (ADR-0051 proposed). **Reversible:** the release page tells TJ that reverting is deleting one
+    clause, and that eta's adapter reads `irc_reaction_match` either way.
+
+  **The ROUTE line:** slice 04's audited test (a) `fullmatch`es an unchecked run's line against
+  a regex that ends at `learned=…$`, so `match=` is appended only when the match was checked.
+  The lead's "in all cases" would need that audited test edited.
+
+  **Placement:** slice 06 (items 7–10, `cli.py` and a new `tests/unit/test_cli_exits.py`), the
+  next unbuilt slice and the one before slice 05, whose host runs read the exit code. Slices
+  01–04 are audited and not reopened; slice 05 is unchanged (it already makes a run with a
+  False match, or an exit-1 route, a gap).
+
+  **FYIs for the release page (no spec change):**
+  - an `OSError` writing `ts.xyz` or `result.json` (disk full, permissions) prints a traceback
+    and exits 1, after the search;
+  - a `ValueError` raised mid-search, after calculator calls, also exits 2, which is broader
+    than "before any calculator call";
+  - extended XYZ (more than 4 fields a row, or more than one frame) is refused with exit 2.
+- **Seed deviations (R5):** slice 06's intent, `depends_on`, `hacf_touches`, `lore_refs`,
+  items 7–10, task list, Negative Space, proof contract and Dependencies; this mission's F17
+  row and §5.9.
 - **Seed deviations (R4):** slice 04 items 5, 7–10, its Negative Space, proof contract and
   `hacf_touches`.
 - **Seed deviations (R3):** slice 03 items 3, 4, 6, 7 and 9. No ADR: ADR-0048's loop stands,
@@ -555,12 +583,18 @@ the read path (F4) and with `k_eff` null (F9).
 - **Output:**
   - `DIR/ts.xyz`, with the comment line `tier=<t> converged=<b> irc=<b> energy_ha=<e|nan>`;
   - `DIR/result.json`, `TSResult.model_dump(mode="python")` through a plain-type converter (NaN/inf → `null`), `json.dumps(sort_keys=True, indent=1, allow_nan=False)`;
-  - one stdout line, `ROUTE tier=<t> converged=<b> irc=<b> grad=<n> hess=<n> learned=<off|staged:n|skipped:reason>`.
+  - one stdout line, `ROUTE tier=<t> converged=<b> irc=<b> grad=<n> hess=<n> learned=<off|staged:n|skipped:reason>[ match=<True|False>]`.
+    The `match=` field (R5) is present when `irc_reaction_match` was checked, and absent when it is `"unchecked"`.
 - **Exit codes:** 0, 1 and 2 as F17. Argument and file errors go to stderr with exit 2, before any calculator call.
+  - **R5:** a converged, verified route whose `irc_reaction_match` is False exits 1 (ADR-0051; reverting
+    it is one clause on one line). A missing xtb binary (`CalculatorUnavailableError` from the
+    calculator's constructor) is one stderr line and exit 2, with no `--out`.
 - **`python -m eta_tsopt learned review CANDIDATES [--learned LEARNED.json]`** prints the review lines. It writes nothing; exit 0, or 2 on a missing or unreadable file, with one
   stderr line and no traceback. The first review, before any merge, omits `--learned` (R4).
 - **`python -m eta_tsopt learned merge CANDIDATES --into LEARNED.json --accept ID[,ID...]|all`**:
   - prints `MERGED n=<a> keys=<k> remaining=<r>`, or `REFUSED <id> <reason>` lines;
+  - a CANDIDATES path that is not an existing file is one stderr line and exit 2, with nothing
+    written and no `.lock` (R5), as `review` does;
   - exits 0 on a merge, 1 on a refusal (nothing written) or a lock or IO outcome (`SKIPPED
     <status>`; `into` may already be written if only the candidates write failed, and a rerun
     is safe because merge is idempotent; replan R3), 2 on bad arguments.
@@ -682,6 +716,7 @@ A failed step 3 is reported to `advisor-lead@kernel` with the `AC1gfn2` line and
 | R2 | Fix the F5 match rule (replan of slice 02) | The R-end holds none of F; the bonds outside F ∪ B are equal between the two IRC ends (not against the caller's R, so a pre-complex still matches); a partial-F end is a mismatch | **ADR-0050**, relates to ADR-0047 (it replaces ADR-0047's rule paragraph) |
 | R3 | Slice 03 mechanics (replan) | Unique `<run_id>:<n>:<key>` ids, one observation per primitive; `skipped:<status>`; `skipped:coordinates` skips the whole run; merge idempotent on `candidate_id` | None: ADR-0048 stands |
 | R4 | Slice 03 audit gaps (replan, landed in slice 04) | `theory` path refused at construction (A) plus `refused_path` in `stage_candidates`; duplicate learned keys `unreadable`; status-order errata; CLI review without traceback; `.lock` documented | None: enforces §6 and F12 as written |
+| R5 | Slice 04 audit silences (replan, landed in slice 06) | `route` exits 1 on a False reaction match, with `match=` on the ROUTE line when checked; a missing xtb binary and `merge` on a missing CANDIDATES file exit 2 | **ADR-0051**, amends ADR-0045's F17 bullet, relates to ADR-0047 and ADR-0050 |
 
 All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 are the two amending ADRs TJ's Q1 answer requires (the draft's ADR-A and ADR-B). They go to TJ for approval on a page before the release (the lead builds it). ADR-0039 and ADR-0040 are not edited: the new nodes relate to them and say what they amend.
 
