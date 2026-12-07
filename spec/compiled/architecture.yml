@@ -630,7 +630,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif-indexed TS prior package (eta_tsopt.library), slices OPR.0.5.0.1-4. schema.py:
     TABLE_SCHEMA 'eta_tsopt.motif_priors/1', PROVENANCE_SCHEMES (lit, mined, approved,
@@ -691,8 +691,14 @@ nodes:
   - tests/unit/test_tier15_seed.py
   - tests/data/motif_priors_test.json
   - tests/acceptance/test_ac3_tier15_xtb.py
+  - tests/unit/test_motif_miner_r3.py
+  - tests/unit/test_motif_miner_r4.py
+  - tools/check_priors.py
+  - tests/unit/test_shipped_priors.py
+  - research/transition1x-licence.md
+  - src/eta_tsopt/library/data/**
   provenance:
-    last_slice: OPR.0.5.0.4
+    last_slice: OPR.0.5.0.5
   review:
     reviewed_at: '2026-12-07T01:08:01+00:00'
     reviewed_by: audit:OPR.0.5.0.4

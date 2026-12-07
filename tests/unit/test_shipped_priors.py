@@ -91,7 +91,9 @@ def test_shipped_table_provenance() -> None:
                 assert -math.pi <= entry.min_bound <= entry.max_bound <= math.pi, entry.motif_key
     gap_keys = {g["key"] for g in table.gaps}
     assert gap_keys.isdisjoint(e.motif_key for e in table.entries)
-    assert REQUIRED_GAPS <= gap_keys
+    mined_keys = {e.motif_key for e in table.entries if "mined" in e.provenance[0]}
+    for key in REQUIRED_GAPS:  # R4: a mined entry may fill a gap
+        assert key in gap_keys or key in mined_keys, key
     for gap in table.gaps:
         parse_key(gap["key"])
         assert gap["reason"].strip()

@@ -10,7 +10,7 @@ intent: "Make the miner robust for real Transition1x data (replan R3: per-reacti
 depends_on: [OPR.0.5.0.1, OPR.0.5.0.2, OPR.0.5.0.3, OPR.0.5.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/library/data/**", src/eta_tsopt/library/miner.py, tests/unit/test_motif_miner_r3.py, tests/unit/test_motif_miner_r4.py, tools/check_priors.py, tests/unit/test_shipped_priors.py, research/transition1x-licence.md]
@@ -490,16 +490,16 @@ slice starts it isn't waiting on a download?" On the Diels-Alder source: "I'll d
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Item 0: the R3 miner rules and `test_motif_miner_r3.py`. Run the oracle (slice 03's miner
+- [x] Item 0: the R3 miner rules and `test_motif_miner_r3.py`. Run the oracle (slice 03's miner
   tests pass unedited) and commit.
-- [ ] Read and record the captured values (item 1), including L2 from the PDF (item 2).
-- [ ] Write `data/motif_priors.json` (literature entries and gaps).
-- [ ] Write `tools/check_priors.py`, `tests/unit/test_shipped_priors.py` and
+- [x] Read and record the captured values (item 1), including L2 from the PDF (item 2).
+- [x] Write `data/motif_priors.json` (literature entries and gaps).
+- [x] Write `tools/check_priors.py`, `tests/unit/test_shipped_priors.py` and
   `research/transition1x-licence.md`.
-- [ ] Run the oracle, then `check_priors.py` on the literature table, then commit that state.
-- [ ] Item 0a (R4): `--energy-dataset` and `test_motif_miner_r4.py`. Run the oracle (slice 03's
+- [x] Run the oracle, then `check_priors.py` on the literature table, then commit that state.
+- [x] Item 0a (R4): `--energy-dataset` and `test_motif_miner_r4.py`. Run the oracle (slice 03's
   and item 0's miner tests pass unedited, AC1's two lines byte-identical) and commit.
-- [ ] Run host jobs (a)–(e) ((a), (b) and (d) are already done and recorded), merge (f), re-run
+- [x] Run host jobs (a)–(e) ((a), (b) and (d) are already done and recorded), merge (f), re-run
   the checks, and commit.
 
 ## 4. The Negative Space (Constraints)
