@@ -30,7 +30,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - R6 7ae81e4 (replans OPR.0.6.0.6): three named audited-test edits after the builder halted.
   - R7 f799973 (replans OPR.0.6.0.5): Tier 1 picks core matches by the active rule first (ADR-0052); the DA diene-reversed twin tied on fit.
   - R8 6e16fb4 (replans OPR.0.6.0.5; adds slice 07): the release bump broke test_shipped_priors_r5.py:62, which pinned mined records to the current version; slice 07 pins the mining release (MINED_BY). Includes the one mission.yaml swap TJ allowed (row qitem-20261207210125-2ccaee7a).
-- stories: none proposed (8 replans; 7 drafts for R1-R7 outside the repo; the lore gate needs a non-bypass session, TJ's call)
+- stories: none
+  - none proposed: 8 replans; 7 story drafts for R1-R7 sit outside the repo, because the lore gate needs a non-bypass session (TJ's call).
 
 ## Errata
 
