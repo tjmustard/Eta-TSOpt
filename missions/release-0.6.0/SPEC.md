@@ -191,6 +191,21 @@ they raised one (marked "Part B").
 
   **The amended rule** (F5 row, slice 02 item 6): the R-end has none of F, and the bonds outside F ∪ B are equal end to end. This is mechanical: it is what "the IRC verifies the caller's reaction" means, and the pre-complex intent is kept. **Prototype**: `$HOME/.hacf/ts-hacf/drafts/release-0.6.0/proto/p3_match_rule.out`. **Changed:** slice 02 items 6 and 13 only. Slices 03–06 state no rule and are unchanged.
 - **Seed deviations (R2):** slice 02 item 6 (the rule) and item 13 (tests (g1)–(g4) added; (g) kept). Its built code at 2f69ab9 is amended by the builder, and the audit judges it against this text.
+- **R3 (2026-12-07, lead's row qitem-20261207134857-9b728134dc76d6f6, after the slice 03 builder
+  halted before any code, row qitem-20261207134840-83c825ff).** The lead's rulings, all mechanical:
+  - `candidate_id` was not unique, because two primitives can share a motif key (the surrogate
+    has 8 primitives and 5 keys). It is now `<run_id>:<n>:<key>`, one observation per primitive,
+    as the miner counts, and test 9(b) expects `2 × multiplicity` samples;
+  - the router records `skipped:<status>` over `stage_candidates`' bare status;
+  - a value that cannot be computed skips the whole run as `skipped:coordinates`;
+  - merge stores `candidate_id` in each observation and skips one already merged, so it is
+    idempotent across its two writes; §5.9's "nothing written" is corrected.
+
+  **Changed:** slice 03 (items 3, 4, 6, 7, tests 9(a), 9(b), and (l)–(n) added) and this
+  mission (§5.7, §5.9). Slice 04's text already prints `SKIPPED <status>` and splits ids on
+  commas, which motif keys never contain, so it is unchanged, as are slices 01, 02, 05 and 06.
+- **Seed deviations (R3):** slice 03 items 3, 4, 6, 7 and 9. No ADR: ADR-0048's loop stands,
+  and these are its mechanics.
 
 ## 3. Scope
 
@@ -420,11 +435,14 @@ the read path (F4) and with `k_eff` null (F9).
   (§5.9). No code path has a default location in `$HOME`.
 - **When:** R+P were given (F8), and the returned stage succeeded with `irc_reaction_match is True`
   (F5). Otherwise `learned` is `skipped:<reason>`, with reasons `no_reactant_product`,
-  `not_verified`, `reaction_mismatch`, `locked`, `lock_unavailable`, `unreadable` or
-  `io_error:<Class>`. On success it is `staged:<n>`.
+  `not_verified`, `reaction_mismatch`, `coordinates`, `locked`, `lock_unavailable`, `unreadable`
+  or `io_error:<Class>`; the router adds the `skipped:` prefix to `stage_candidates`' bare
+  status. On success it is `staged:<n>`. A `CoordinateError` or non-finite value at x_ts skips
+  the whole run (`skipped:coordinates`, nothing written; replan R3).
 - **What:** one candidate per primitive of `diff_reactant_product(symbols, R, P)` (bonds, angles,
   dihedrals):
-  - `candidate_id` (`<run_id>:<key>`), `motif_key`, `primitive_kind`;
+  - `candidate_id` (`<run_id>:<n>:<key>`, n = the primitive's index in the diff, so two
+    primitives sharing a key stay distinct; replan R3), `motif_key`, `primitive_kind`;
   - `value`: its value at the TS, `GeodesicInternals(symbols, prims).values(x_ts)[:k]`, Å or rad;
   - `k_eff: null` (F9) and `imag_freq_cm1`;
   - `provenance`: `{"scheme": "learned", "tier", "calculator": type name, "theory",
@@ -446,8 +464,10 @@ the read path (F4) and with `k_eff` null (F9).
     refusal of any accepted candidate writes **nothing** (all or none) and names each refused id
     with its reason.
   - **Otherwise,** under both files' locks (candidates first, then `into`), it appends the
-    accepted candidates as observations (each gains `merged: <date>`), removes them from the
-    candidates file, and writes both atomically.
+    accepted candidates as observations (each keeps its `candidate_id` and gains `merged: <date>`),
+    removes them from the candidates file, and writes both atomically, `into` first.
+  - **Idempotent** (replan R3): a candidate whose id is already among its key's observations is
+    not appended again, so a rerun after a failed candidates write counts nothing twice.
   - **`into` is required.** A missing file is created, and a path inside the installed package
     is a `ValueError`.
 - **`learned_priors.json`** (`eta_tsopt.learned_priors/1`):
@@ -516,7 +536,9 @@ the read path (F4) and with `k_eff` null (F9).
 - **`python -m eta_tsopt learned review CANDIDATES [--learned LEARNED.json]`** prints the review lines. It writes nothing; exit 0, or 2 on a missing or unreadable file.
 - **`python -m eta_tsopt learned merge CANDIDATES --into LEARNED.json --accept ID[,ID...]|all`**:
   - prints `MERGED n=<a> keys=<k> remaining=<r>`, or `REFUSED <id> <reason>` lines;
-  - exits 0 on a merge, 1 on a refusal or a lock or IO skip (nothing written), 2 on bad arguments.
+  - exits 0 on a merge, 1 on a refusal (nothing written) or a lock or IO outcome (`SKIPPED
+    <status>`; `into` may already be written if only the candidates write failed, and a rerun
+    is safe because merge is idempotent; replan R3), 2 on bad arguments.
 - **Wiring:** `main(argv) -> int` in `cli.py`; `__main__.py` dispatches `route` and `learned`.
   The CLI never runs a GFN2 job itself; the host-queue rule is the rig's (F20).
 
@@ -633,6 +655,7 @@ A failed step 3 is reported to `advisor-lead@kernel` with the `AC1gfn2` line and
 | T6 | Evidence and the release gate | Surrogate units; AC1 GFN2 hard gate (TJ F10-A); `check_cores` check and re-run; home scan | **ADR-0049** (F10, F6) |
 | R1 | Close slice 01 audit dev 5 and dev 4 (replan) | A new slice 06, before 05, edits the audited `cores.py` parser (the one choke point every load goes through) and one branch of `projection.py`; slices 02–04 are unchanged | None: no new rule; it enforces §5.3 and §6 as written |
 | R2 | Fix the F5 match rule (replan of slice 02) | The R-end holds none of F; the bonds outside F ∪ B are equal between the two IRC ends (not against the caller's R, so a pre-complex still matches); a partial-F end is a mismatch | **ADR-0050**, relates to ADR-0047 (it replaces ADR-0047's rule paragraph) |
+| R3 | Slice 03 mechanics (replan) | Unique `<run_id>:<n>:<key>` ids, one observation per primitive; `skipped:<status>`; `skipped:coordinates` skips the whole run; merge idempotent on `candidate_id` | None: ADR-0048 stands |
 
 All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 are the two amending ADRs TJ's Q1 answer requires (the draft's ADR-A and ADR-B). They go to TJ for approval on a page before the release (the lead builds it). ADR-0039 and ADR-0040 are not edited: the new nodes relate to them and say what they amend.
 
