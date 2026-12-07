@@ -178,7 +178,13 @@ they raised one (marked "Part B").
 
 ### 2.4 Replans
 
-None yet.
+- **R1 (2026-12-07, lead's row qitem-20261207124800-e3947f72, after the slice 01 audit, row qitem-20261207124732-89f4739b).** It adds slice **06-core-record-hardening** (OPR.0.6.0.6), ordered after 04 and before 05; slice 05 now depends on it. It closes:
+  - **dev 5:** the `computed` parser refuses a local, home or `..` path in `inputs[*].path` and `env`, and an `inputs` not shaped as in §5.3; `${HOME}` joins the home parts;
+  - **dev 4:** `relax_converged` is true when the gate's coordinate build fails after a converged relaxation;
+  - **the nit:** the `template_id` regex is applied with `fullmatch`.
+
+  **Why audited slice 01 code is edited:** the parser is the one choke point for every load (`CoreTable.load`, `load_shipped`, `check_cores`), so a check only in `check_cores` would let `CoreTable.load` accept the path. These are the only audited edits in the mission, in their own slice. Slices 02–04 are unchanged.
+- **Seed deviations (R1):** slice 05's `depends_on` gains OPR.0.6.0.6, and its item 2(b) home-path check names the parser rules and the widened text scan. Slice 01 is not changed.
 
 ## 3. Scope
 
@@ -277,7 +283,7 @@ only), and both are adopted. So no split goes to TJ.
   - `command`: argv list, repo-relative paths only (R5-P);
   - `env`: `{"OMP_NUM_THREADS": "1"}`;
   - `calculator`: `"xtb"`, `method`: `"GFN2-xTB"`, `xtb_version`, `eta_tsopt_version`;
-  - `inputs`: `{role: {"path", "sha256"}}` for the guess, reactant and product;
+  - `inputs`: `{role: {"path", "sha256"}}` for the guess, reactant and product: exactly those three roles, exactly those two keys, a repo-relative path with no `..`, and a 64-character lowercase hex sha (replan R1);
   - `priors_sha256`: of `src/eta_tsopt/library/data/motif_priors.json` at the run;
   - `artifact_dir`: `research/cores/v0.6.0/<template_id>`;
   - `ts_sha256`, `result_sha256`;
@@ -619,6 +625,7 @@ A failed step 3 is reported to `advisor-lead@kernel` with the `AC1gfn2` line and
 | T4b | Shipped geometry (TJ's Q1-A) | **ADR-B, amends ADR-0040:** core templates ship geometry; mined data and the learned loop still do not | **ADR-0044**, relates to ADR-0040 (Q1, Q2) |
 | T5 | Learned loop (TJ's Q3-D) | Stage, then the person reviews and merges; API off by default, CLI into `--out`; no read path; R+P-verified only; flock + atomic replace; capped; `approved` untouched; `k_eff` null | **ADR-0048** (F4, F8, F9, F11, F12, Q3) |
 | T6 | Evidence and the release gate | Surrogate units; AC1 GFN2 hard gate (TJ F10-A); `check_cores` check and re-run; home scan | **ADR-0049** (F10, F6) |
+| R1 | Close slice 01 audit dev 5 and dev 4 (replan) | A new slice 06, before 05, edits the audited `cores.py` parser (the one choke point every load goes through) and one branch of `projection.py`; slices 02–04 are unchanged | None: no new rule; it enforces §5.3 and §6 as written |
 
 All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 are the two amending ADRs TJ's Q1 answer requires (the draft's ADR-A and ADR-B). They go to TJ for approval on a page before the release (the lead builds it). ADR-0039 and ADR-0040 are not edited: the new nodes relate to them and say what they amend.
 
@@ -627,7 +634,8 @@ All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 
 2. **02-universal-router** (OPR.0.6.0.2, after 01). The `router` node: `UniversalTSRouter`, the cascade, error containment, the reaction match, counting and budget, AC1 router, AC2, the input-shape and limit tests.
 3. **03-learned-overlay** (OPR.0.6.0.3, after 02). `overlay.py` (stage, review, merge) and the staging wiring in `route()`, AC3. TJ's Q3-D.
 4. **04-cli** (OPR.0.6.0.4, after 03). `cli.py`, `__main__.py`: `route` (staging into `--out` by default) and `learned review|merge`.
-5. **05-shipped-cores** (OPR.0.6.0.5, after 04). The isoprene fixture, `tools/check_cores.py`, the GFN2 core runs, `conserved_cores.json`, the shipped-core tests, AC1 on GFN2 (hard gate). TJ's Q1-A, Q2-A, F10-A.
+5. **06-core-record-hardening** (OPR.0.6.0.6, after 01; ordered after 04, replan R1). Refuses local paths and malformed `inputs`/`env` in `computed` records, `fullmatch` on the template id, a truthful `relax_converged` (slice 01 audit dev 5, dev 4).
+6. **05-shipped-cores** (OPR.0.6.0.5, after 04 and 06). The isoprene fixture, `tools/check_cores.py`, the GFN2 core runs, `conserved_cores.json`, the shipped-core tests, AC1 on GFN2 (hard gate). TJ's Q1-A, Q2-A, F10-A.
 
 `library/__init__.py` exports grow in slices 01, 03 and 05, in order.
 
@@ -695,6 +703,7 @@ All seven are PROPOSED by resolve (source: this mission). ADR-0043 and ADR-0044 
 | OPR.0.6.0.3 | slices/03-learned-overlay | Add library/overlay.py for TJ's Q3-D learned loop: the router stages IRC-verified, reaction-matched R+P statistics to a caller-named candidates file under a flock with atomic replace, review shows them, and merge_candidates moves accepted ones into learned_priors.json (all or none, approved entries untouched, k_eff null, no read path), wired into UniversalTSRouter and proven by AC3. |
 | OPR.0.6.0.4 | slices/04-cli | Add cli.py and __main__.py: python -m eta_tsopt route over XYZ files (xtb or leps, staging into the fresh --out directory by default, strict JSON, exit 0/1/2 with every bad argument refused before any calculator call) and learned review/merge for the person approval step. |
 | OPR.0.6.0.5 | slices/05-shipped-cores | Ship the Diels-Alder and Pd(PH3)2/PhCl cores as computed records from GFN2 host runs of the router with committed artifacts, add tools/check_cores.py (derive, check, rerun) and the isoprene+ethylene fixture, and prove AC1 on GFN2 as the hard release gate. |
+| OPR.0.6.0.6 | slices/06-core-record-hardening | Replan R1 of slice 01's audit: refuse a local, home or parent-relative path and a malformed shape in a computed record's inputs and env, fullmatch the template id, and report relax_converged truthfully when the gate's coordinate build fails after a converged relaxation, each proven by a new unit test. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

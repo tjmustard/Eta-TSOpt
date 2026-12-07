@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
 intent: "Ship the Diels-Alder and Pd(PH3)2/PhCl cores as computed records from GFN2 host runs of the router with committed artifacts, add tools/check_cores.py (derive, check, rerun) and the isoprene+ethylene fixture, and prove AC1 on GFN2 as the hard release gate."
-depends_on: [OPR.0.6.0.4]
+depends_on: [OPR.0.6.0.4, OPR.0.6.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -72,7 +72,9 @@ Ship the two cores of TJ's Q2-A as `computed` records (TJ's Q1-A):
      - `core_coords` re-derived from `ts.xyz` by `atom_map` (centroid frame) match within `CORE_COORD_TOL_ANG = 1e-6` per coordinate;
      - `result.json` still says converged, `irc_verified`, `irc_reaction_match` and `n_below_cutoff == 1`;
      - the imaginary frequency equals the record's;
-     - no string in the table or in `research/cores/` matches the home-path regex (R5-P).
+     - no path-valued field is a local path: the shipped load runs slice 06's parser rules over
+       `command`, `artifact_dir`, `inputs[*].path` and `env` (replan R1). No text file under
+       `research/cores/` contains `/home/`, `/Users/`, `/root/`, `~/`, `$HOME` or `${HOME}` (R5-P).
 
      A `lit` record checks its `artifact_sha256` against a capture under `--sources DIR` (none ship; tested with a synthetic table). It prints `CORE <id> ok` or `CORE <id> FAIL:<reason>`, then `CORES entries=<n> computed=<c> lit=<l> gaps=<g> failures=<f>`.
    - **(c) `rerun --table <json> --work DIR`** is a host job only. For each `computed` template, from the repo root, it re-runs the record's `command` with `--out` replaced by `DIR/<id>` and `env` applied, via `sys.executable -m eta_tsopt …`. It requires:
@@ -102,7 +104,7 @@ Ship the two cores of TJ's Q2-A as `computed` records (TJ's Q1-A):
    - **(a) `test_shipped_cores_table`:** the shipped load passes; every template has exactly one `computed` record and no `synthetic`; ids and gaps are disjoint; `approved` is false; `check_cores check` (in-process `main(["check", ...])`) returns 0.
    - **(b) `test_shipped_cores_match_own_reactant`:** for each shipped core, `match_core` on its parent reactant (from its `inputs`) finds the record's `atom_map`. It prints `CORE <id> n_matches=<m> fit_rmsd=<f> eligible=<b> reason=<r>`, with eligibility per the router's F1 rule and the parent's R/P diff. **Eligibility is printed, not asserted:** the Pd core may exceed 0.5 Å on its 4 Å-separated reactant, and that goes on the page, untuned.
    - **(c) The isoprene fixture:** the margin test and the exact diff (item 1); the DA core matches it with the methyl as a diene spectator and is eligible (fit RMSD ≤ 0.5).
-   - **(d) `check_cores` unit cases** on a synthetic table in `tmp_path`: a changed `ts.xyz` byte → `FAIL:ts_sha256`; a 1e-5 Å coordinate edit → `FAIL:core_coords`; `irc_reaction_match: false` in `result.json` → `FAIL:verdict`; a home path in `command` → `FAIL:home_path`; an uncited template → shipped load refused; a `lit` record with a missing capture → `FAIL:capture`.
+   - **(d) `check_cores` unit cases** on a synthetic table in `tmp_path`: a changed `ts.xyz` byte → `FAIL:ts_sha256`; a 1e-5 Å coordinate edit → `FAIL:core_coords`; `irc_reaction_match: false` in `result.json` → `FAIL:verdict`; a home path in `command` → `FAIL:home_path`; `$HOME` in an artifact's `result.json` → `FAIL:home_path`; an uncited template → shipped load refused; a `lit` record with a missing capture → `FAIL:capture`.
 7. **AC1 on GFN2** (`tests/acceptance/test_ac1_core_xtb.py::test_ac1_core_gfn2`; marker `acceptance_xtb`; skipped without xtb unless `ETA_TSOPT_REQUIRE_XTB=1`, as the v0.3.0 and v0.5.0 acceptance tests):
    - **The run:** `UniversalTSRouter().route(<isoprene+ethylene reactant Molecule, charge 0, mult 1>, XTBCliCalculator(), reactant=R, product=P)` with the **shipped** table.
    - **It asserts:**
@@ -163,4 +165,6 @@ N/A (non-visual slice).
 
 ## Dependencies
 
+- OPR.0.6.0.6 (06-core-record-hardening, replan R1): the `inputs`/`env` path and shape rules every
+  record written here must pass.
 - OPR.0.6.0.4 (04-cli): the `route` command, `--no-cores` and `--no-stage`, which produce the core runs and their `command`. Through it, slices 01–03 (`CoreTable`, `match_core`, the router).
