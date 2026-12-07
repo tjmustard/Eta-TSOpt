@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: AC1: test_ac1_miner_xyz_triplets_deterministic and test_ac1_miner_t1x_layout_hdf5_data_only PASSED, byte-identical, data-only, geometry-free; dev licence gate h5py BSD-3-Clause pass; 1011 unit passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

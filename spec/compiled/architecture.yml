@@ -24,7 +24,7 @@ nodes:
     summary: patched description
 - id: core_contract
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_tsopt/types.py
   files:
   - src/eta_tsopt/types.py
@@ -60,9 +60,11 @@ nodes:
     scalar conversions plus four numpy force/gradient and Hessian Bohr<->Angstrom
     helpers. elements.py: verbatim copy of eta's ELEMENT_SYMBOLS and ATOMIC_NUMBERS
     (Z 1-118). errors.py: the TSOptError hierarchy. Also packaging (pyproject.toml,
-    uv.lock, .python-version, py.typed; pyproject.toml also holds the [tool.eta-tsopt.licence-gate]
-    tables that licence_gate reads, [tool.mypy] files covers src/eta_tsopt and tools,
-    and [tool.pytest.ini_options] registers the acceptance_xtb marker for AC1), README,
+    uv.lock, .python-version, py.typed; pyproject.toml declares the optional 'mining'
+    extra (h5py>=3.10, OPR.0.5.0.3) and h5py in the dev group, licence-gated by the
+    dev profile; pyproject.toml also holds the [tool.eta-tsopt.licence-gate] tables
+    that licence_gate reads, [tool.mypy] files covers src/eta_tsopt and tools, and
+    [tool.pytest.ini_options] registers the acceptance_xtb marker for AC1), README,
     the unit tests and tests/unit/conftest.py (the ase session guard, plus the opt-in
     no_network fixture of OPR.0.5.0.1, which patches socket.socket.connect and socket.create_connection
     to raise RuntimeError; not autouse, v0.5.0 modules opt in via pytestmark), and
@@ -79,12 +81,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: patched description
 - id: licence_gate
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: tools/licence_gate.py
   files:
   - tools/licence_gate.py
@@ -123,12 +125,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/base.py
   files:
   - src/eta_tsopt/calculators/__init__.py
@@ -188,12 +190,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/calculators/xtb_cli.py
   files:
   - src/eta_tsopt/calculators/xtb_cli.py
@@ -254,12 +256,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/coords/geodesic.py
   files:
   - src/eta_tsopt/coords/*
@@ -323,12 +325,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/minimize.py
   files:
   - src/eta_tsopt/opt/minimize.py
@@ -386,12 +388,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_tsopt/opt/prfo.py
   files:
   - src/eta_tsopt/opt/prfo.py
@@ -468,12 +470,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_tsopt/scan/*
   - src/eta_tsopt/scan/__init__.py
@@ -546,12 +548,12 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
-  status: needs_review
+  status: clean
   description: >-
     Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
     subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
@@ -623,40 +625,44 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:02:58+00:00'
-    reviewed_by: audit:OPR.0.5.0.1
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: dirty
+  status: clean
   description: >-
-    Motif-indexed TS prior package (eta_tsopt.library), slices OPR.0.5.0.1-2. schema.py:
-    data contracts only, never builds a value. TABLE_SCHEMA 'eta_tsopt.motif_priors/1',
-    PROVENANCE_SCHEMES (lit, mined, approved, synthetic), LOOKUP_LEVELS (1,2,3), MIN_SHIPPED_MINED_SAMPLES
-    10. canonical_order(tokens) = min(t, t[::-1]) by str tuples, the single definition
-    of key orientation. parse_key/ParsedKey: bond '{A}--{action}:{ring}--{B}' (A <=
-    B as strings), angle/dihedral of 3/4 descriptors '{elem}_{hyb}_cn{cn}' that must
-    equal canonical_order (reversal refused). parse_provenance: per-scheme required
-    fields, unknown fields rejected. MotifEntry: pydantic frozen, finite, key kind
-    == primitive_kind. MotifTable: immutable, sorted, byte-deterministic load/dump;
-    every entry needs a lit or mined record (synthetic also counts in the synthetic
-    load; an approved-only entry is refused in both loads); shipped load also refuses
-    duplicates, synthetic records, approved without an approved record, mined n !=
-    sample_count or below the floor, lit median != quote, lit sample_count != 1, iqr
-    != 0 or bounds. lookup levels 1 exact, 2 ring ignored, 3 element+cn. matcher.py:
-    covalent_graph (COVALENT_FACTOR x Pyykko radius sum from coords.constants); hyb_label/HYB_LABELS
-    (H s, transition metals sd, else by cn: none/term/sp/sp2/sp3, a coordination proxy);
-    diff_reactant_product -> ReactionDiff (forming, breaking, bonds, angles, dihedrals
-    as ActivePrimitive(primitive, key, action), reactant/product bonds, reactant cn);
-    ring tag from the R u P graph; coupled angle per pair of active bonds sharing
-    one atom unless closed triangle; per forming ring4+ bond at most one dihedral
-    on a smallest cycle through it, picked by smallest canonical key then atom tuple
-    (_pick_dihedral, numbering-independent); keys oriented by canonical_order and
-    checked by parse_key; concerted never emitted. Fixtures tests/data/sn2_cl_ch3cl
-    and pd_phcl: seeded in-repo RDKit generators (seed 20261206) and their XYZ/meta
-    outputs.
-  inputs: []
-  outputs: []
+    Motif-indexed TS prior package (eta_tsopt.library), slices OPR.0.5.0.1-3. schema.py:
+    data contracts only. TABLE_SCHEMA 'eta_tsopt.motif_priors/1', PROVENANCE_SCHEMES
+    (lit, mined, approved, synthetic), LOOKUP_LEVELS (1,2,3), MIN_SHIPPED_MINED_SAMPLES
+    10. canonical_order = min(t, t[::-1]), the one key orientation; parse_key/ParsedKey
+    for bond '{A}--{action}:{ring}--{B}' and angle/dihedral descriptor keys; parse_provenance
+    checks per-scheme fields. MotifEntry (pydantic, frozen, finite); MotifTable (immutable,
+    sorted, byte-deterministic load/dump; synthetic vs shipped load rules: cited record
+    needed, shipped refuses duplicates, synthetic records, mined n != sample_count
+    or below floor, lit quote mismatch); lookup levels 1 exact, 2 ring ignored, 3
+    element+cn. matcher.py: covalent_graph, hyb_label/HYB_LABELS, diff_reactant_product
+    -> ReactionDiff of ActivePrimitive(primitive, key, action): forming/breaking bonds
+    with ring tags, coupled angles, at most one numbering-independent dihedral per
+    forming ring4+ bond. miner.py: Triplet; read_xyz_triplets (<id>_R/_TS/_P.xyz,
+    optional energy_eh token); read_t1x_hdf5 (data group only, sorted, required child
+    names and energy_unit eV|Eh, h5py imported lazily); mine(triplets, source_meta)
+    -> MotifTable: per triplet the diff's actives read at TS via GeodesicInternals
+    (dihedrals wrapped to (-pi,pi], ValueError skips), per key median, linear IQR,
+    bounds min-IQR/max+IQR (angles clipped to [0,pi]), Theil-Sen hammond_slope iff
+    n>=30 and dE P90-P10>=0.01 Eh else 0.0 'insufficient', one mined provenance record,
+    floats rounded to 6, allow_synthetic, no gaps. CLI python -m eta_tsopt.library[.miner]
+    xyz|hdf5 with --out, provenance flags, --min-samples; prints MINER line, below_floor,
+    SKIPPED lines. Fixtures tests/data/sn2_cl_ch3cl and pd_phcl: seeded in-repo RDKit
+    generators.
+  inputs:
+  - data_type: R/TS/P XYZ triplet directory
+    external: xyz_triplets
+  - data_type: Transition1x-layout HDF5 (data group only)
+    external: transition1x_hdf5
+  outputs:
+  - data_type: mined motif-prior table JSON (statistics and provenance only)
+    external: motif_table_json
   edges:
     depends_on:
     - core_contract
@@ -680,6 +686,6 @@ nodes:
   provenance:
     last_slice: OPR.0.5.0.3
   review:
-    reviewed_at: '2026-12-06T23:42:24+00:00'
-    reviewed_by: audit:OPR.0.5.0.2
-    summary: patched description, edges.depends_on, edges.implements, edges.member_of
+    reviewed_at: '2026-12-07T00:11:43+00:00'
+    reviewed_by: audit:OPR.0.5.0.3
+    summary: patched description, inputs, outputs
