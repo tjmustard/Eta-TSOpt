@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: check_priors exit 0: PRIORS entries=273 lit=6 mined=267 by_eye=4 gaps=3 failures=0; by-eye values verified by the audit; 1033 unit passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
