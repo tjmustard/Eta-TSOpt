@@ -2,7 +2,7 @@
 id: OPR.0.5.0.4
 slice: 04-tier15-seed
 mission: release-0.5.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add seed.py with seed_tier15 and Tier15Seed: bonds required and angles/
 depends_on: [OPR.0.5.0.2, OPR.0.5.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/__init__.py, src/eta_tsopt/library/seed.py, tests/unit/tier15_surrogate.py, tests/unit/test_tier15_seed.py, tests/data/motif_priors_test.json, tests/acceptance/test_ac3_tier15_xtb.py]

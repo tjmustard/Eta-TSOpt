@@ -17,6 +17,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.5.0.2) Spec item 5 dihedral rule tests only the ring tag of (k, i), not (m, j): after a renumbering a hydrogen on j can sort first and be picked, so keys changed with atom order (found by test_key_invariance, DA). Built with (m, j) also required; goldens unchanged. Spec text should say so. anchors: none
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.5.0.3) scipy theilslopes builds all n(n-1)/2 pairwise slopes, so memory is O(n^2) per key: slice 05 on the real Transition1x (a key may hold 1e4-1e5 samples) can run out of memory; the spec rule is built as written, unchanged. anchors: none
 - 2026-12-06 [field-note] (agent:hyper-execute, slice OPR.0.5.0.3) mine() skips only a ValueError from diff_reactant_product (spec item 3); a CoordinateError from GeodesicInternals.build at a transition-state geometry (coincident atoms, rank) is not a ValueError and aborts the whole run. The spec is silent; left as written, for resolve to rule on before slice 05 mines a real file. anchors: none
+- 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.5.0.4) seed_tier15 on the surrogate: DA seed 6.5 s, Pd 14 s (module 58.7 s under the host; 108 s unqueued on 11 threads). GFN2 AC3 ran on the test table (no shipped table before slice 05); A6b used a caller dE of 0.2 Eh on GFN2 (spec silent). anchors: none
 
 ## Lore capture
 

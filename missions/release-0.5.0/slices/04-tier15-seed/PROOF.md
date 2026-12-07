@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: AC3 surrogate 6 lines + GFN2 1 passed exit 0 (6 AC3gfn2 seeded, table=test); 1021 unit passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
