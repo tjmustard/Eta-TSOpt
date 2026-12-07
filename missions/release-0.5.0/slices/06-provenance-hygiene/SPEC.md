@@ -2,7 +2,7 @@
 id: OPR.0.5.0.6
 slice: 06-provenance-hygiene
 mission: release-0.5.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Make the shipped mined records clean before the v0.5.0 push: a committe
 depends_on: [OPR.0.5.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: library
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/library/data/**", tools/merge_priors.py, tests/unit/test_merge_priors.py, tests/unit/test_shipped_priors_r5.py, research/transition1x-licence.md, README.md]

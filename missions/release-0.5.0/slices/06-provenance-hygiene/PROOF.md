@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: tests/unit/test_shipped_priors_r5.py::test_shipped_table_hygiene PASSED; merge reproduces table sha 688ac00e (cmp-equal, idempotent); re-mine FAITHFUL
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
