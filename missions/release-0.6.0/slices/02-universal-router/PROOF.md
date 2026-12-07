@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: PASSED test_ac1_router_tier1_direct_prfo: AC1 router tier=1 escalations=0 gate_norm=0.000176 grad=92 hess=2; PASSED test_ac2_gate_escalates_to_tier2: AC2 surrogate gate_norm=0.098741 escalated=tier1_gate->2:projected tier=2 irc=True match=True
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

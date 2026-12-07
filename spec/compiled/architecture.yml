@@ -728,7 +728,7 @@ nodes:
     summary: patched description, outputs
 - id: router
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -739,15 +739,60 @@ nodes:
   - src/eta_tsopt/router/__init__.py
   - src/eta_tsopt/router/universal.py
   - tests/unit/test_router.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Universal TS router package (eta_tsopt.router), slice OPR.0.6.0.2. universal.py:
+    UniversalTSRouter (A5). The constructor validates tier1_gate (finite, > 0), irc_mode
+    (frequencies | eigenvalues), max_grad_calls (None or int >= 1), prfo_kwargs (no
+    initial_mode/coords) and prober_kwargs (executor serial, mode relaxed); cores=None
+    loads CoreTable.load_shipped(), priors=None the shipped motif_priors.json. route()
+    raises ValueError on bad input before any calculator call (R/P shapes and finiteness,
+    product with active_primitives, active indices, duplicates, angle window, delta_e_rxn_eh,
+    diff_reactant_product), wraps the calculator in _CountingCalculator, ranks every
+    core template by (fit_rmsd, template_id) and takes the first eligible one (matched,
+    not truncated, fit_rmsd <= CORE_FIT_RMSD_MAX_ANG, active pairs equal to the diff's
+    forming|breaking or the caller's bond actives), then runs the cascade 1 (project_conserved_core,
+    P-RFO on gate pass), 2:projected, 1.5 (seed_tier15 then Subspace2NProber), 2:direct,
+    3 (GeodesicLanczosRFO from the caller's molecule), each at most once. Success:
+    converged, IRC-verified (IRCVerifier) and, with R+P, _ends_match over the two
+    IRC ends' covalent graphs (one end P-like, the other R-like on F|B, bonds outside
+    F|B equal at both ends; replan R2). TSOptError/ValueError after the first call
+    are recorded as exception:<Class>: <msg> escalations; other exceptions propagate.
+    max_grad_calls stops the cascade with a budget record. Returns TSResult with proxy
+    call totals, per-stage counts and JSON-plain diagnostics (stages, escalations,
+    per_stage, tier1, projection, seed, probe, irc, learned 'off', energy_finite,
+    budget). Writes no file. __init__.py re-exports UniversalTSRouter. Tests: tests/unit/test_router.py
+    (AC1 router, AC2, F1, F3/L2, F5 incl. R2 _ends_match table, L1, counts, budget,
+    validation, JSON); tests/integration/test_universal_router.py (AC2 via the public
+    import, the four input shapes).
+  inputs:
+  - data_type: Molecule, InternalPrimitive, TSResult; TSOptError
+    source_id: core_contract
+  - data_type: Objective (on the counting proxy)
+    source_id: calculators_core
+  - data_type: GeodesicInternals (values at P, P-RFO and Lanczos coordinates), LINEAR_ANGLE_DEG
+    source_id: coordinates
+  - data_type: GeodesicMinimizer, FMAX_PHYSICAL (IRC minimizer factory)
+    source_id: minimizer
+  - data_type: GeodesicPRFOOptimizer, GeodesicLanczosRFO, IRCVerifier, IRCReport,
+      kabsch_rmsd
+    source_id: saddle_search
+  - data_type: Subspace2NProber, ProbeRun, DELTA_ANGULAR_RAD
+    source_id: probe
+  - data_type: CoreTable, CoreTemplate3D, match_core, project_conserved_core, TIER1_GATE_EH_PER_ANG,
+      CORE_FIT_RMSD_MAX_ANG, MotifTable, seed_tier15, diff_reactant_product, covalent_graph
+    source_id: library
+  - data_type: molecule, calculator, reactant, product, active_primitives, delta_e_rxn_eh,
+      router settings
+    external: caller
+  outputs:
+  - data_type: TSResult (tier_used, method_used, irc_verified, call totals, wall time,
+      JSON-plain diagnostics)
+    external: caller
   edges:
     depends_on:
     - library
     - probe
     - saddle_search
-    - scanner
     - minimizer
     - coordinates
     - calculators_core
@@ -758,6 +803,6 @@ nodes:
   provenance:
     last_slice: OPR.0.6.0.2
   review:
-    reviewed_at: '2026-12-07T12:45:56+00:00'
-    reviewed_by: audit:OPR.0.6.0.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:45:58+00:00'
+    reviewed_by: audit:OPR.0.6.0.2
+    summary: patched description, inputs, outputs, edges.depends_on
