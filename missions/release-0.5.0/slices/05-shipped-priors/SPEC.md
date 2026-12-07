@@ -10,7 +10,7 @@ intent: "Make the miner robust for real Transition1x data (replan R3: per-reacti
 depends_on: [OPR.0.5.0.1, OPR.0.5.0.2, OPR.0.5.0.3, OPR.0.5.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: library
 parent: eta_tsopt
 hacf_touches: ["src/eta_tsopt/library/data/**", src/eta_tsopt/library/miner.py, tests/unit/test_motif_miner_r3.py, tools/check_priors.py, tests/unit/test_shipped_priors.py, research/transition1x-licence.md]

@@ -1,0 +1,112 @@
+{
+ "entries": [
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.09,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--breaking:ring3--Cl_term_cn1",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"capture\": \"vermeeren2018_Fig4_HTML.png\", \"doi\": \"10.1038/s41598-018-28998-3\", \"licence\": \"CC-BY-4.0\", \"locator\": \"Fig. 4, row Pd(PH3)2, column C\\u2013Cl, label C\\u2013Cl\", \"quote\": \"2.09\", \"read_from\": \"figure_image\", \"retrieved\": \"2026-12-06\", \"scheme\": \"lit\", \"sha256\": \"6e9db04662696c15b5ea47065b7e664388e99c03d59ac3c6ea8ac5ba8af050c2\", \"theory\": \"ZORA-BLYP/TZ2P\", \"unit\": \"angstrom\", \"url\": \"https://doi.org/10.1038/s41598-018-28998-3\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.2,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--forming:ring3--Pd_sd_cn2",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"capture\": \"vermeeren2018_Fig4_HTML.png\", \"doi\": \"10.1038/s41598-018-28998-3\", \"licence\": \"CC-BY-4.0\", \"locator\": \"Fig. 4, row Pd(PH3)2, column C\\u2013Cl, label Pd\\u2013C\", \"quote\": \"2.20\", \"read_from\": \"figure_image\", \"retrieved\": \"2026-12-06\", \"scheme\": \"lit\", \"sha256\": \"6e9db04662696c15b5ea47065b7e664388e99c03d59ac3c6ea8ac5ba8af050c2\", \"theory\": \"ZORA-BLYP/TZ2P\", \"unit\": \"angstrom\", \"url\": \"https://doi.org/10.1038/s41598-018-28998-3\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.27,
+   "min_bound": null,
+   "motif_key": "C_sp2_cn3--forming:ring6--C_sp2_cn3",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"capture\": \"black2012_pnas.pdf\", \"doi\": \"10.1073/pnas.1209316109\", \"licence\": \"none stated (PNAS; one numeric fact, F7-A)\", \"locator\": \"Table 1, row R1 (298 K), column C\\u2500C distance at saddle point (\\u00c5)\", \"note\": \"symmetric TS: both forming C\\u2500C equal; butadiene + ethylene\", \"quote\": \"2.27\", \"read_from\": \"table_text\", \"retrieved\": \"2026-12-07\", \"scheme\": \"lit\", \"sha256\": \"82af44138d9f34724d4488c8e820f792b3b665373b79e5a1ebe9204e8c63a09e\", \"theory\": \"B3LYP/6-31G(d)\", \"unit\": \"angstrom\", \"url\": \"https://doi.org/10.1073/pnas.1209316109\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.351,
+   "min_bound": null,
+   "motif_key": "C_sp3_cn4--breaking:acyclic--Cl_term_cn1",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"capture\": \"kubelka2017_PMC5330660.xml\", \"doi\": \"10.1021/acs.jpca.6b12240\", \"licence\": \"CC-BY-NC-ND\", \"locator\": \"Table 1, row A\\u2013Cl (TS), column CH3Cl\", \"note\": \"symmetric TS: both C\\u2013Cl equal\", \"quote\": \"2.351\", \"read_from\": \"table_text\", \"retrieved\": \"2026-12-06\", \"scheme\": \"lit\", \"sha256\": \"42fc1215a22adf29d58c7d7ffb13aee9a8b519f91193db27543b70a1ad4aa3ad\", \"theory\": \"ZORA-OLYP/TZ2P\", \"unit\": \"angstrom\", \"url\": \"https://doi.org/10.1021/acs.jpca.6b12240\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.351,
+   "min_bound": null,
+   "motif_key": "C_sp3_cn4--forming:acyclic--Cl_none_cn0",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"capture\": \"kubelka2017_PMC5330660.xml\", \"doi\": \"10.1021/acs.jpca.6b12240\", \"licence\": \"CC-BY-NC-ND\", \"locator\": \"Table 1, row A\\u2013Cl (TS), column CH3Cl\", \"note\": \"symmetric TS: both C\\u2013Cl equal\", \"quote\": \"2.351\", \"read_from\": \"table_text\", \"retrieved\": \"2026-12-06\", \"scheme\": \"lit\", \"sha256\": \"42fc1215a22adf29d58c7d7ffb13aee9a8b519f91193db27543b70a1ad4aa3ad\", \"theory\": \"ZORA-OLYP/TZ2P\", \"unit\": \"angstrom\", \"url\": \"https://doi.org/10.1021/acs.jpca.6b12240\"}"
+   ],
+   "sample_count": 1
+  },
+  {
+   "approved": false,
+   "empirical_k_eff": null,
+   "hammond_slope": 0.0,
+   "iqr_val": 0.0,
+   "max_bound": null,
+   "median_val": 2.52,
+   "min_bound": null,
+   "motif_key": "Cl_term_cn1--forming:ring3--Pd_sd_cn2",
+   "primitive_kind": "bond",
+   "provenance": [
+    "{\"capture\": \"vermeeren2018_Fig4_HTML.png\", \"doi\": \"10.1038/s41598-018-28998-3\", \"licence\": \"CC-BY-4.0\", \"locator\": \"Fig. 4, row Pd(PH3)2, column C\\u2013Cl, label Pd\\u2013Cl\", \"quote\": \"2.52\", \"read_from\": \"figure_image\", \"retrieved\": \"2026-12-06\", \"scheme\": \"lit\", \"sha256\": \"6e9db04662696c15b5ea47065b7e664388e99c03d59ac3c6ea8ac5ba8af050c2\", \"theory\": \"ZORA-BLYP/TZ2P\", \"unit\": \"angstrom\", \"url\": \"https://doi.org/10.1038/s41598-018-28998-3\"}"
+   ],
+   "sample_count": 1
+  }
+ ],
+ "gaps": [
+  {
+   "key": "C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3",
+   "kind": "dihedral",
+   "reason": "No cited dihedral for the Diels-Alder transition state."
+  },
+  {
+   "key": "C_sp3_cn4--breaking:ring3--Cl_term_cn1",
+   "kind": "bond",
+   "reason": "No verified source for the C\u2013Cl distance in the Pd + CH3Cl insertion."
+  },
+  {
+   "key": "Cl_none_cn0--C_sp3_cn4--Cl_term_cn1",
+   "kind": "angle",
+   "reason": "No cited angle: Kubelka et al. print no Cl\u2013C\u2013Cl angle for the SN2 transition state."
+  }
+ ],
+ "schema": "eta_tsopt.motif_priors/1"
+}

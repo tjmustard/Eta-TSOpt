@@ -17,5 +17,5 @@
 | OPR.0.5.0.2 | 02-motif-diff | audited | OPR.0.5.0.1 | 2026-12-06T23:43:05+00:00 audited |
 | OPR.0.5.0.3 | 03-motif-miner | audited | OPR.0.5.0.2 | 2026-12-07T00:12:09+00:00 audited |
 | OPR.0.5.0.4 | 04-tier15-seed | audited | OPR.0.5.0.2, OPR.0.5.0.3 | 2026-12-07T01:08:30+00:00 audited |
-| OPR.0.5.0.5 | 05-shipped-priors | compiled | OPR.0.5.0.1, OPR.0.5.0.2, OPR.0.5.0.3, OPR.0.5.0.4 | 2026-12-06T22:41:46+00:00 compiled |
+| OPR.0.5.0.5 | 05-shipped-priors | blocked | OPR.0.5.0.1, OPR.0.5.0.2, OPR.0.5.0.3, OPR.0.5.0.4 | 2026-12-07T02:07:26+00:00 blocked |
 <!-- END HACF GENERATED: slice-table -->
