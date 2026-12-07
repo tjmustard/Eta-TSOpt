@@ -1,4 +1,4 @@
-"""Motif priors (schema, lookup, graph diff, miner, Tier 1.5 seeding) and conserved cores."""
+"""Motif priors (schema, lookup, diff, miner, seeding), conserved cores, the learned loop."""
 
 from eta_tsopt.library.cores import (
     CORE_RECORD_SCHEMES,
@@ -24,6 +24,18 @@ from eta_tsopt.library.miner import (
     mine,
     read_t1x_hdf5,
     read_xyz_triplets,
+)
+from eta_tsopt.library.overlay import (
+    CANDIDATES_SCHEMA,
+    LEARNED_SCHEMA,
+    MAX_CANDIDATES,
+    MAX_OBSERVATIONS_PER_KEY,
+    OVERLAY_LOCK_TIMEOUT_S,
+    MergeOutcome,
+    StageOutcome,
+    merge_candidates,
+    review,
+    stage_candidates,
 )
 from eta_tsopt.library.projection import (
     CLASH_MIN_ANG,
@@ -59,6 +71,16 @@ from eta_tsopt.library.seed import (
 )
 
 __all__ = [
+    "CANDIDATES_SCHEMA",
+    "LEARNED_SCHEMA",
+    "MAX_CANDIDATES",
+    "MAX_OBSERVATIONS_PER_KEY",
+    "OVERLAY_LOCK_TIMEOUT_S",
+    "MergeOutcome",
+    "StageOutcome",
+    "merge_candidates",
+    "review",
+    "stage_candidates",
     "CORE_RECORD_SCHEMES",
     "CORES_SCHEMA",
     "IMAG_FREQ_TOL",

@@ -630,7 +630,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
-  status: clean
+  status: dirty
   description: >-
     Motif priors and conserved cores (eta_tsopt.library), slices OPR.0.5.0.1-6 and
     OPR.0.6.0.1. schema.py: TABLE_SCHEMA 'eta_tsopt.motif_priors/1', schemes lit/mined/approved/synthetic,
@@ -720,15 +720,17 @@ nodes:
   - tests/unit/v060_guards.py
   - tests/unit/test_core_schema.py
   - tests/unit/test_core_projection.py
+  - src/eta_tsopt/library/overlay.py
+  - tests/unit/test_overlay.py
   provenance:
-    last_slice: OPR.0.6.0.1
+    last_slice: OPR.0.6.0.3
   review:
     reviewed_at: '2026-12-07T12:45:56+00:00'
     reviewed_by: audit:OPR.0.6.0.1
     summary: patched description, outputs
 - id: router
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/eta_tsopt/router/*
   - src/eta_tsopt/cli.py
@@ -801,7 +803,7 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.6.0.2
+    last_slice: OPR.0.6.0.3
   review:
     reviewed_at: '2026-12-07T13:45:58+00:00'
     reviewed_by: audit:OPR.0.6.0.2

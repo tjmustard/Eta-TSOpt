@@ -13,6 +13,9 @@ reactant and product, the two IRC ends are the caller's reactant and product bon
 recorded and the next stage runs. An exception means bad input and is raised before any calculator
 call; after the first call, a ``TSOptError`` or ``ValueError`` of a stage is recorded instead.
 
+With ``learned_staging_path``, a verified and matched search stages its primitive values for a
+person to review and merge (``library.overlay``). The learned table is never read or written here.
+
 Units: Angstrom, Hartree, Hartree/Angstrom, radians.
 """
 
@@ -21,19 +24,24 @@ from __future__ import annotations
 import math
 import os
 import time
+import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from importlib import resources
+from pathlib import Path
 from typing import Any, Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+import eta_tsopt
 from eta_tsopt.coords.constants import LINEAR_ANGLE_DEG
 from eta_tsopt.coords.geodesic import GeodesicInternals
-from eta_tsopt.errors import TSOptError
+from eta_tsopt.errors import CoordinateError, TSOptError
 from eta_tsopt.library.cores import CoreTable, CoreTemplate3D
 from eta_tsopt.library.matcher import ReactionDiff, covalent_graph, diff_reactant_product
+from eta_tsopt.library.overlay import _inside_package, stage_candidates
 from eta_tsopt.library.projection import (
     CORE_FIT_RMSD_MAX_ANG,
     TIER1_GATE_EH_PER_ANG,
@@ -190,6 +198,7 @@ class UniversalTSRouter:
         prober_kwargs: Mapping[str, Any] | None = None,
         prfo_kwargs: Mapping[str, Any] | None = None,
         lanczos_kwargs: Mapping[str, Any] | None = None,
+        learned_staging_path: str | os.PathLike[str] | None = None,
     ) -> None:
         """Set the tables, the success checks and the settings of the stages.
 
@@ -206,6 +215,8 @@ class UniversalTSRouter:
             prfo_kwargs: Keywords of ``GeodesicPRFOOptimizer``, except ``coords`` and
                 ``initial_mode``.
             lanczos_kwargs: Keywords of ``GeodesicLanczosRFO``.
+            learned_staging_path: File that learned candidates are staged into; ``None``
+                stages nothing.
 
         Raises:
             ValueError: If an argument is not allowed.
@@ -229,6 +240,14 @@ class UniversalTSRouter:
             if self._prober_kwargs.get(name, only) != only:
                 raise ValueError(f"prober_kwargs[{name!r}] must be {only!r}")
         self._lanczos_kwargs = dict(lanczos_kwargs or {})
+        self._staging_path: Path | None = None
+        if learned_staging_path is not None:
+            path = Path(learned_staging_path)
+            if _inside_package(path) or path.is_dir():
+                raise ValueError(
+                    "learned_staging_path must be a file outside the installed package"
+                )
+            self._staging_path = path
         if cores is None:
             cores = CoreTable.load_shipped()
         if priors is None:
@@ -635,7 +654,7 @@ class UniversalTSRouter:
                 "imaginary_freq_cm1": None if report is None else _plain(report.imaginary_freq_cm1),
                 "irc_reaction_match": _UNCHECKED if returned is None else returned.match,
             },
-            "learned": "off",
+            "learned": self._learn(run, returned),
             "energy_finite": math.isfinite(energy),
             "budget": budget,
         }
@@ -652,3 +671,52 @@ class UniversalTSRouter:
             wall_time_sec=wall_time,
             diagnostics=diagnostics,
         )
+
+    # --- the learned loop (staging only)
+
+    def _learn(self, run: _Route, returned: _Outcome | None) -> str:
+        """Stage the returned TS's primitive values; return the ``learned`` diagnostic."""
+        if self._staging_path is None:
+            return "off"
+        if run.diff is None:
+            return "skipped:no_reactant_product"
+        # A mismatch is the one failure of a search that converged and passed its IRC check.
+        if returned is None or returned.reason not in (None, "irc_reaction_mismatch"):
+            return "skipped:not_verified"
+        if returned.match is not True:
+            return "skipped:reaction_mismatch"
+        assert returned.ts is not None and returned.report is not None
+        actives = [*run.diff.bonds, *run.diff.angles, *run.diff.dihedrals]
+        x_ts = returned.ts.ts_molecule.coords_array().reshape(-1)
+        try:
+            values = _values_at(run.molecule.symbols, [a.primitive for a in actives], x_ts)
+        except CoordinateError:
+            return "skipped:coordinates"
+        if not all(math.isfinite(v) for v in values):
+            return "skipped:coordinates"
+        run_id = uuid.uuid4().hex
+        provenance = {
+            "scheme": "learned",
+            "tier": _STAGES[returned.stage][0],
+            "calculator": type(run.proxy._calculator).__name__,
+            "theory": self._theory,
+            "eta_tsopt": eta_tsopt.__version__,
+            "date": datetime.now(UTC).date().isoformat(),
+            "run_id": run_id,
+            "irc_verified": True,
+            "irc_reaction_match": True,
+        }
+        candidates = [
+            {
+                "candidate_id": f"{run_id}:{n}:{active.key}",
+                "motif_key": active.key,
+                "primitive_kind": active.primitive.kind,
+                "value": value,
+                "k_eff": None,
+                "imag_freq_cm1": _plain(returned.report.imaginary_freq_cm1),
+                "provenance": provenance,
+            }
+            for n, (active, value) in enumerate(zip(actives, values, strict=True))
+        ]
+        status = stage_candidates(self._staging_path, candidates).status
+        return status if status.startswith("staged:") else f"skipped:{status}"

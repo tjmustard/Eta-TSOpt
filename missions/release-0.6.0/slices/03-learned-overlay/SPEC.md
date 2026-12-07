@@ -10,7 +10,7 @@ intent: "Add library/overlay.py for TJ's Q3-D learned loop: the router stages IR
 depends_on: [OPR.0.6.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: library
 parent: eta_tsopt
 hacf_touches: [src/eta_tsopt/library/overlay.py, src/eta_tsopt/library/__init__.py, src/eta_tsopt/router/universal.py, tests/unit/test_overlay.py]
@@ -136,12 +136,12 @@ never altered. Wire staging into `UniversalTSRouter` and prove AC3.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Add the constants and the locked atomic writer (with its F11 tests).
-- [ ] Add `stage_candidates` and the candidate builder.
-- [ ] Add `review`.
-- [ ] Add `merge_candidates` with its refusals and statistics.
-- [ ] Wire `learned_staging_path` into `UniversalTSRouter` (construction check, post-cascade staging).
-- [ ] Write the AC3 tests, the skips, F4, the guard, and the package-path checks; run the oracle.
+- [x] Add the constants and the locked atomic writer (with its F11 tests).
+- [x] Add `stage_candidates` and the candidate builder.
+- [x] Add `review`.
+- [x] Add `merge_candidates` with its refusals and statistics.
+- [x] Wire `learned_staging_path` into `UniversalTSRouter` (construction check, post-cascade staging).
+- [x] Write the AC3 tests, the skips, F4, the guard, and the package-path checks; run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
