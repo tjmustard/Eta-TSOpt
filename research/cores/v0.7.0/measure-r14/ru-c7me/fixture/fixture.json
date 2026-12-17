@@ -1,0 +1,37 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  6,
+  7
+ ],
+ "c7": "CHCH3",
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/build_ru_c7me.py",
+ "eta2_atoms": [
+  0,
+  1
+ ],
+ "inputs": {
+  "tests/data/metal/ru_22_form/H/fixture.json": "c6cb499affd4a808430913e6fb97ac990ba34ce40bb1d3e36a97fea5bb03daf7",
+  "tests/data/metal/ru_22_form/H/p_run.xyz": "09003b5671d7617b482e9ef6ad29d5d16f6092d0105d337a715c456dc21e883b",
+  "tests/data/metal/ru_22_form/H/r_key.xyz": "bae00f63bd9b21d0f4ec33b13d49422da739ebff9068649685657f5ea3f3c6d1",
+  "tests/data/metal/ru_22_form/H/r_run.xyz": "e92cae12c3b55ba96d40593520030504128fee5a7ebb0ece82120656c42345b4"
+ },
+ "multiplicity": 1,
+ "multiplicity_reason": "eta case.yaml: neutral singlet",
+ "outputs": {
+  "p_key.xyz": "8ccaade696da93057767d299780769e957bbefb3dd530432ed064a72a638f6c9",
+  "p_run.xyz": "8ccaade696da93057767d299780769e957bbefb3dd530432ed064a72a638f6c9",
+  "r_key.xyz": "6efd52ff22ef96fe8f004ed003ff6d35d3e631844eefbec1479bd7e096e3edf9",
+  "r_run.xyz": "6d7a91b3f7241f8eb8ae890029219cc090c08dc2fe27560cecd51c29cbbc17fa"
+ },
+ "rxn": "ru_22_form",
+ "stereo": {
+  "anti_from_h": 9,
+  "carbene": 16,
+  "rule": "methyl anti to the NHC in the product",
+  "syn_from_h": 8
+ },
+ "sub": "H"
+}

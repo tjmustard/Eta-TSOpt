@@ -1,0 +1,104 @@
+{
+ "cases": {
+  "control": {
+   "calculator_error": false,
+   "converged": true,
+   "dropped": null,
+   "guard": {
+    "broken": [],
+    "broken_names": [],
+    "formed": [
+     [
+      2,
+      11
+     ]
+    ],
+    "formed_names": [
+     "N-Pd"
+    ]
+   },
+   "max_abs_diff_A": 0.0,
+   "n_grad_calls": 89,
+   "relaxed": true,
+   "relaxed_PdC1": 2.217441781790839,
+   "relaxed_PdCl": 2.5447005988580367,
+   "relaxed_PdN": 2.376745757080829,
+   "start_PdN": 2.584481820348984,
+   "start_sha256": "be590e218a02975ed8bde28421ce732ef73ca2f90cd96ac6a4ef5f9e7d9f61d2",
+   "stop_reason": "converged",
+   "theta_deg": 0.0,
+   "wall_s": 30.2
+  },
+  "t15": {
+   "calculator_error": false,
+   "converged": true,
+   "dropped": null,
+   "guard": {
+    "broken": [],
+    "broken_names": [],
+    "formed": [
+     [
+      2,
+      11
+     ]
+    ],
+    "formed_names": [
+     "N-Pd"
+    ]
+   },
+   "n_grad_calls": 91,
+   "relaxed": true,
+   "relaxed_PdC1": 2.2162482953482163,
+   "relaxed_PdCl": 2.560097706784437,
+   "relaxed_PdN": 2.3684479157463025,
+   "start_PdN": 2.7800440088076215,
+   "start_sha256": "6efc1b742e82771945510a151153c948da9e0a0846abbe795f4a8514925f8147",
+   "stop_reason": "converged",
+   "theta_deg": -15.0,
+   "wall_s": 31.5
+  },
+  "t25": {
+   "calculator_error": false,
+   "converged": true,
+   "dropped": null,
+   "guard": {
+    "broken": [],
+    "broken_names": [],
+    "formed": [
+     [
+      2,
+      11
+     ]
+    ],
+    "formed_names": [
+     "N-Pd"
+    ]
+   },
+   "n_grad_calls": 86,
+   "relaxed": true,
+   "relaxed_PdC1": 2.2065506787465035,
+   "relaxed_PdCl": 2.5578493247379903,
+   "relaxed_PdN": 2.37634401046629,
+   "start_PdN": 2.8969962281349084,
+   "start_sha256": "2339fbcbf9740cb62e5f6065c1f985067e1e97198d4c86fa881c15a3faa93dd4",
+   "stop_reason": "converged",
+   "theta_deg": -25.0,
+   "wall_s": 29.7
+  },
+  "t35": {
+   "dropped": "scoped_graph_differs",
+   "start_PdN": 3.0007462576845745,
+   "start_sha256": "365e9aeeba7750d07ba08f99c4268aa9a1ffa9f0cf641652643778b49c7519ac",
+   "theta_deg": -35.0
+  }
+ },
+ "end_relax_max_steps": 500,
+ "inputs_sha256": {
+  "control_reference": "417ae91356fc92f1b01ec7b87558ffce784b9a97e331225f9a5bc91b3c1bd304",
+  "job_script": "4c1e415a2bdf6d0009d6409561f98bee9b938d07660caa27c794a7a8ff56358e"
+ },
+ "n_index": 2,
+ "relaxes": 3,
+ "stopped": null,
+ "wall_s": 91.4
+}

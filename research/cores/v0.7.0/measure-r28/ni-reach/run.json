@@ -1,0 +1,125 @@
+{
+ "blobs": {
+  "research/cores/v0.7.0/tools/band_guess.py": "762d0b2d2cf804b53e262f31690d90c65323fe93",
+  "research/cores/v0.7.0/tools/run_metal.py": "2b359609b0dcf3287a191b24b8833c354b41ac71",
+  "src/eta_tsopt/cli.py": "458358f36242b736996effea102a7e5093443fec",
+  "src/eta_tsopt/router/universal.py": "093eee351d963b12221e895e4a7a3896d9ab4048",
+  "src/eta_tsopt/scan/bisection.py": "7caa4336f2e5ed0579f8266edf92220544cd32db"
+ },
+ "changed": {
+  "now": 1.11,
+  "setting": "UniversalTSRouter.scanner_kwargs.max_total_disp",
+  "was": 0.85,
+  "why": "TJ, 'B: measure first' (relay row qitem-20261211152337-474bc02e): the route scan's reach extended to the run's |dq| (DIAGNOSIS2.md, Candidate changes)"
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r28.py",
+  "--item",
+  "ni-reach"
+ ],
+ "converged": false,
+ "electronic_state": {
+  "charge": 0,
+  "multiplicity": 1
+ },
+ "escalations": [
+  {
+   "detail": {},
+   "from": "1.5",
+   "reason": "seed:no_prior",
+   "to": "2:direct"
+  },
+  {
+   "detail": {
+    "detail": "relaxation_failed"
+   },
+   "from": "2:direct",
+   "reason": "probe:probe_not_converged",
+   "to": "guess"
+  },
+  {
+   "detail": {
+    "stop_reason": "max_steps"
+   },
+   "from": "guess",
+   "reason": "not_converged",
+   "to": "scan"
+  },
+  {
+   "detail": {},
+   "from": "scan",
+   "reason": "scan:displacement_limit",
+   "to": "3"
+  },
+  {
+   "detail": {
+    "stop_reason": "max_steps"
+   },
+   "from": "3",
+   "reason": "not_converged",
+   "to": null
+  }
+ ],
+ "eta_tsopt_version": "0.6.0",
+ "head": "91d5881d2acfa71ee9f752d0ec46706be7bf6b66",
+ "inputs": [
+  {
+   "path": "research/cores/v0.7.0/runs/ni_oa_arcl/H/band/guess.xyz",
+   "sha256": "a102007089087f3918fa08d878366e5fe072fb52d520c8dccd1bb3793b9ca590"
+  },
+  {
+   "path": "research/cores/v0.7.0/runs/ni_oa_arcl/H/band/r_relaxed.xyz",
+   "sha256": "8d1b8034d1da1d8b82295d1ae7e25965342f6b55d6959ebb8becf89ea057edf6"
+  },
+  {
+   "path": "research/cores/v0.7.0/runs/ni_oa_arcl/H/band/p_relaxed.xyz",
+   "sha256": "723bda52834da34181dda7957428d4ce7c729c8065376938fc3c680d284fd5f9"
+  }
+ ],
+ "irc_verified": false,
+ "item": "ni-reach",
+ "method_used": "lanczos_rfo",
+ "n_grad_calls": 2736,
+ "n_hess_calls": 34,
+ "refuted": true,
+ "refuted_by": "scan_no_bracket:displacement_limit",
+ "route_exit": 1,
+ "scan": {
+  "best_displacement": 1.0999999999999999,
+  "best_energy_eh": -32.85122310431,
+  "bracket": [
+   0.9999999999999999,
+   null
+  ],
+  "converged": false,
+  "n_records": 12,
+  "relax_stop_reason": null,
+  "settings": {
+   "contraction": 0.5,
+   "fmax": 7.349864435130999e-05,
+   "initial_step": null,
+   "initial_step_resolved": 0.1,
+   "max_points": 60,
+   "max_relax_steps": 200,
+   "max_total_disp": 1.11,
+   "uphill_tolerance": 1e-06
+  },
+  "stop_reason": "displacement_limit"
+ },
+ "source_run": {
+  "path": "research/cores/v0.7.0/runs/ni_oa_arcl/H/run.json",
+  "sha256": "fae01bf08ce3f2fed8ece1c3afbaba6380bb35758b2dbfb5d9ba41a3157cec85"
+ },
+ "stages": [
+  "1.5",
+  "2:direct",
+  "guess",
+  "scan",
+  "3"
+ ],
+ "status": "finished",
+ "tier_used": "3",
+ "wall_s": 618.133,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

@@ -15,6 +15,9 @@ from eta_tsopt.types import InternalPrimitive
 CUTOFF_K_ANG_DA: Final = 2.4
 """Mass constant, Å·Da: 0.10 Å × 24.000 Da (TJ Q1, C-C = 0.10; isotopic masses, red-team F1)."""
 
+K_INIT_ANG_DA: Final = 5.8
+"""First scan step constant, Å·Da: C–Cl OA keeps 0.10 Å (TJ Q1 A, TQ1 A; ADR-0072)."""
+
 CUTOFF_MIN_ANG: Final = 0.008
 """Smallest step cutoff, Å (mission 5.3)."""
 
@@ -60,6 +63,28 @@ def compute_step_cutoff(mass_sums: Sequence[float], k_eff: float | None = None) 
     if k_eff is not None and k_eff != 0.0:
         cutoff = min(cutoff, CURVATURE_COEFF / math.sqrt(abs(k_eff)))
     return float(min(max(cutoff, CUTOFF_MIN_ANG), CUTOFF_MAX_ANG))
+
+
+def initial_step_mass(mass_sums: Sequence[float], unit: Sequence[float]) -> float | None:
+    """Return the direction-weighted pair mass ``m_w = sum_i u_i^2 * mass_sums[i]`` in Da.
+
+    The first scan step is ``K_INIT_ANG_DA / m_w`` (ADR-0072). ``unit`` is the scan direction
+    over the same coordinates as ``mass_sums``; it is normalised here, so any non-zero scale works.
+    The caller decides which coordinates count (only bonds, for the rule).
+
+    Args:
+        mass_sums: One two-atom mass sum in Da per active coordinate (see :func:`mass_atoms`).
+        unit: The scan direction, one entry per coordinate.
+
+    Returns:
+        ``m_w`` in Da, or ``None`` when the lengths differ or the direction has no length.
+    """
+    if len(mass_sums) != len(unit):
+        return None
+    norm_sq = math.fsum(u * u for u in unit)
+    if not (math.isfinite(norm_sq) and norm_sq > 0.0):
+        return None
+    return math.fsum(u * u * m for u, m in zip(unit, mass_sums, strict=True)) / norm_sq
 
 
 def mass_atoms(primitive: InternalPrimitive) -> tuple[int, int]:

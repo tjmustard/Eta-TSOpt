@@ -1,0 +1,63 @@
+{
+ "charge": 0,
+ "converged": true,
+ "failure": null,
+ "image_energies_eh": [
+  -33.86738690905,
+  -33.86706673515,
+  -33.85874790218,
+  -33.84202902143,
+  -33.86291007137,
+  -33.86386883652,
+  -33.86462440496,
+  -33.86648470594,
+  -33.86921385539,
+  -33.86965262611,
+  -33.8696074929
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 1838,
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_grad_calls": {
+  "p": 42,
+  "r": 38
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     6,
+     12
+    ],
+    "key": "H_s_cn1--forming:ring3--Pt_sd_cn4@Pt"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     6
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--H_s_cn1@Pt"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     1,
+     12
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Pt_sd_cn4@Pt"
+   }
+  ],
+  "keys": [
+   "H_s_cn1--forming:ring3--Pt_sd_cn4@Pt",
+   "C_sp3_cn4--breaking:ring3--H_s_cn1@Pt",
+   "C_sp3_cn4--breaking:ring3--Pt_sd_cn4@Pt",
+   "C_sp3_cn4--Pt_sd_cn4--H_s_cn1@Pt"
+  ]
+ },
+ "wall_s": 89.043
+}

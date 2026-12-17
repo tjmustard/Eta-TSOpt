@@ -1,0 +1,74 @@
+{
+ "charge": 0,
+ "converged": true,
+ "failure": null,
+ "image_energies_eh": [
+  -49.68678384976,
+  -49.68575429575,
+  -49.67668909234,
+  -49.66334271905,
+  -49.65927396156,
+  -49.71414265114,
+  -49.72724055814,
+  -49.7291981579,
+  -49.72923388389,
+  -49.73002533912,
+  -49.73378853524
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 5186,
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_grad_calls": {
+  "p": 127,
+  "r": 132
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     12
+    ],
+    "key": "C_sp2_cn3--forming:ring3--C_sp3_cn4@Rh"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     13,
+     27
+    ],
+    "key": "H_s_cn1--forming:ring3--Rh_sd_cn5@Rh"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     26,
+     27
+    ],
+    "key": "H_s_cn1--forming:ring3--Rh_sd_cn5@Rh"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     1,
+     27
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Rh_sd_cn5@Rh"
+   }
+  ],
+  "keys": [
+   "C_sp2_cn3--forming:ring3--C_sp3_cn4@Rh",
+   "H_s_cn1--forming:ring3--Rh_sd_cn5@Rh",
+   "H_s_cn1--forming:ring3--Rh_sd_cn5@Rh",
+   "C_sp3_cn4--breaking:ring3--Rh_sd_cn5@Rh",
+   "C_sp3_cn4--Rh_sd_cn5--H_s_cn1@Rh",
+   "C_sp3_cn4--Rh_sd_cn5--H_s_cn1@Rh",
+   "H_s_cn1--Rh_sd_cn5--H_s_cn1@Rh"
+  ]
+ },
+ "wall_s": 318.675
+}

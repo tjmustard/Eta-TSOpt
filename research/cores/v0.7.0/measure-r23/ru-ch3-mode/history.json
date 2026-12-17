@@ -1,0 +1,3 @@
+{"evaluations": [
+{"energy_eh": -1806.1557511536698, "fd_gradient_runs": 294, "gradient_max_eh_per_ang": 0.0006701764547021452, "hessian": true, "part": "freq", "step_len_proxy": null}
+]}

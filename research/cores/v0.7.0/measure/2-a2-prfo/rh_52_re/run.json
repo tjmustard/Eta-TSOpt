@@ -1,0 +1,374 @@
+{
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "2",
+  "--rxn",
+  "rh_52_re"
+ ],
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 299,
+  "hess_calls": 0
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/rh_52_re/H/band/r_relaxed.xyz": "9835610a88dc5360615a1ddb9d5094011107e4d013d6f9ce74fc7fde63d2f11c",
+  "tests/data/metal/rh_52_re/H/fixture.json": "ba1471fd6fd4b9c3379c0ca7086fef6d8f167f9c826337821e1d82f013529a27",
+  "tests/data/metal/rh_52_re/H/p_run.xyz": "5c3b2d4444446e04378ae096e79759bab57715d8cc577254fdabd24dbb8ba27c",
+  "tests/data/metal/rh_52_re/H/r_run.xyz": "102f4fab948a7f0558825ea0c075104263a6c3ea6cd293779e054be13d7f4032"
+ },
+ "item": 2,
+ "outcome": "scan:bystander_bond_cleaved",
+ "rxn": "rh_52_re",
+ "scan": {
+  "actives": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     12
+    ]
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     27
+    ]
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     12,
+     27
+    ]
+   }
+  ],
+  "best_displacement": 0.1,
+  "best_energy_eh": -49.68436255099,
+  "best_index": 1,
+  "bracket": [
+   0.0,
+   0.2
+  ],
+  "bystander_pair": [
+   1,
+   27
+  ],
+  "converged": false,
+  "direction": [
+   -0.5773502691896258,
+   0.5773502691896258,
+   0.5773502691896258
+  ],
+  "error": null,
+  "final_step": 0.1,
+  "initial_step_resolved": 0.1,
+  "n_records": 3,
+  "q0_active_values": [
+   3.5516604522232043,
+   2.0738386078926387,
+   1.9815170009729426
+  ],
+  "records": [
+   {
+    "active_values": [
+     3.5516604522232034,
+     2.0738386078926387,
+     1.9815170009729426
+    ],
+    "displacement": 0.0,
+    "energy_eh": -49.68680723995,
+    "outcome": "start",
+    "phase": "pre_relax",
+    "relax_converged": true,
+    "step_idx": 0
+   },
+   {
+    "active_values": [
+     3.493925425304321,
+     2.1315736351054726,
+     2.0392520282047513
+    ],
+    "displacement": 0.1,
+    "energy_eh": -49.68436255099,
+    "outcome": "uphill",
+    "phase": "valley_climb",
+    "relax_converged": true,
+    "step_idx": 1
+   },
+   {
+    "active_values": [
+     3.4361903983852873,
+     2.1893086617633535,
+     2.0969870548458642
+    ],
+    "displacement": 0.2,
+    "energy_eh": -49.67893115813,
+    "outcome": "stopped",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 2
+   }
+  ],
+  "step_cutoff": 0.020886727932545337,
+  "stop_reason": "bystander_bond_cleaved"
+ },
+ "settings": {
+  "BracketedBisectionScanner": {
+   "contraction": {
+    "source": "default",
+    "value": 0.5,
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 7.349864435130999e-05,
+    "why": null
+   },
+   "initial_step": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "max_points": {
+    "source": "default",
+    "value": 60,
+    "why": null
+   },
+   "max_relax_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "max_total_disp": {
+    "source": "default",
+    "value": 0.85,
+    "why": null
+   },
+   "uphill_tolerance": {
+    "source": "default",
+    "value": 1e-06,
+    "why": null
+   }
+  },
+  "BracketedBisectionScanner.scan": {
+   "bystander_exempt": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "k_eff": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "masses": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "motif_max_bound": {
+    "source": "default",
+    "value": null,
+    "why": null
+   }
+  },
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicPRFOOptimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "initial_mode": {
+    "source": "default",
+    "value": null,
+    "why": "follows the lowest mode; find_ts_b1 passes the band's tangent, which Phase G did not record"
+   },
+   "max_hessian_refreshes": {
+    "source": "default",
+    "value": 3,
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 100,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRC.GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRCVerifier": {
+   "displacement": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   },
+   "distinct_tol": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "eig_cutoff": {
+    "source": "default",
+    "value": -0.001,
+    "why": null
+   },
+   "imag_cutoff_cm1": {
+    "source": "default",
+    "value": -50.0,
+    "why": null
+   },
+   "masses": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "minimizer_factory": {
+    "source": "required",
+    "value": "<returns IRC.GeodesicMinimizer>",
+    "why": null
+   },
+   "mode": {
+    "source": "required",
+    "value": "frequencies",
+    "why": null
+   },
+   "rigid_modes": {
+    "source": "default",
+    "value": "auto",
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "status": "finished",
+ "stop_reason": "bystander_bond_cleaved",
+ "wall_s": 187.619,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

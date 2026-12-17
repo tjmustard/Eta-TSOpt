@@ -10,3 +10,6 @@
 # Python bytecode, everywhere in the tree
 __pycache__/
 *.pyc
+
+# The pre-v0.7.0 priors snapshot is local-only (docs/LICENSING.md)
+/research/priors/snapshots/

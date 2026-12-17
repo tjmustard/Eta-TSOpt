@@ -44,6 +44,7 @@ _NOT_SCALAR: Final = (
     "frequencies_cm1",
     "eigenvalues",
     "soft_imaginary_modes",
+    "soft_modes",
     "forward",
     "backward",
 )
@@ -131,6 +132,9 @@ class IRCReport:
         n_grad_calls: Gradient evaluations spent by this check.
         n_hess_calls: Hessian evaluations spent by this check.
         error: Why the Hessian could not be obtained, or ``None``.
+        soft_modes: With ``keep_soft_modes`` in ``"frequencies"`` mode, ``(frequency_cm1,
+            cartesian_mode)`` for each mode with ``imag_cutoff_cm1 <= frequency < 0``, the mode a
+            unit vector of shape ``(3N,)``; ``None`` otherwise.
     """
 
     irc_verified: bool
@@ -153,6 +157,7 @@ class IRCReport:
     n_grad_calls: int
     n_hess_calls: int
     error: str | None
+    soft_modes: tuple[tuple[float, Vector], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -165,6 +170,7 @@ class _Spectrum:
     eigenvalues: tuple[float, ...] | None
     soft_imaginary_modes: tuple[float, ...]
     displacement: Vector | None
+    soft_modes: tuple[tuple[float, Vector], ...] | None = None
 
 
 def _positive(vector: Vector) -> Vector:
@@ -186,6 +192,7 @@ class IRCVerifier:
         imag_cutoff_cm1: float = -50.0,
         eig_cutoff: float = -1e-3,
         distinct_tol: float = 0.1,
+        keep_soft_modes: bool = False,
     ) -> None:
         """Set how modes are judged and how the two sides are relaxed.
 
@@ -200,6 +207,8 @@ class IRCVerifier:
             imag_cutoff_cm1: A frequency below this counts as imaginary.
             eig_cutoff: An eigenvalue below this counts as negative.
             distinct_tol: Distance in Angstrom above which two structures differ.
+            keep_soft_modes: Keep the Cartesian soft modes in the report (``"frequencies"`` mode
+                only); nothing else changes.
 
         Raises:
             ValueError: If ``mode``, ``rigid_modes`` or ``masses`` is not allowed.
@@ -221,6 +230,12 @@ class IRCVerifier:
         self._imag_cutoff = float(imag_cutoff_cm1)
         self._eig_cutoff = float(eig_cutoff)
         self._distinct_tol = float(distinct_tol)
+        self._keep_soft_modes = bool(keep_soft_modes)
+
+    @property
+    def cutoff(self) -> float:
+        """The cutoff of the mode count: cm^-1 in ``"frequencies"`` mode, else the eigenvalue."""
+        return self._imag_cutoff if self._mode == "frequencies" else self._eig_cutoff
 
     def verify(self, objective: Objective, x_ts: ArrayLike) -> IRCReport:
         """Check the saddle at ``x_ts``.
@@ -301,6 +316,7 @@ class IRCVerifier:
             n_grad_calls=objective.n_grad_calls - counts[0],
             n_hess_calls=objective.n_hess_calls - counts[1],
             error=error,
+            soft_modes=spectrum.soft_modes,
         )
 
     @staticmethod
@@ -352,6 +368,14 @@ class IRCVerifier:
         if values.size:
             direction = _positive(complement @ vectors[:, 0])
             displacement = self._displacement * inverse_root * direction
+        soft_modes = None
+        if self._keep_soft_modes:
+            soft = []
+            for nu, vector in zip(frequencies, vectors.T, strict=True):
+                if self._imag_cutoff <= nu < 0.0:
+                    cartesian = inverse_root * (complement @ vector)
+                    soft.append((float(nu), cartesian / np.linalg.norm(cartesian)))
+            soft_modes = tuple(soft)
         return _Spectrum(
             n_below_cutoff=int(np.sum(frequencies < self._imag_cutoff)),
             imaginary_freq_cm1=(
@@ -363,6 +387,7 @@ class IRCVerifier:
                 float(nu) for nu in frequencies if self._imag_cutoff <= nu < 0.0
             ),
             displacement=displacement,
+            soft_modes=soft_modes,
         )
 
     def _eigenvalues(self, hessian: Vector) -> _Spectrum:

@@ -1,0 +1,246 @@
+{
+ "band": {
+  "climb_started_at": null,
+  "climbing_index": null,
+  "converged": false,
+  "guess_image": 4,
+  "image_energies_eh": [
+   -32.87886275946,
+   -32.76836153056,
+   -32.73593006295,
+   -32.73245440466,
+   -32.58856532153,
+   -32.63894863608,
+   -32.68046091986,
+   -32.73573446756,
+   -32.7375839019,
+   -32.82792091012,
+   -32.85724658354
+  ],
+  "max_perp_force_last": 0.32372840601125424,
+  "n_grad_calls": 10694,
+  "n_iter": 1188,
+  "seed_method": "per_image",
+  "stop_reason": "calculator_error"
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "5",
+  "--rxn",
+  "ni_oa_arcl"
+ ],
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 10697,
+  "hess_calls": 0
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 1,
+ "guess_vs_r_relaxed": {
+  "gained": [
+   [
+    6,
+    12
+   ]
+  ],
+  "lost": [
+   [
+    2,
+    12
+   ],
+   [
+    13,
+    14
+   ],
+   [
+    17,
+    18
+   ]
+  ]
+ },
+ "inputs": {
+  "research/cores/v0.7.0/ni_oa_arcl/H/band/p_relaxed.xyz": "723bda52834da34181dda7957428d4ce7c729c8065376938fc3c680d284fd5f9",
+  "research/cores/v0.7.0/ni_oa_arcl/H/band/r_relaxed.xyz": "8d1b8034d1da1d8b82295d1ae7e25965342f6b55d6959ebb8becf89ea057edf6",
+  "tests/data/metal/ni_oa_arcl/H/fixture.json": "e4da4656bbb013d0c17712b49cfca6505047a1cf5d7c61be1d15ca216e13ea9f",
+  "tests/data/metal/ni_oa_arcl/H/p_run.xyz": "4fccadef89d748f7799af5249eab8d089a8b2dd9a35f9d090c6516ab58b29e8a",
+  "tests/data/metal/ni_oa_arcl/H/r_run.xyz": "0789c6decac3335c5fc9c1d4ea7be0d171cdbe8cd40245bb72833fe50a2c1db2"
+ },
+ "item": 5,
+ "outcome": "calculator_error",
+ "rxn": "ni_oa_arcl",
+ "settings": {
+  "ClimbingImageNEB": {
+   "ci_switch_fperp": {
+    "source": "default",
+    "value": 0.005512398326348249,
+    "why": null
+   },
+   "dt0": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "dt_max": {
+    "source": "default",
+    "value": 1.0,
+    "why": null
+   },
+   "executor": {
+    "source": "default",
+    "value": "serial",
+    "why": null
+   },
+   "fmax_ci": {
+    "source": "default",
+    "value": 0.0018374661087827496,
+    "why": null
+   },
+   "k_spring": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "max_atom_step": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "max_iter": {
+    "source": "measurement",
+    "value": 5000,
+    "why": "5 x the default 1000, about 9 x the 576 iterations of the slowest band that converged in Phase G (rh: (5186 - 2)/9); enough to show convergence or a plateau in max_perp_force, at an expected wall of about 20 min (Ni) and 90 min (Ru)."
+   },
+   "max_workers": {
+    "source": "default",
+    "value": null,
+    "why": null
+   }
+  },
+  "IDPPBandInterpolator": {
+   "ftol": {
+    "source": "default",
+    "value": 0.001,
+    "why": null
+   },
+   "k_spring": {
+    "source": "default",
+    "value": 1.0,
+    "why": null
+   },
+   "maxiter": {
+    "source": "default",
+    "value": 2000,
+    "why": null
+   },
+   "n_images": {
+    "source": "default",
+    "value": 9,
+    "why": null
+   },
+   "seed": {
+    "source": "default",
+    "value": 0,
+    "why": null
+   }
+  },
+  "IDPPInterpolator": {
+   "gtol": {
+    "source": "default",
+    "value": 1e-06,
+    "why": null
+   },
+   "maxiter": {
+    "source": "default",
+    "value": 2000,
+    "why": null
+   },
+   "n_images": {
+    "source": "default",
+    "value": 9,
+    "why": null
+   },
+   "seed": {
+    "source": "default",
+    "value": 0,
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "status": "finished",
+ "stop_reason": "calculator_error",
+ "wall_s": 247.568,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

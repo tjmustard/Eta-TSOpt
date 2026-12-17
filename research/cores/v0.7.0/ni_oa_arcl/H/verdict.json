@@ -1,0 +1,14 @@
+{
+ "band_converged": false,
+ "band_grad": 9002,
+ "band_wall_s": 251.942,
+ "reason": "route_exit_1",
+ "relax_grad": 158,
+ "route_exit": 1,
+ "route_grad": 1820,
+ "route_hess": 0,
+ "route_wall_s": 242.609,
+ "run_diff": "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Ni,C_sp3_cn4--breaking:ring3--Ni_sd_cn5@Ni",
+ "tiers": "1.5,2:direct,3",
+ "verdict": "FAIL"
+}

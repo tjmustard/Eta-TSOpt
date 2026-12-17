@@ -1,0 +1,288 @@
+{
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "1",
+  "--rxn",
+  "rh_52_re"
+ ],
+ "counts": {
+  "fd_gradient_runs": 744,
+  "grad_calls": 25,
+  "hess_calls": 4
+ },
+ "declared_reaction_match": null,
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/rh_52_re/H/band/guess.xyz": "97aed32ab6835034b7bcd41c494cb13f153a3167d7c31e02a1c9279fb98fa15e",
+  "tests/data/metal/rh_52_re/H/fixture.json": "ba1471fd6fd4b9c3379c0ca7086fef6d8f167f9c826337821e1d82f013529a27",
+  "tests/data/metal/rh_52_re/H/p_run.xyz": "5c3b2d4444446e04378ae096e79759bab57715d8cc577254fdabd24dbb8ba27c",
+  "tests/data/metal/rh_52_re/H/r_run.xyz": "102f4fab948a7f0558825ea0c075104263a6c3ea6cd293779e054be13d7f4032"
+ },
+ "irc": null,
+ "irc_reaction_match": null,
+ "item": 1,
+ "outcome": "not_verified:not_converged",
+ "prfo": {
+  "converged": false,
+  "energy_ha": -49.66449065279,
+  "error": null,
+  "followed_eigenvalue": [
+   -0.010333785849916781,
+   -0.01027619137513951,
+   -0.010104853550037967,
+   -0.010113991659410435,
+   -0.010395966057368129,
+   -0.010713564617781612,
+   -0.011190816264189218,
+   -0.011219068295231548,
+   -0.009748651687159752,
+   -0.009705806952361317,
+   -0.009792201708241141,
+   -0.010051797389234047,
+   -0.010314095453698897,
+   -0.010497531451917156,
+   -0.010644897912123651,
+   -0.010447503970826904,
+   -0.01038684181497886,
+   -0.0102819819301312,
+   -0.010236517672930948,
+   -0.01038193957666174,
+   -0.010480469115914298,
+   -0.010502059744493098,
+   -0.010466840295726745,
+   -0.010293769861097441,
+   -0.011584899015901214
+  ],
+  "n_hessian_refreshes": 3,
+  "n_negative_eigenvalues": [
+   2,
+   2,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "n_steps": 25,
+  "stop_reason": "max_hessian_refreshes",
+  "trust_radius_final": 0.15
+ },
+ "rxn": "rh_52_re",
+ "settings": {
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicPRFOOptimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "initial_mode": {
+    "source": "default",
+    "value": null,
+    "why": "follows the lowest mode; find_ts_b1 passes the band's tangent, which Phase G did not record"
+   },
+   "max_hessian_refreshes": {
+    "source": "default",
+    "value": 3,
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 100,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRC.GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRCVerifier": {
+   "displacement": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   },
+   "distinct_tol": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "eig_cutoff": {
+    "source": "default",
+    "value": -0.001,
+    "why": null
+   },
+   "imag_cutoff_cm1": {
+    "source": "default",
+    "value": -50.0,
+    "why": null
+   },
+   "masses": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "minimizer_factory": {
+    "source": "required",
+    "value": "<returns IRC.GeodesicMinimizer>",
+    "why": null
+   },
+   "mode": {
+    "source": "required",
+    "value": "frequencies",
+    "why": null
+   },
+   "rigid_modes": {
+    "source": "default",
+    "value": "auto",
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "status": "finished",
+ "stop_reason": "max_hessian_refreshes",
+ "wall_s": 36.815,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

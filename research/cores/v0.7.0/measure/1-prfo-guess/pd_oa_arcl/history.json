@@ -1,0 +1,17 @@
+{"evaluations": [
+{"energy_eh": -32.613619755, "gradient_max_eh_per_ang": 0.0011705535233183044, "hessian": true, "part": "prfo", "step_len_proxy": null},
+{"energy_eh": -32.61383030627, "gradient_max_eh_per_ang": 0.0011539833087411552, "hessian": false, "part": "prfo", "step_len_proxy": 0.15003646467612655},
+{"energy_eh": -32.61404687948, "gradient_max_eh_per_ang": 0.0012174757193902388, "hessian": false, "part": "prfo", "step_len_proxy": 0.15005519119289076},
+{"energy_eh": -32.61404687948, "gradient_max_eh_per_ang": 0.0012174757193902388, "hessian": true, "part": "prfo", "step_len_proxy": 0.0},
+{"energy_eh": -32.61418667098, "gradient_max_eh_per_ang": 0.0011981957016913283, "hessian": false, "part": "prfo", "step_len_proxy": 0.15006099287673885},
+{"energy_eh": -32.61434233736, "gradient_max_eh_per_ang": 0.0013152783735385612, "hessian": false, "part": "prfo", "step_len_proxy": 0.15007121034079118},
+{"energy_eh": -32.61453540017, "gradient_max_eh_per_ang": 0.0014280075779388708, "hessian": false, "part": "prfo", "step_len_proxy": 0.15009797390002255},
+{"energy_eh": -32.61453540017, "gradient_max_eh_per_ang": 0.0014280075779388708, "hessian": true, "part": "prfo", "step_len_proxy": 0.0},
+{"energy_eh": -32.61474666004, "gradient_max_eh_per_ang": 0.0015414301439504521, "hessian": false, "part": "prfo", "step_len_proxy": 0.15009214061555215},
+{"energy_eh": -32.61498426393, "gradient_max_eh_per_ang": 0.0018479310391159485, "hessian": false, "part": "prfo", "step_len_proxy": 0.15008316968853283},
+{"energy_eh": -32.61527101059, "gradient_max_eh_per_ang": 0.002181325526837906, "hessian": false, "part": "prfo", "step_len_proxy": 0.15008888270402523},
+{"energy_eh": -32.61527101059, "gradient_max_eh_per_ang": 0.002181325526837906, "hessian": true, "part": "prfo", "step_len_proxy": 0.0},
+{"energy_eh": -32.61559070799, "gradient_max_eh_per_ang": 0.002397185984470195, "hessian": false, "part": "prfo", "step_len_proxy": 0.15002862507966747},
+{"energy_eh": -32.61594802641, "gradient_max_eh_per_ang": 0.0028277148628106518, "hessian": false, "part": "prfo", "step_len_proxy": 0.15001360418883156},
+{"energy_eh": -32.61635862102, "gradient_max_eh_per_ang": 0.0033754724419669327, "hessian": false, "part": "prfo", "step_len_proxy": 0.1500149711135428}
+]}

@@ -7,9 +7,11 @@ nodes:
   files:
   - src/eta_tsopt/__init__.py
   description: >-
-    The eta_tsopt package root: sets __version__ = "0.1.0" and re-exports Molecule,
-    InternalPrimitive, EvalResult, TSResult and the error classes (TSOptError, CalculatorError,
-    CalculatorUnavailableError, CalculatorRunError, CoordinateError, CoordinateRankError).
+    The eta_tsopt package root: sets __version__ = "0.7.0" (equal to pyproject.toml's
+    version and the installed distribution metadata, asserted by tests/unit/test_package.py;
+    OPR.0.7.0.51) and re-exports Molecule, InternalPrimitive, EvalResult, TSResult
+    and the error classes (TSOptError, CalculatorError, CalculatorUnavailableError,
+    CalculatorRunError, CoordinateError, CoordinateRankError).
   inputs: []
   outputs: []
   edges:
@@ -17,10 +19,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.1
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-05T02:47:11+00:00'
-    reviewed_by: audit:OPR.0.1.0.1
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: patched description
 - id: core_contract
   dimension: Module
@@ -59,12 +61,14 @@ nodes:
     extra=forbid). units.py: verbatim copy of eta's CODATA 2018 constants and six
     scalar conversions plus four numpy force/gradient and Hessian Bohr<->Angstrom
     helpers. elements.py: verbatim copy of eta's ELEMENT_SYMBOLS and ATOMIC_NUMBERS
-    (Z 1-118). errors.py: the TSOptError hierarchy. Also packaging (pyproject.toml,
-    uv.lock, .python-version, py.typed; pyproject.toml declares the optional 'mining'
-    extra (h5py>=3.10, OPR.0.5.0.3) and h5py in the dev group, licence-gated by the
-    dev profile; pyproject.toml also holds the [tool.eta-tsopt.licence-gate] tables
-    that licence_gate reads, [tool.mypy] files covers src/eta_tsopt and tools, and
-    [tool.pytest.ini_options] registers the acceptance_xtb marker for AC1), README,
+    (Z 1-118). errors.py: the TSOptError hierarchy, incl. BudgetExhaustedError (a
+    CalculatorError; the router's hard search budget refusal, OPR.0.7.0.47). Also
+    packaging (pyproject.toml, uv.lock, .python-version, py.typed; pyproject.toml
+    declares the optional 'mining' extra (h5py>=3.10, OPR.0.5.0.3) and h5py in the
+    dev group, licence-gated by the dev profile; pyproject.toml also holds the [tool.eta-tsopt.licence-gate]
+    tables that licence_gate reads, [tool.mypy] files covers src/eta_tsopt and tools,
+    and [tool.pytest.ini_options] registers the acceptance_xtb marker for AC1), README
+    (incl. its Data sources pointer to SOURCES.md and docs/LICENSING.md, OPR.0.7.0.25),
     the unit tests and tests/unit/conftest.py (the ase session guard, plus the opt-in
     no_network fixture of OPR.0.5.0.1, which patches socket.socket.connect and socket.create_connection
     to raise RuntimeError; not autouse, v0.5.0 modules opt in via pytestmark), and
@@ -79,10 +83,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.01
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: licence_gate
   dimension: Module
@@ -123,10 +127,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.02
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: calculators_core
   dimension: Module
@@ -188,10 +192,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.03
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: external_calculators
   dimension: Module
@@ -254,10 +258,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.04
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: coordinates
   dimension: Module
@@ -323,10 +327,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.05
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: minimizer
   dimension: Module
@@ -338,28 +342,29 @@ nodes:
   - tests/unit/test_minimize_surfaces.py
   description: >-
     opt/minimize.py: RFO minimisation on a Cartesian BFGS Hessian in any CoordinateSystem
-    (mission 5.4/5.6; Banerjee et al. 1985). Constants FMAX_PHYSICAL (0.02 eV/A in
-    Eh/A), FMAX_SURFACE (1e-4), TRUST_RADIUS_MAX (0.15 A), TRUST_RADIUS_MIN (1e-10
-    A), STOP_REASONS (now with min_trust_radius). MinimizeResult: frozen dataclass
-    (converged, read-only x, molecule, energy_eh, gradient_max, n_grad_calls, n_hess_calls
-    as deltas, wall_time_sec, diagnostics). Step machinery (reduced_basis, rfo_min_step
-    and base_diagnostics are reused by the P-RFO): reduced_basis(coords, x) -> ReducedBasis
-    (b, b_pinv, u_r, rank; SVD of the weighted B matrix with singular values above
-    SVD_CUTOFF), frozen_projector(u_r, indices) (orthonormal null space of the frozen
-    rows), rfo_min_step(h, g) (augmented-matrix shift; modes with shifted curvature
-    <= 1e-12 get no step), bfgs_update(h, d, y) (skipped when |y - Hd||d| < 1e-12,
-    y.d <= 1e-12 or d.H.d == 0), base_diagnostics(...). GeodesicMinimizer(coords,
-    *, fmax, max_steps=200, trust_radius<=0.15, frozen_primitive_indices=(), initial_hessian='identity'|'exact').minimize(objective,
-    x0): steps in U_r V_free, trust radius on the linearised Cartesian step, a step
-    that raises the energy is rejected and R <- min(R, L)/2 for its Cartesian length
-    L, stopping with min_trust_radius at the last accepted point once R < TRUST_RADIUS_MIN;
-    on accepted steps R is halved below rho 0.25 and doubled on a boundary step above
-    0.75; frozen primitives re-imposed with coords.enforce and checked on every rebuild;
-    never raises for CalculatorError or CoordinateError (stop_reason calculator_error
-    or coordinate_error, last point with both an evaluation and a projected gradient);
-    ValueError for a bad x0, frozen index or setting. Tests: unit tests of the parts,
-    settings, failure semantics and diagnostics; US-009 surfaces (Mueller-Brown minima,
-    LEPS to H2 + H, spring water with a frozen angle, the eta-shaped list engine).
+    (mission 5.4/5.6; Banerjee 1985). FMAX_PHYSICAL (0.02 eV/A in Eh/A), FMAX_SURFACE
+    (1e-4), TRUST_RADIUS_MAX 0.15 A, TRUST_RADIUS_MIN 1e-10 A, STOP_REASONS (with
+    min_trust_radius). MinimizeResult: frozen (converged, read-only x, molecule, energy_eh,
+    gradient_max, n_grad/n_hess_calls deltas, wall_time_sec, diagnostics). Reused
+    by P-RFO: reduced_basis(coords, x) -> ReducedBasis (b, b_pinv, u_r, rank; SVD
+    of weighted B above SVD_CUTOFF), rfo_min_step(h, g) (augmented-matrix shift; shifted
+    curvature <= 1e-12 gets no step), base_diagnostics; also frozen_projector(u_r,
+    indices) (null space of frozen rows), bfgs_update(h, d, y) (skipped when |y -
+    Hd||d| < 1e-12, y.d <= 1e-12 or d.H.d == 0). GeodesicMinimizer(coords, *, fmax,
+    max_steps=200, trust_radius<=0.15, frozen_primitive_indices=(), initial_hessian='identity'|'exact',
+    recorder=None).minimize(objective, x0): steps in U_r V_free, trust radius on the
+    linearised Cartesian step; an energy-raising step is rejected, R <- min(R, L)/2
+    (L its Cartesian length), stop min_trust_radius at the last accepted point once
+    R < TRUST_RADIUS_MIN; accepted steps halve R below rho 0.25, double it on a boundary
+    step above 0.75; frozen primitives re-imposed by coords.enforce, checked every
+    rebuild; CalculatorError/CoordinateError never raised (stop_reason calculator_error/coordinate_error,
+    last point with an evaluation and projected gradient); ValueError for bad x0,
+    frozen index or setting. recorder (slice 40, C9): steps buffered, written only
+    when the relaxation does not converge, stream relax (relax via next_index, step,
+    energy_eh, gnorm/fmax_eh_per_ang, stop_reason on the last); never changes a result.
+    Imports eta_tsopt.traj (filed under library; no edge, it would cycle). Tests:
+    parts, settings, failure semantics, diagnostics; US-009 surfaces (Mueller-Brown,
+    LEPS, spring water with a frozen angle, eta list engine).
   inputs:
   - data_type: Objective/ObjectiveValue (energy Eh, gradient Eh/A, Hessian Eh/A^2;
       call counters, template, calculator)
@@ -386,10 +391,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.06
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: saddle_search
   dimension: Module
@@ -414,28 +419,28 @@ nodes:
   - tests/unit/test_lanczos_rfo.py
   - tests/unit/test_ac1_lanczos_mb.py
   description: >-
-    Saddle search, IDPP, CI-NEB/B1, B0 Lanczos-RFO, IRC. prfo.py: bofill_update; GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode).optimize(objective,x0)->TSResult:
+    Saddle search, IDPP, CI-NEB/B1, B0 Lanczos-RFO, IRC. prfo.py: bofill_update; GeodesicPRFOOptimizer(coords,*,trust_radius<=0.15,fmax,max_steps=100,max_hessian_refreshes=3,initial_mode,recorder).optimize(objective,x0)->TSResult:
     one exact Hessian then Bofill, uphill on the followed mode, trust by rho, refreshes,
-    index guard; Calculator/CoordinateError never raise. irc.py: rigid_mode_basis,
-    kabsch_rmsd, IRCReport, IRCVerifier(...).verify(objective,x_ts) (one Hessian,
-    one mode below cutoff, both sides GeodesicMinimizer-relaxed to distinct ends),
-    attach. neb_idpp.py: kabsch_align; K_IMAGES=9; IDPPInterpolator->IDPPPath (Smidstrup
-    2014, L-BFGS-B); IDPPBandInterpolator->IDPPBandPath (band on V_IDPP, improved
-    tangent, FIRE, 0.05 A move); idpp_seed->IDPPSeed (band default, per-image fallback);
-    no calculator calls. CI-NEB: K_SPRING=0.1 Eh/A^2 (Q4 open), CI_SWITCH_FPERP 0.15
-    eV/A, FMAX_CI 0.05 eV/A, NEB_EXECUTORS, NEB_STOP_REASONS; _evaluate_image builds
-    its own Objective per image and returns its count; ClimbingImageNEB(*,k_spring,ci_switch_fperp,fmax_ci,max_iter=1000,dt0,dt_max,max_atom_step=0.1,executor
-    serial|thread|process,max_workers).optimize(calculator,template,path)->NEBResult:
-    Cartesian images, improved tangent, 2-norm perpendicular switch to a fixed climbing
-    image (FIRE reset), FIRE, endpoints evaluated once, calculator_error keeps the
-    last evaluated band. find_ts_b1(...)->TSResult: idpp_seed, CI-NEB, P-RFO from
-    the climbing image on its tangent, IRC if converged; method_used idpp_ci_neb_prfo;
-    diagnostics idpp and neb; a band error returns converged=False, tier none. lanczos.py
-    (B0, Q3-C): lanczos_lowest->LanczosResult; FD HVP internal-first (B+ at displaced
-    points), per-product Cartesian fallback, no retry; GeodesicLanczosRFO.optimize->TSResult:
-    no Hessian, projected replacement in the Bofill model, P-RFO step, sign guard+rollback,
-    hvp_paths, n_hvp_fallbacks. Tests: P-RFO, IRC, stall, AC3/AC5, IDPP, AC2, band,
-    CI-NEB, B1, Lanczos, B0, AC1 (B0 on MB, no Hessian).
+    index guard; Calculator/CoordinateError contained. irc.py: rigid_mode_basis, kabsch_rmsd,
+    IRCReport, IRCVerifier(...,keep_soft_modes).verify(objective,x_ts) (one Hessian,
+    one mode < cutoff, ends relaxed, distinct; soft_modes, unattached), cutoff, attach.
+    neb_idpp.py: kabsch_align; K_IMAGES=9; IDPPInterpolator->IDPPPath (L-BFGS-B);
+    IDPPBandInterpolator->IDPPBandPath (FIRE, 0.05 A move); idpp_seed->IDPPSeed (band,
+    per-image fallback); no calculator calls. CI-NEB: K_SPRING 0.1 Eh/A^2 (Q4 open),
+    CI_SWITCH_FPERP 0.15 eV/A, FMAX_CI 0.05 eV/A, NEB_EXECUTORS, NEB_STOP_REASONS;
+    _evaluate_image; ClimbingImageNEB(*,k_spring,ci_switch_fperp,fmax_ci,max_iter=1000,dt0,dt_max,max_atom_step=0.1,executor
+    serial|thread|process,max_workers,recorder).optimize(calculator,template,path)->NEBResult:
+    improved tangent, switch to a fixed climbing image, FIRE; calculator_error keeps
+    the last band, sets error, failing_image, failing_coords. find_ts_b1->TSResult:
+    idpp_seed, CI-NEB, P-RFO from the climbing image, IRC if converged; idpp_ci_neb_prfo;
+    band error: converged=False, tier none. lanczos.py (B0, Q3-C): lanczos_lowest;
+    FD HVP internal-first, Cartesian fallback; GeodesicLanczosRFO(...,recorder): no
+    Hessian, Bofill replacement, P-RFO step, sign guard+rollback, hvp_paths, n_hvp_fallbacks.
+    recorder (slice 40; default None; result unchanged): stream prfo (step, energy,
+    gnorm, fmax, followed_eig, n_neg, accepted, trust_ang; rejected and end points
+    too), lanczos (lambda_min, lambda_2, n_neg 0/1/2), NEB peak_per_iter, band_final;
+    find_ts_b1 passes none. Imports eta_tsopt.traj (under library; no edge, would
+    cycle). Tests: P-RFO, IRC, stall, AC1-AC5, IDPP, band, CI-NEB, B1, Lanczos.
   inputs:
   - data_type: Objective (energy Eh, gradient Eh/A, Hessian Eh/A^2; call counters,
       template), CalculatorProtocol
@@ -468,10 +473,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.07
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: scanner
   dimension: Module
@@ -490,28 +495,29 @@ nodes:
   - tests/unit/test_scan_acceptance.py
   description: >-
     Bracketed bisection scan package (eta_tsopt.scan). cutoff.py (OPR.0.2.0.1): mass-aware
-    step cutoff (CUTOFF_K_ANG_DA = 2.4 Å·Da, TJ Q1 C-C = 0.10; clip [0.008, 0.12];
-    optional curvature term from k_eff) as compute_step_cutoff, mass_atoms (end atoms,
-    provisional per TJ Q2; linear_bend refused), default_masses (RDKit most-common
-    isotope). records.py (OPR.0.2.0.1): SCAN_STOP_REASONS/PHASES/OUTCOMES, frozen
-    ScanRecord and ScanResult, bracket_of, ScanResult.write_trajectory and read_trajectory
-    (multi-frame XYZ, exact round trip). ridge.py (OPR.0.2.0.2): RidgeScan, the pure
-    valley_climb/peak_bracket state machine (TJ Q3 turnaround, Q4 1e-6 Eh uphill margin,
-    Q6 wall as inward shrink, one restart, best = final anchor). bisection.py (OPR.0.2.0.4):
-    FMAX_SCAN = FMAX_PHYSICAL/10; BracketedBisectionScanner (A2, 1..N GeodesicInternals
-    active primitives along a normalised direction) and CartesianSingleCoordScanner
-    (A1, one bond on CartesianDistanceCoordinates, no GeodesicInternals, TJ Q7) share
-    one private base: argument checks raising ValueError before any evaluation (explicit
-    initial_step rejected at or within 1e-12 rel of the cutoff, R2; default max(0.1,
-    2*cutoff)); a pre-relax at x0; per point the F12 order wall crossing test (1.55
+    step cutoff (CUTOFF_K_ANG_DA 2.4 Å·Da; clip [0.008, 0.12]; optional k_eff) as
+    compute_step_cutoff, mass_atoms, default_masses (RDKit). records.py: SCAN_STOP_REASONS/PHASES/OUTCOMES,
+    frozen ScanRecord and ScanResult, bracket_of, write/read_trajectory. ridge.py
+    (OPR.0.2.0.2): RidgeScan, pure valley_climb/peak_bracket state machine (TJ Q3-Q6).
+    bisection.py (OPR.0.2.0.4): FMAX_SCAN = FMAX_PHYSICAL/10; MAX_RELAX_STEPS 500
+    (ADR-0074, .45; exported), default max_relax_steps of both scanners and the prober;
+    BracketedBisectionScanner (A2, 1..N GeodesicInternals actives along a normalised
+    direction) and CartesianSingleCoordScanner (A1, one bond on CartesianDistanceCoordinates,
+    TJ Q7) share _BracketedScanner: ValueError checks before any evaluation (initial_step
+    within 1e-12 rel of the cutoff rejected, R2); default first step max(0.1, 2*cutoff),
+    for bond-only actives min(that, K_INIT_ANG_DA 5.8 / m_w), m_w = initial_step_mass
+    (sum u_i^2 pair mass; ADR-0072, .41), ValueError if <= cutoff; diagnostics m_w_da,
+    k_init_ang_da (None off-rule); pre-relax at x0; per point the F12 wall test (1.55
     x radius sum or motif_max_bound; not relaxed), angle limit (0, 175 deg], build+enforce,
-    frozen-primitive GeodesicMinimizer relax (non-finite energy stops calculator_error
-    before RidgeScan, R1; non-converged stops relaxation_failed, F6), bystander cleavage
-    at 1.38 x radius sum minus bystander_exempt (F10). Every outcome returns a ScanResult
-    with records kept, US-008 diagnostics and call-count deltas; the trajectory is
-    written only when trajectory_path is given, an OSError stored as diagnostics trajectory_error.
-    The scanner only brackets; it never calls P-RFO or IRC (TJ Q5). test_scan_acceptance.py
-    (OPR.0.2.0.5): AC1-AC3 as bracket properties (AC1 A2 + P-RFO within 0.02 A).
+    frozen-primitive GeodesicMinimizer relax (non-finite energy: calculator_error,
+    R1; non-converged: relaxation_failed, F6; diagnostics relax_stop_reason), bystander
+    cleavage at 1.38 x radius sum minus bystander_exempt (F10). Every outcome returns
+    a ScanResult (records, diagnostics, call deltas); trajectory OSError kept as trajectory_error.
+    recorder (slice 40, default None, never changes a result): without trajectory_path
+    the scan file goes to recorder.path('scan.points'); relaxes get scoped(recorder,'scan'),
+    failed ones on scan.relax. Imports eta_tsopt.traj (under library; no edge, would
+    cycle). Only brackets; never calls P-RFO or IRC (TJ Q5). test_scan_acceptance.py:
+    AC1-AC3; test_scan_initial_step.py: the first-step rule.
   inputs:
   - data_type: Molecule, InternalPrimitive
     source_id: core_contract
@@ -546,37 +552,38 @@ nodes:
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: probe
   dimension: Module
   status: clean
   description: >-
-    Parallel 2N active-subspace Hessian probe package (eta_tsopt.probe), slices OPR.0.3.0.1-4.
-    subspace_2n.py: constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad,
-    FMAX_PROBE = FMAX_SCAN/10, SLIP_RMSD_ANG 0.25, MAX_SLIP_HALVINGS 3, ORIENTATION_TOL
-    1e-4, MIN_K_EFF 1e-3, JUMP_TRUST_RADIUS_ANG 0.15, MAX_JUMP_RESCALES 5), vocabularies
-    PROBE_MODES, PROBE_EXECUTORS, PROBE_DECISIONS, PROBE_STOP_REASONS, RUN_OUTCOMES;
-    frozen read-only ProbeTask, ProbeResult, ProbeRun. Subspace2NProber validates
-    with ValueError before any evaluation. probe() displaces each active primitive
+    2N active-subspace Hessian probe (eta_tsopt.probe), OPR.0.3.0.1-4. subspace_2n.py:
+    constants (DELTA_BOND_ANG 0.03 A, DELTA_ANGULAR_RAD 0.05 rad, FMAX_PROBE = FMAX_SCAN/10,
+    SLIP_RMSD_ANG 0.25, MAX_SLIP_HALVINGS 3, ORIENTATION_TOL 1e-4, MIN_K_EFF 1e-3,
+    JUMP_TRUST_RADIUS_ANG 0.15, MAX_JUMP_RESCALES 5), PROBE_MODES, PROBE_EXECUTORS,
+    PROBE_DECISIONS, PROBE_STOP_REASONS, RUN_OUTCOMES; frozen read-only ProbeTask,
+    ProbeResult, ProbeRun. Subspace2NProber: ValueError before any evaluation; max_relax_steps
+    defaults to scan.MAX_RELAX_STEPS (500, ADR-0074). probe() displaces each active
     by +/-delta, relaxes the rest with actives frozen (relaxed mode, x0 pre-relaxed),
-    projects each task gradient, assembles a symmetrised H_active by central differences,
-    takes eigh and decides scan / prfo_jump / higher_order; the relaxed-mode rotamer-slip
-    guard (private _slip.py, Kabsch spectator RMSD) re-runs slipped pairs at delta/2
-    up to max_slip_halvings, else rotamer_slip_unresolved. run() probes then branches:
-    no branch on a failed probe (probe_not_converged) or higher_order; Case A takes
-    a _prfo_step jump via step_cartesian, rescaled up to 5 times to <= 0.15 A else
-    jump_failed (CoordinateError too), then GeodesicPRFOOptimizer seeded with pinv(B_active)
-    v_min; Case B orients v_min by sign(g0.v_min), else the dihedral-wrapped product
-    difference, else +1 (detail 'sigma=.. from ..'), scans with BracketedBisectionScanner
-    (k_eff = max(|lambda_min|, MIN_K_EFF)) and runs P-RFO from best_coords if converged,
-    else scan_not_converged. Tests: test_subspace_2n.py, test_subspace_2n_slip.py,
-    test_subspace_2n_run.py (AC2 on LEPS, Case B mechanics without asserting where
-    it lands, edges); probe_surfaces.py holds test surfaces and builders. tests/acceptance/test_ac1_sn2_xtb.py:
-    AC1, the release gate (marker acceptance_xtb): Cl- + CH3Cl on GFN2-xTB, relaxed,
+    projects task gradients, builds symmetrised H_active by central differences, eigh,
+    decides scan / prfo_jump / higher_order; rotamer-slip guard (_slip.py, Kabsch
+    spectator RMSD) re-runs slipped pairs at delta/2 up to max_slip_halvings, else
+    rotamer_slip_unresolved. run(): no branch on a failed probe (probe_not_converged)
+    or higher_order; Case A: _prfo_step jump via step_cartesian, rescaled up to 5
+    times to <= 0.15 A else jump_failed (CoordinateError too), then GeodesicPRFOOptimizer
+    seeded with pinv(B_active) v_min; Case B orients v_min by sign(g0.v_min), else
+    wrapped product difference, else +1, scans with BracketedBisectionScanner (k_eff
+    = max(|lambda_min|, MIN_K_EFF)), P-RFO from best_coords if converged, else scan_not_converged.
+    recorder (slice 40, default None, no result depends on it): failed pre-relax and
+    stencil-task relaxations on stream relax, task order, any executor (tasks buffer
+    steps in a FrameBuffer in _TaskFailure.frames; _write_failed_relax numbers them
+    by next_index); also given to run's P-RFO (prfo) and default scanner. Imports
+    eta_tsopt.traj (under library; no edge, would cycle). Tests: test_subspace_2n(_slip,_run).py,
+    probe_surfaces.py. tests/acceptance/test_ac1_sn2_xtb.py: AC1 release gate (acceptance_xtb):
     v_min within 5 deg of (1,-1)/sqrt2; fails without xtb under ETA_TSOPT_REQUIRE_XTB=1.
   inputs:
   - data_type: Molecule, InternalPrimitive, TSResult; CalculatorError, CoordinateError
@@ -623,37 +630,39 @@ nodes:
   - tests/unit/test_subspace_2n_run.py
   - tests/acceptance/test_ac1_sn2_xtb.py
   provenance:
-    last_slice: OPR.0.5.0.6
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T05:07:48+00:00'
-    reviewed_by: audit:OPR.0.5.0.6
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: library
   dimension: Module
   status: clean
   description: >-
-    Motif priors, conserved cores, learned loop (eta_tsopt.library), slices OPR.0.5.0.1-6,
-    OPR.0.6.0.1, .3-.6. schema.py: motif_priors/1 (lit/mined/approved/synthetic),
-    lookup levels 1-3, MotifTable (byte-deterministic; strict shipped load). matcher.py:
-    covalent_graph, diff_reactant_product. miner.py: XYZ/Transition1x HDF5 -> MotifTable
-    (CLI python -m eta_tsopt.library). seed.py: seed_tier15. data/motif_priors.json
-    (6 lit, 267 mined, 3 gaps); data/conserved_cores.json (1 computed template diels_alder_c6_4plus2_v1,
-    approved false; 3 gaps: pd0_pph3x2_arcl_oa_v1 not converged, two v0.7.0). cores.py:
-    parse_core_record (computed inputs guess/reactant/product {path, sha256}; no absolute/home/'..'
-    paths; env not local; irc flags true), CoreTemplate3D, CoreTable (strict shipped
-    load). projection.py: TIER1_GATE_EH_PER_ANG 0.08, CORE_FIT_RMSD_MAX_ANG 0.5; match_core(...,
-    required_bonds=None) picks among matches whose mapped actives equal required_bonds
-    by fit then smallest map, else unrestricted best (ADR-0052); project_conserved_core
-    passes it through -> CoreProjection. overlay.py: learned_candidates/1, learned_priors/1,
-    locked atomic writer, stage_candidates (refused_path), review, merge_candidates
-    (all-or-none refusals, idempotent, never approved). tools: check_priors.py, merge_priors.py,
-    check_cores.py (derive: run dir + template.json -> entry, core_coords centroid
-    6 dp, freq range, shas, xtb --version; check: home-path scan first, shipped load,
-    shas/verdict/core_coords 1e-6/freq, lit captures; rerun: host job, priors sha,
-    env merged onto os.environ, core RMSD <= 0.01). research/cores/v0.6.0: DA artifacts
-    + build_table.py. tests/data/isoprene_ethylene: generate.py -> 1-methylcyclohexene
-    fixture. Tests: surrogates, guard_home, schema/projection/core_hardening/miner/seed/shipped
-    priors and cores/overlay, GFN2 AC3 acceptance.
+    Priors, cores, learned loop, OPR.0.5.0.1-6, 0.6.0.1/.3-.6, 0.7.0.1/.4/.6-.11/.17-.26/.28-.38/.40/.42-.44/.46-.50.
+    schema.py: motif_priors/1, schemes lit/mined/approved/computed_ts/computed (GFN2
+    panel: charge, mult, snapshot, obs; n>=3); key <base>[@<ctx>] (parse_key splits
+    last @); MotifTable, optional comparisons. matcher.py: covalent_graph, diff_reactant_product.
+    miner.py: XYZ/T1x HDF5 -> MotifTable. seed.py: seed_tier15. data/motif_priors.json
+    (267 mined, 10 computed, 3 computed_ts, 3 gaps; Pd lit values in comparisons);
+    conserved_cores.json (DA + 4 Pd templates; 3 gaps). cores.py: CoreTemplate3D,
+    CoreTable. projection.py: TIER1_GATE_EH_PER_ANG 0.08, CORE_FIT_RMSD_MAX_ANG 0.5;
+    match_core -> CoreProjection. overlay.py: learned_candidates/1, learned_priors/1,
+    stage/review/merge_candidates. tools: check_priors.py, merge_priors.py (--mined|--computed;
+    F28 lit->comparisons), derive_panel_priors.py (PASS runs -> candidates), check_cores.py
+    (derive/check/rerun). snapshots.py: <root>/priors/<sha>.json. tools.py: validate/inspect/measure;
+    TJ-only approve_*; drop_nc (sole commercial filter), commercial_report. sources.py:
+    data/sources.json, derive_source_records, render_sources_md; tools/backfill_sources.py.
+    traj.py: recorders, scoped, read_trajectory. v0.7.0 tools: metal fixtures (pd_re_arn:
+    pyrrol-1-yl), Ru held-outs (ru_heldout.py sole reader), run/gate/measure (run_metal
+    judge: check_record_missing, soft_mode_along_active at overlap >=0.30), core template/table;
+    band_guess.py (end relax cap 500, ADR-0075) records r/p.relax, L<n>/peak_per_iter,
+    band_final, band.json traj, zoom refinements (ADR-0073); C8 guard: relax_graph_changed;
+    traj_pack.py: gzip of route/traj, band, traj/MANIFEST.json, TRAJ_RUN_CAP_MB 4.0
+    (over: exit 1); method_preview.py (each method alone, budget 8000; records.json,
+    PREVIEW.md); panel_report.py (runs2; PANEL/STALL.md, --summary SUMMARY.md; TRAJ/BAND,
+    RUN.md); release_report.py (RELEASE.md, CHANGELOG lines). computed_ts: own GFN2
+    TS, floor 1.
   inputs:
   - data_type: R/TS/P XYZ triplet directory
     external: xyz_triplets
@@ -672,6 +681,28 @@ nodes:
     external: core_run_artifacts
   - data_type: captured literature core sources (check_cores check --sources)
     external: core_lit_captures
+  - data_type: local-only priors snapshot <root>/priors/<sha256>.json (library.snapshots;
+      logical name research/priors/snapshots/<sha256>.json; check_cores derive/check/rerun,
+      check_priors computed_ts, sources steering, run_metal, write_r15_entries)
+    external: priors_snapshot
+  - data_type: metal fixture directory (fixture.json charge/multiplicity, r_run/p_run.xyz;
+      run_metal)
+    external: metal_fixtures_heldouts
+  - data_type: local-only Ru held-out root (ETA_TSOPT_HELDOUT_DIR; six sha256-checked
+      .xyz, never tracked)
+    external: ru_heldout_local
+  - data_type: source ledger JSON (eta_tsopt.sources/1; shipped data/sources.json
+      or --sources; validate, drop_nc, render_sources_md, backfill_sources)
+    external: source_ledger_json
+  - data_type: computed_ts run directory (ts.xyz, result.json), its input XYZs and
+      pinned snapshot (check_priors, write_r15_entries)
+    external: computed_ts_run
+  - data_type: v0.7.0 panel run directories (run.json, verdict.json, route/ts.xyz,
+      key fixture; derive_panel_priors --runs, check_priors computed re-derivation)
+    external: metal_run_directory
+  - data_type: computed candidate table (derive_panel_priors output; merge_priors
+      --computed)
+    external: computed_candidates_json
   outputs:
   - data_type: mined motif-prior table JSON (statistics and provenance only)
     external: motif_table_json
@@ -691,6 +722,53 @@ nodes:
   - data_type: 'check_cores stdout: one CoreTemplate3D JSON entry or DERIVE/CORE/RERUN/CORES
       lines; exit 0/1/2'
     external: check_cores_stdout
+  - data_type: LibraryReport (findings, counts, targets; VALIDATE lines) and PriorReport
+      (PRIOR/CORE lines) for a caller
+    external: library_reports
+  - data_type: a table signed off by TJ (one entry approved=true plus its approved
+      record)
+    external: signed_prior_table
+  - data_type: metal gate fixtures and held-outs (tests/data/metal, tests/data/heldout;
+      r_key/p_key/r_run/p_run, fixture.json) and check_heldout HELDOUT lines; exit
+      0/1/2
+    external: metal_fixtures_heldouts
+  - data_type: v0.7.0 run directory (run.json, band/, route/, spin.json, verdict.json)
+      and RUN/SPIN lines
+    external: metal_run_directory
+  - data_type: 'item 2r measurement record (measure-2r/pd_oa_arcl: run.json, history.json,
+      scan/prfo_start/ts .xyz), MEASURE_2r.md and the MEASURE 2r line'
+    external: measure_2r_record
+  - data_type: 'Phase G measurement records from measure.py (measure/<item dir>/<rxn>:
+      run.json first with every signature keyword labelled default/required/measurement,
+      history.json from the recording wrapper, item files; item 7 compare.json counts
+      only via ru_heldout, exit 3 on absent/sha256), and MEASURE.md from measure_report.py
+      (generated block, exit 0 iff 11/11)'
+    external: phase_g_measure_records
+  - data_type: 'R14 measurement records from measure_r14.py (measure-r14/ru-c7me/relax
+      and 4u-pt-uma/pt_oa_sih: run.json first, history.json, relaxed/frozen/released
+      .xyz), the substituted Ru fixture (ru-c7me/fixture), MEASURE_R14.md and MEASURE
+      rc/4u lines'
+    external: r14_measure_records
+  - data_type: SOURCES.md text from render_sources_md (sources, licences, counts and
+      keys per ingestion track; no table value, no home path)
+    external: sources_md
+  - data_type: 'commercial view: tables with restricted-source items dropped (drop_nc)
+      and commercial_report lines'
+    external: commercial_report
+  - data_type: 'backfill_sources.py: library tables with derived source records and
+      ledger taken counts, or SOURCES item/ledger check lines; exit 0/1/2'
+    external: source_records_backfill
+  - data_type: computed candidate table (motif table of computed entries, approved=false,
+      plus gaps) and SKIP lines; exit 0/1/2
+    external: computed_candidates_json
+  - data_type: 'v0.7.0 method preview: preview/records.json (per case verdict, limit,
+      search/check costs, host_job) and PREVIEW.md (caps header, job sentence, METHOD/PRUN
+      lines, success table) from method_preview.py'
+    external: method_preview_records
+  - data_type: v0.7.0 release record RELEASE.md (byte-deterministic, from the shipped
+      tables, GATE/GATE2/STALL, runs2/SUMMARY.md, PREVIEW.md) and the stated CHANGELOG
+      lines, from release_report.py
+    external: release_record
   edges:
     depends_on:
     - core_contract
@@ -744,11 +822,102 @@ nodes:
   - tests/unit/test_shipped_cores.py
   - research/cores/v0.6.0/**
   - tests/data/isoprene_ethylene/*
+  - src/eta_tsopt/library/tools.py
+  - tests/unit/test_library_validation.py
+  - tests/unit/test_library_tools.py
+  - tests/data/metal/**
+  - research/cores/v0.7.0/**
+  - tests/unit/test_band_guess.py
+  - tests/unit/test_metal_fixtures.py
+  - tests/unit/test_heldout.py
+  - tests/unit/test_approve_guards.py
+  - tests/unit/test_priors_snapshot.py
+  - tests/unit/test_computed_priors.py
+  - research/priors/**
+  - tests/data/heldout/**
+  - tools/derive_panel_priors.py
+  - tests/unit/test_v070_runs.py
+  - src/eta_tsopt/library/data/motif_priors.json
+  - research/cores/v0.7.0/tools/rename_metal_keys.py
+  - research/cores/v0.7.0/tools/make_metal_fixtures.py
+  - research/cores/v0.7.0/tools/build_ru_heldout.py
+  - research/cores/v0.7.0/tools/check_heldout.py
+  - research/cores/v0.7.0/tools/band_guess.py
+  - research/cores/v0.7.0/tools/run_metal.py
+  - research/cores/v0.7.0/tools/spin_check.py
+  - research/cores/v0.7.0/tools/gate_report.py
+  - research/cores/v0.7.0/GATE.md
+  - research/cores/v0.7.0/DIAGNOSIS.md
+  - research/cores/v0.7.0/tools/ru_heldout.py
+  - research/cores/v0.7.0/tools/measure_2r.py
+  - tests/unit/test_measure_2r.py
+  - research/cores/v0.7.0/tools/measure.py
+  - research/cores/v0.7.0/tools/measure_report.py
+  - tests/unit/test_measure.py
+  - research/cores/v0.7.0/tools/build_ru_c7me.py
+  - research/cores/v0.7.0/tools/measure_r14.py
+  - tests/unit/test_measure_r14.py
+  - src/eta_tsopt/library/sources.py
+  - tools/backfill_sources.py
+  - tests/unit/test_sources.py
+  - tests/unit/test_computed_ts.py
+  - SOURCES.md
+  - docs/LICENSING.md
+  - src/eta_tsopt/library/data/sources.json
+  - src/eta_tsopt/library/snapshots.py
+  - research/priors/own/write_r15_entries.py
+  - .gitignore
+  - tests/data/heldout/ru/SOURCES.md
+  - tests/unit/snapshot_local.py
+  - tests/unit/test_snapshot_local.py
+  - research/cores/v0.7.0/tools/build_ru_chph.py
+  - research/cores/v0.7.0/tools/build_pt_arh.py
+  - research/cores/v0.7.0/tools/measure_r19.py
+  - tests/unit/test_measure_r19.py
+  - research/cores/v0.7.0/tools/build_ru_alkyl.py
+  - research/cores/v0.7.0/tools/measure_r21.py
+  - tests/unit/test_measure_r21.py
+  - research/cores/v0.7.0/tools/measure_r22.py
+  - tests/unit/test_measure_r22.py
+  - research/cores/v0.7.0/tools/measure_r23.py
+  - tests/unit/test_measure_r23.py
+  - research/cores/v0.7.0/tools/place_gate_fixtures.py
+  - tests/unit/test_gate_fixtures.py
+  - research/cores/v0.7.0/GATE2.md
+  - research/cores/v0.7.0/GATE2_READING.md
+  - research/cores/v0.7.0/GATE2_LIMITS.md
+  - research/cores/v0.7.0/DIAGNOSIS2.md
+  - research/cores/v0.7.0/tools/measure_r28.py
+  - tests/unit/test_measure_r28.py
+  - research/cores/v0.7.0/DIAGNOSIS3.md
+  - tests/unit/test_commercial_unsteered.py
+  - research/cores/v0.7.0/tools/build_core_table.py
+  - research/cores/v0.7.0/tools/make_core_template.py
+  - research/cores/v0.7.0/tools/panel_report.py
+  - src/eta_tsopt/traj.py
+  - research/cores/v0.7.0/tools/traj_pack.py
+  - tests/unit/test_traj.py
+  - tests/unit/test_traj_pack.py
+  - tests/unit/test_scan_initial_step.py
+  - research/cores/v0.7.0/tools/check_relax_guard.py
+  - tests/unit/test_relax_guard.py
+  - tests/unit/test_tier3_start.py
+  - tests/unit/test_band_zoom.py
+  - tests/unit/test_backfill_comparisons.py
+  - tests/unit/test_r43_tools.py
+  - research/cores/v0.7.0/tools/method_preview.py
+  - research/cores/v0.7.0/preview/records.json
+  - research/cores/v0.7.0/PREVIEW.md
+  - tests/unit/test_route_preview.py
+  - tests/unit/test_method_preview.py
+  - research/cores/v0.7.0/tools/release_report.py
+  - research/cores/v0.7.0/RELEASE.md
+  - CHANGELOG.md
   provenance:
-    last_slice: OPR.0.6.0.7
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T21:11:50+00:00'
-    reviewed_by: audit:OPR.0.6.0.7
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched
 - id: router
   dimension: Module
@@ -767,33 +936,37 @@ nodes:
   - tests/unit/test_cli_exits.py
   - tests/acceptance/test_ac1_core_xtb.py
   - tests/unit/test_core_match_rule.py
+  - tests/unit/test_cli_library.py
+  - tests/unit/test_router_wiring.py
+  - tests/unit/test_check_records.py
   description: >-
-    Universal TS router (eta_tsopt.router) and command line (eta_tsopt.cli, __main__),
-    slices OPR.0.6.0.2-6. universal.py: UniversalTSRouter (A5). The constructor validates
-    its settings and learned_staging_path (None, or a non-directory file outside the
-    package; then a path theory is ValueError); cores/priors default to the shipped
-    tables. route() raises ValueError on bad input before any calculator call, counts
-    calls via _CountingCalculator, picks the first eligible core by (fit_rmsd, template_id;
-    F1 set passed to match_core and projection, ADR-0052), then runs the cascade 1
-    (project_conserved_core, P-RFO on gate pass), 2:projected, 1.5 (seed_tier15, Subspace2NProber),
-    2:direct, 3 (GeodesicLanczosRFO), each at most once. Success: converged, IRC-verified
-    and, with R+P, _ends_match. Later TSOptError/ValueError become escalations; max_grad_calls
-    stops with a budget record. Returns TSResult with JSON-plain diagnostics. learned:
-    off without a staging path; else skipped:no_reactant_product|not_verified|reaction_mismatch|coordinates,
-    or one candidate per diff primitive via overlay.stage_candidates -> staged:<n>
-    or skipped:<status>. Writes only the staging file and its lock. cli.py: python
-    -m eta_tsopt route --guess [--reactant --product] [--active bond:i-j,...] --calc
-    xtb|leps --charge --mult [--irc-mode --no-irc --no-cores --no-stage --max-grad-calls]
-    --out (new or empty dir; writes only ts.xyz, result.json, learned_candidates.json;
-    one ROUTE line, ending ' match=<bool>' when irc_reaction_match is a bool); learned
-    review <candidates> [--learned]; learned merge <candidates> --into --accept ids|all.
-    Exit 0 when converged, (verified or --no-irc) and match is not False (ADR-0051),
-    else 1; 2 on a bad argument or file before any calculator call, incl. CalculatorUnavailableError
-    from the backend factory and a merge CANDIDATES that is not a file. Tests: test_router,
-    test_overlay, test_cli(_exits), test_learned_paths, test_core_match_rule, integration,
-    GFN2 AC1.
+    Universal TS router and CLI (cli.py, __main__), OPR.0.6.0.2-6, 0.7.0.2/.4/.6/.23/.25/.35/.39-.42/.47.
+    universal.py: UniversalTSRouter (A5); shipped cores/priors by default. route()
+    raises ValueError before any call on bad input, picks the first eligible core
+    by (fit_rmsd, template_id; ADR-0052), runs 1 (project_conserved_core, P-RFO on
+    gate pass), 2:projected, 1.5 (seed_tier15, Subspace2NProber), 2:direct, guess,
+    scan (R+P only; guess: P-RFO from the guess; scan: BracketedBisectionScanner along
+    the signed R->P bond change, then P-RFO; ROUTE_PRFO_MAX_HESSIAN_REFRESHES 33),
+    3 (GeodesicLanczosRFO), each at most once. Success: converged, IRC-verified and,
+    with R+P, _ends_match. max_grad_calls stops with a budget record. only_stage:
+    one eligible stage, else stage_not_eligible; max_grad_equiv: hard search budget
+    (Hessian 6N, check outside), BudgetExhaustedError -> budget_exhausted, partial
+    ts kept, diagnostics budget_equiv. Each _check appends to diagnostics['checks'].
+    Tier 3 start (R32 F4/F5): an always-attached _Candidates keeps accepted n_neg==1
+    frames of <stage>.prfo and 3.lanczos; a stage whose check fails mode_count/not_distinct/not_below_ts
+    loses all its candidates; Tier 3 starts at the least fmax (tie: earlier frame),
+    else x0; diagnostics['tier3_start'] (source_stage, step, fmax, counts, runner_up;
+    no geometry). learned: off without a staging path, else skipped:<why>|staged:<n>.
+    recorder (default None; result independent): stages get scoped(_Candidates|_Tee,
+    stage); the scanner gets the caller's recorder; _check writes <stage>.check_ts/.irc_*
+    paths; diagnostics['traj']. cli.py: route (--only-stage, --max-grad-equiv, --guess,
+    --reactant/--product, --active, --calc xtb|leps, --traj, --out ts.xyz/result.json/learned_candidates.json/traj;
+    ROUTE line); learned review|merge; library validate|inspect|sources; approve-motif|approve-template
+    (TJ). Exit 0 converged+verified (or --no-irc)+match not False, else 1; 2 on bad
+    input before any call.
   inputs:
-  - data_type: Molecule, InternalPrimitive, TSResult; TSOptError, CoordinateError
+  - data_type: Molecule, InternalPrimitive, TSResult; TSOptError, CoordinateError,
+      BudgetExhaustedError
     source_id: core_contract
   - data_type: Objective (on the counting proxy); LEPSCalculator (cli --calc leps)
     source_id: calculators_core
@@ -806,11 +979,16 @@ nodes:
   - data_type: GeodesicPRFOOptimizer, GeodesicLanczosRFO, IRCVerifier, IRCReport,
       kabsch_rmsd
     source_id: saddle_search
-  - data_type: Subspace2NProber, ProbeRun, DELTA_ANGULAR_RAD
+  - data_type: Subspace2NProber, ProbeRun, DELTA_ANGULAR_RAD, _mode_to_cartesian
     source_id: probe
+  - data_type: BracketedBisectionScanner, ScanResult (scan stage)
+    source_id: scanner
   - data_type: CoreTable, CoreTemplate3D, match_core, project_conserved_core, TIER1_GATE_EH_PER_ANG,
       CORE_FIT_RMSD_MAX_ANG, MotifTable, seed_tier15, diff_reactant_product, covalent_graph,
-      stage_candidates, review, merge_candidates, _has_path, _inside_package
+      stage_candidates, review, merge_candidates, _has_path, _inside_package, validate_library,
+      inspect_reaction_priors, approve_motif, approve_template, approved_lines, REVIEWERS,
+      Ledger, render_sources_md, commercial_report, load_motifs, TrajectoryRecorder,
+      scoped (traj.py)
     source_id: library
   - data_type: molecule, calculator, reactant, product, active_primitives, delta_e_rxn_eh,
       router settings, theory, learned_staging_path
@@ -826,9 +1004,24 @@ nodes:
   - data_type: learned priors table (learned_priors/1; learned review --learned, merge
       --into)
     external: learned_priors_json
+  - data_type: CLI arguments for python -m eta_tsopt library validate|inspect|sources
+      (--motifs, --cores, --categories; validate/sources --sources ledger; validate
+      --commercial, --list-approved; inspect --reactant, --product XYZ, --delta-e-eh,
+      --max-level)
+    external: cli_library_args
+  - data_type: CLI arguments for python -m eta_tsopt library approve-motif|approve-template
+      (TABLE, KEY/ID, --row, --commit, --reviewer, --in-checkout)
+    external: cli_signoff_args
+  - data_type: motif table file for route --priors (e.g. the local-only priors snapshot,
+      resolved by library.snapshots)
+    external: priors_snapshot
+  - data_type: 'source ledger JSON for library validate|sources --sources (default:
+      the shipped one)'
+    external: source_ledger_json
   outputs:
-  - data_type: TSResult (tier_used, method_used, irc_verified, call totals, wall time,
-      JSON-plain diagnostics)
+  - data_type: TSResult (tier_used incl. guess/scan, method_used, irc_verified, call
+      totals, wall time, JSON-plain diagnostics incl. guess/scan records, checks,
+      tier3_start)
     external: caller
   - data_type: staged learned candidates (caller-named file or <out>/learned_candidates.json,
       learned_candidates/1)
@@ -839,9 +1032,14 @@ nodes:
     external: ts_xyz
   - data_type: <out>/result.json (TSResult as sorted JSON-plain document)
     external: result_json
-  - data_type: stdout ROUTE line (tier, converged, irc, grad, hess, learned[, match])
-      or MERGED/REFUSED/SKIPPED/review lines; exit code 0/1/2
+  - data_type: 'stdout ROUTE line (tier, converged, irc, grad, hess, learned[, match])
+      or MERGED/REFUSED/SKIPPED/review lines or library VALIDATE/PRIOR/COMPARE/CORE
+      lines; exit code 0/1/2; library sources: SOURCES.md text; validate --commercial:
+      VALIDATE lines after drop_nc'
     external: cli_stdout
+  - data_type: the one table named, signed off by library approve-motif|approve-template
+      (TJ only)
+    external: signed_prior_table
   edges:
     depends_on:
     - library
@@ -852,12 +1050,13 @@ nodes:
     - calculators_core
     - core_contract
     - external_calculators
+    - scanner
     implements: []
     member_of:
     - eta_tsopt
   provenance:
-    last_slice: OPR.0.6.0.7
+    last_slice: OPR.0.7.0.51
   review:
-    reviewed_at: '2026-12-07T21:11:50+00:00'
-    reviewed_by: audit:OPR.0.6.0.7
+    reviewed_at: '2026-12-17T08:38:22+00:00'
+    reviewed_by: audit:OPR.0.7.0.51
     summary: reviewed; nothing patched

@@ -2,6 +2,7 @@
 
 from eta_tsopt.scan.bisection import (
     FMAX_SCAN,
+    MAX_RELAX_STEPS,
     BracketedBisectionScanner,
     CartesianSingleCoordScanner,
 )
@@ -24,6 +25,7 @@ from eta_tsopt.scan.ridge import RidgeScan, Stop, Trial
 __all__ = [
     "CUTOFF_K_ANG_DA",
     "FMAX_SCAN",
+    "MAX_RELAX_STEPS",
     "MASSES_SOURCE_ARGUMENT",
     "MASSES_SOURCE_RDKIT",
     "SCAN_STOP_REASONS",

@@ -1,0 +1,14 @@
+{
+ "band_converged": false,
+ "band_grad": 9002,
+ "band_wall_s": 1067.65,
+ "reason": "route_exit_1",
+ "relax_grad": 402,
+ "route_exit": 1,
+ "route_grad": 1290,
+ "route_hess": 0,
+ "route_wall_s": 1017.785,
+ "run_diff": "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru,H_s_cn1--forming:ring3--Ru_sd_cn6@Ru,H_s_cn1--forming:ring3--Ru_sd_cn6@Ru,C_sp3_cn4--breaking:ring3--Ru_sd_cn6@Ru,N_sp2_cn3--breaking:ring4--Ru_sd_cn6@Ru,C_sp3_cn4--breaking:ring3--H_s_cn1@Ru,C_sp3_cn4--Ru_sd_cn6--H_s_cn1@Ru,C_sp3_cn4--Ru_sd_cn6--N_sp2_cn3@Ru,C_sp3_cn4--Ru_sd_cn6--H_s_cn1@Ru,C_sp3_cn4--C_sp3_cn4--H_s_cn1@Ru,H_s_cn1--Ru_sd_cn6--N_sp2_cn3@Ru,H_s_cn1--Ru_sd_cn6--H_s_cn1@Ru,H_s_cn1--Ru_sd_cn6--N_sp2_cn3@Ru",
+ "tiers": "1.5,2:direct,3",
+ "verdict": "FAIL"
+}

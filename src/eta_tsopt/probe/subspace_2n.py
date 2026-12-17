@@ -43,7 +43,8 @@ from eta_tsopt.opt.minimize import GeodesicMinimizer, MinimizeResult
 from eta_tsopt.opt.objective import Objective, ObjectiveValue
 from eta_tsopt.opt.prfo import GeodesicPRFOOptimizer, _prfo_step
 from eta_tsopt.probe._slip import slip_atom_sets, slip_rmsd_between
-from eta_tsopt.scan import FMAX_SCAN, BracketedBisectionScanner, ScanResult
+from eta_tsopt.scan import FMAX_SCAN, MAX_RELAX_STEPS, BracketedBisectionScanner, ScanResult
+from eta_tsopt.traj import FrameBuffer, TrajectoryRecorder, next_index
 from eta_tsopt.types import InternalPrimitive, Molecule, TSResult
 
 Vector = NDArray[np.float64]
@@ -257,6 +258,7 @@ class _TaskSettings:
     mode: str
     fmax: float
     max_relax_steps: int
+    record: bool = False
 
 
 @dataclass(frozen=True)
@@ -268,6 +270,8 @@ class _TaskFailure:
     error: str
     n_grad_calls: int
     n_hess_calls: int
+    # The steps of a failed relaxation, when the probe records: (stream, x, scalars).
+    frames: tuple[tuple[str, Vector, dict[str, Any]], ...] = ()
 
 
 class _Stop(Exception):
@@ -313,10 +317,15 @@ def _relax(
     n_active: int,
     fmax: float,
     max_steps: int,
+    recorder: TrajectoryRecorder | None = None,
 ) -> MinimizeResult:
     """Minimise from ``x`` with the active primitives (rows 0 to N - 1) frozen."""
     minimizer = GeodesicMinimizer(
-        coords, fmax=fmax, max_steps=max_steps, frozen_primitive_indices=range(n_active)
+        coords,
+        fmax=fmax,
+        max_steps=max_steps,
+        frozen_primitive_indices=range(n_active),
+        recorder=recorder,
     )
     return minimizer.minimize(objective, x)
 
@@ -350,10 +359,17 @@ def _run_task(
     n = len(active)
     relaxed = settings.mode == "relaxed"
     gradient_max: float | None = None
+    # A task may run in another process: its failed relaxation's steps travel in the failure.
+    buffer = FrameBuffer() if settings.record else None
 
     def failure(stop_reason: str, error: str) -> _TaskFailure:
         return _TaskFailure(
-            settings.key, stop_reason, error, objective.n_grad_calls, objective.n_hess_calls
+            settings.key,
+            stop_reason,
+            error,
+            objective.n_grad_calls,
+            objective.n_hess_calls,
+            () if buffer is None else tuple(buffer.frames),
         )
 
     try:
@@ -361,7 +377,9 @@ def _run_task(
         coords.build(x0)
         x = coords.enforce(x0, range(n), target)
         if relaxed:
-            result = _relax(coords, objective, x, n, settings.fmax, settings.max_relax_steps)
+            result = _relax(
+                coords, objective, x, n, settings.fmax, settings.max_relax_steps, buffer
+            )
             if not result.converged:
                 return failure(*_relax_failure(result))
             x, gradient_max = result.x, result.gradient_max
@@ -436,10 +454,11 @@ class Subspace2NProber:
         max_workers: int | None = None,
         pre_relax: bool = True,
         fmax: float = FMAX_PROBE,
-        max_relax_steps: int = 200,
+        max_relax_steps: int = MAX_RELAX_STEPS,
         slip_rmsd: float = SLIP_RMSD_ANG,
         max_slip_halvings: int = MAX_SLIP_HALVINGS,
         negative_curvature_threshold: float = NEGATIVE_CURVATURE_THRESHOLD,
+        recorder: TrajectoryRecorder | None = None,
     ) -> None:
         """Set the probe's settings.
 
@@ -452,11 +471,15 @@ class Subspace2NProber:
                 it.
             pre_relax: In relaxed mode, relax ``x0`` with the active primitives frozen first.
             fmax: Relaxation threshold, Hartree/Angstrom.
-            max_relax_steps: Step cap of each relaxation.
+            max_relax_steps: Step cap of each relaxation; default ``MAX_RELAX_STEPS`` (500).
             slip_rmsd: Spectator RMSD that counts as a rotamer slip, Angstrom.
             max_slip_halvings: Retries of a slipped pair.
             negative_curvature_threshold: How far below zero an eigenvalue must be to count as
                 negative, Hartree/Angstrom^2.
+            recorder: Receives every failed relaxation (stream ``relax``: the pre-relaxation and
+                the stencil tasks', in task order, whichever executor ran them) and the P-RFO that
+                ``run`` starts (stream ``prfo``), and goes on to the scanner ``run`` builds.
+                ``None`` records nothing, and no result depends on it.
 
         Raises:
             ValueError: If an argument is not allowed.
@@ -499,6 +522,7 @@ class Subspace2NProber:
         self._slip_rmsd = float(slip_rmsd)
         self._max_slip_halvings = int(max_slip_halvings)
         self._threshold = float(threshold)
+        self._recorder = recorder
 
     def probe(
         self,
@@ -568,7 +592,9 @@ class Subspace2NProber:
             start = Objective(calculator, template)
             try:
                 if self._mode == "relaxed" and self._pre_relax:
-                    result = _relax(coords, start, x, n, self._fmax, self._max_relax_steps)
+                    result = _relax(
+                        coords, start, x, n, self._fmax, self._max_relax_steps, self._recorder
+                    )
                     if not result.converged:
                         raise _Stop(*_relax_failure(result), "x0")
                     x, pre_relaxed = np.array(result.x), True
@@ -601,6 +627,7 @@ class Subspace2NProber:
                             # noise does not grow.
                             fmax=self._fmax * (final_deltas[i] / deltas[i]),
                             max_relax_steps=self._max_relax_steps,
+                            record=self._recorder is not None,
                         ),
                     )
                     for i in pending
@@ -615,6 +642,7 @@ class Subspace2NProber:
                         points[outcome.index, outcome.sign] = outcome.coords
                     else:
                         failures.append(outcome)
+                        self._write_failed_relax(outcome)
                 if failures:
                     first = failures[0]
                     raise _Stop(first.stop_reason, first.error, first.key)
@@ -774,13 +802,15 @@ class Subspace2NProber:
 
         if probe.decision == "prfo_jump":
             return self._case_a(objective, probe, symbols, active, extra)
-        scan_scanner = BracketedBisectionScanner() if scanner is None else scanner
+        scan_scanner = (
+            BracketedBisectionScanner(recorder=self._recorder) if scanner is None else scanner
+        )
         return self._case_b(
             objective, probe, symbols, active, extra, product_active_values, masses, scan_scanner
         )
 
-    @staticmethod
     def _search(
+        self,
         objective: Objective,
         symbols: tuple[str, ...],
         active: tuple[InternalPrimitive, ...],
@@ -792,7 +822,7 @@ class Subspace2NProber:
         optimizer = GeodesicPRFOOptimizer(
             GeodesicInternals(symbols),
             initial_mode=_mode_to_cartesian(symbols, active, start, mode),
-            **prfo_kwargs,
+            **{"recorder": self._recorder, **prfo_kwargs},
         )
         calculator: Any = objective.calculator
         return optimizer.optimize(Objective(calculator, objective.template), start)
@@ -963,6 +993,15 @@ class Subspace2NProber:
                     target[i] = np.pi - np.mod(np.pi - target[i], 2.0 * np.pi)
                 targets[i, sign] = target
         return targets
+
+    def _write_failed_relax(self, failure: _TaskFailure) -> None:
+        """Write the steps a failed task carried back, as the next relaxation of the stream."""
+        recorder = self._recorder
+        if recorder is None or not failure.frames:
+            return
+        relax = next_index(recorder, "relax", "relax")
+        for stream, x, scalars in failure.frames:
+            recorder.frame(stream, x, **{**scalars, "relax": relax})
 
     def _run_round(self, jobs: Sequence[tuple[Any, ...]]) -> list[ProbeTask | _TaskFailure]:
         """Run one round of tasks and return their outcomes in task order.

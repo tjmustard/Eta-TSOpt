@@ -50,6 +50,7 @@ from eta_tsopt.library.projection import (
 )
 from eta_tsopt.library.schema import (
     LOOKUP_LEVELS,
+    MIN_SHIPPED_COMPUTED_SAMPLES,
     MIN_SHIPPED_MINED_SAMPLES,
     PROVENANCE_SCHEMES,
     TABLE_SCHEMA,
@@ -69,8 +70,36 @@ from eta_tsopt.library.seed import (
     Tier15Seed,
     seed_tier15,
 )
+from eta_tsopt.library.tools import (
+    CORE_ATOM_MIN_SEP_ANG,
+    HANDOFF_TARGETS,
+    REVIEWERS,
+    SCHEME_FLOORS,
+    Finding,
+    LibraryReport,
+    PriorReport,
+    SignOffOutcome,
+    approve_motif,
+    approve_template,
+    drop_nc,
+    inspect_reaction_priors,
+    validate_library,
+)
 
 __all__ = [
+    "CORE_ATOM_MIN_SEP_ANG",
+    "HANDOFF_TARGETS",
+    "SCHEME_FLOORS",
+    "Finding",
+    "LibraryReport",
+    "PriorReport",
+    "REVIEWERS",
+    "SignOffOutcome",
+    "approve_motif",
+    "approve_template",
+    "drop_nc",
+    "inspect_reaction_priors",
+    "validate_library",
     "CANDIDATES_SCHEMA",
     "LEARNED_SCHEMA",
     "MAX_CANDIDATES",
@@ -103,6 +132,7 @@ __all__ = [
     "LOOKUP_LEVELS",
     "MIN_DE_SPREAD_EH",
     "MIN_NONBONDED_ANG",
+    "MIN_SHIPPED_COMPUTED_SAMPLES",
     "MIN_SHIPPED_MINED_SAMPLES",
     "MIN_SLOPE_SAMPLES",
     "PROVENANCE_SCHEMES",

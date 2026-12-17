@@ -27,6 +27,7 @@ from eta_tsopt.opt.minimize import (
     rfo_min_step,
 )
 from eta_tsopt.opt.objective import Objective
+from eta_tsopt.traj import TrajectoryRecorder, gradient_norms
 from eta_tsopt.types import TSResult
 
 Vector = NDArray[np.float64]
@@ -92,6 +93,7 @@ class GeodesicPRFOOptimizer:
         max_steps: int = 100,
         max_hessian_refreshes: int = 3,
         initial_mode: ArrayLike | None = None,
+        recorder: TrajectoryRecorder | None = None,
     ) -> None:
         """Set the coordinates and the stopping and step settings.
 
@@ -104,6 +106,8 @@ class GeodesicPRFOOptimizer:
             max_hessian_refreshes: Cap on exact Hessians after the first.
             initial_mode: Cartesian ``(3N,)`` direction; the first followed mode is the one with
                 the largest overlap with it. By default the lowest mode is followed.
+            recorder: Receives one frame per step on the stream ``prfo``, from values the step
+                already holds; ``None`` (the default) records nothing. It never changes a result.
 
         Raises:
             ValueError: If ``trust_radius`` is out of range, or ``initial_mode`` is not a finite
@@ -124,6 +128,35 @@ class GeodesicPRFOOptimizer:
         self._max_steps = max_steps
         self._max_refreshes = max_hessian_refreshes
         self._initial_mode = mode
+        self._recorder = recorder
+
+    def _frame(
+        self,
+        x: Vector,
+        gradient: Vector,
+        energy: float,
+        step: int,
+        followed_eig: float | None,
+        n_neg: int | None,
+        accepted: bool,
+        trust: float,
+    ) -> None:
+        """Record the point ``x`` the search decided at, from values already computed."""
+        if self._recorder is None:
+            return
+        gnorm, fmax = gradient_norms(gradient)
+        self._recorder.frame(
+            "prfo",
+            x,
+            step=step,
+            energy_eh=float(energy),
+            gnorm_eh_per_ang=gnorm,
+            fmax_eh_per_ang=fmax,
+            followed_eig=followed_eig,
+            n_neg=n_neg,
+            accepted=accepted,
+            trust_ang=float(trust),
+        )
 
     def optimize(self, objective: Objective, x0: ArrayLike) -> TSResult:
         """Search for a first-order saddle point of ``objective`` from ``x0``.
@@ -205,6 +238,7 @@ class GeodesicPRFOOptimizer:
                     rejected = origin is not None and origin[5] == 1 and n_negative != 1
                     if rejected:
                         assert origin is not None
+                        self._frame(x, gradient, energy, n_steps, None, n_negative, False, radius)
                         x, energy, gradient, previous, length = origin[:5]
                         good_x, good_energy = x, energy
                         n_rejected += 1
@@ -214,6 +248,12 @@ class GeodesicPRFOOptimizer:
                             break
                     if n_refreshes >= self._max_refreshes:
                         stop_reason = "max_hessian_refreshes"
+                        if not rejected:
+                            # The point returned is x itself; a rejection returns the origin,
+                            # which was framed when the search stepped from it.
+                            self._frame(
+                                x, gradient, energy, n_steps, None, n_negative, True, radius
+                            )
                         break
                     value = objective.at(x, hessian=True)
                     energy, gradient = value.energy_eh, value.gradient_eh_per_ang
@@ -237,6 +277,9 @@ class GeodesicPRFOOptimizer:
                     overlaps.append(float(projections[followed]))
                 before, previous = previous, images[:, followed]
                 followed_values.append(float(values[followed]))
+                self._frame(
+                    x, gradient, energy, n_steps, float(values[followed]), n_negative, True, radius
+                )
 
                 step = _prfo_step(values, vectors, g_r, followed)
                 length = float(np.linalg.norm(to_cartesian @ step))
@@ -261,6 +304,9 @@ class GeodesicPRFOOptimizer:
                 origin = (x, energy, gradient, before, length, n_negative)
                 hessian = bofill_update(hessian, x_new - x, new.gradient_eh_per_ang - gradient)
                 x, energy, gradient = x_new, new.energy_eh, new.gradient_eh_per_ang
+            if stop_reason in ("converged", "max_steps"):
+                # The point the search ended at has no step of its own.
+                self._frame(x, gradient, energy, n_steps, None, None, True, radius)
         except CalculatorError as exc:
             stop_reason, error = "calculator_error", str(exc)
         except CoordinateError as exc:

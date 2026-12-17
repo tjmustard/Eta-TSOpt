@@ -1,0 +1,260 @@
+{
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "1",
+  "--rxn",
+  "pd_oa_arcl"
+ ],
+ "counts": {
+  "fd_gradient_runs": 504,
+  "grad_calls": 11,
+  "hess_calls": 4
+ },
+ "declared_reaction_match": null,
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/pd_oa_arcl/H/band/guess.xyz": "3f7f1ae9d351335d5edf8ab999188b6cca26159ab39196e697211458753650b8",
+  "tests/data/metal/pd_oa_arcl/H/fixture.json": "91844c92dead2b04c0137db760688f02a3e1c135e838e555ae66738c8e07c791",
+  "tests/data/metal/pd_oa_arcl/H/p_run.xyz": "6b5b4e5eedc5e54374454517b4c10dd332cf744d8d563b928feeb8f0c41098f5",
+  "tests/data/metal/pd_oa_arcl/H/r_run.xyz": "8e731848c9ff0c34c2a8b06fd12f7869b3c7c4d732cce62dd3444463c072f2ab"
+ },
+ "irc": null,
+ "irc_reaction_match": null,
+ "item": 1,
+ "outcome": "not_verified:not_converged",
+ "prfo": {
+  "converged": false,
+  "energy_ha": -32.61635862102,
+  "error": null,
+  "followed_eigenvalue": [
+   -0.014068923509693236,
+   -0.014169109720405285,
+   -0.011956678849765243,
+   -0.011938280916320626,
+   -0.012306110842500363,
+   -0.01300768162247359,
+   -0.01298121851191899,
+   -0.013730279250215638,
+   -0.012543672604223958,
+   -0.01253865199034975,
+   -0.013349520084839351
+  ],
+  "n_hessian_refreshes": 3,
+  "n_negative_eigenvalues": [
+   3,
+   3,
+   3,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "n_steps": 11,
+  "stop_reason": "max_hessian_refreshes",
+  "trust_radius_final": 0.15
+ },
+ "rxn": "pd_oa_arcl",
+ "settings": {
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicPRFOOptimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "initial_mode": {
+    "source": "default",
+    "value": null,
+    "why": "follows the lowest mode; find_ts_b1 passes the band's tangent, which Phase G did not record"
+   },
+   "max_hessian_refreshes": {
+    "source": "default",
+    "value": 3,
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 100,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRC.GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRCVerifier": {
+   "displacement": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   },
+   "distinct_tol": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "eig_cutoff": {
+    "source": "default",
+    "value": -0.001,
+    "why": null
+   },
+   "imag_cutoff_cm1": {
+    "source": "default",
+    "value": -50.0,
+    "why": null
+   },
+   "masses": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "minimizer_factory": {
+    "source": "required",
+    "value": "<returns IRC.GeodesicMinimizer>",
+    "why": null
+   },
+   "mode": {
+    "source": "required",
+    "value": "frequencies",
+    "why": null
+   },
+   "rigid_modes": {
+    "source": "default",
+    "value": "auto",
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "status": "finished",
+ "stop_reason": "max_hessian_refreshes",
+ "wall_s": 14.447,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

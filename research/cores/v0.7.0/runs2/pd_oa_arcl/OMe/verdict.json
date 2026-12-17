@@ -1,0 +1,16 @@
+{
+ "band_converged": true,
+ "band_grad": 803,
+ "band_wall_s": 83.01,
+ "checks": "guess:not_converged,scan:reaction_mismatch,3:not_converged",
+ "reason": "route_exit_1",
+ "relax_grad": 152,
+ "route_exit": 1,
+ "route_grad": 3530,
+ "route_hess": 44,
+ "route_wall_s": 1515.244,
+ "run_diff": "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Pd,C_sp3_cn4--breaking:ring3--Pd_sd_cn5@Pd",
+ "soft_mode_max_overlap": null,
+ "tiers": "1.5,2:direct,guess,scan,3",
+ "verdict": "FAIL"
+}

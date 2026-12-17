@@ -1,0 +1,16 @@
+{
+ "band_converged": null,
+ "band_grad": 0,
+ "band_wall_s": 60.085,
+ "checks": "none",
+ "reason": "band:relax_graph_changed",
+ "relax_grad": 186,
+ "route_exit": null,
+ "route_grad": null,
+ "route_hess": null,
+ "route_wall_s": 0.0,
+ "run_diff": "none",
+ "soft_mode_max_overlap": null,
+ "tiers": "none",
+ "verdict": "FAIL"
+}

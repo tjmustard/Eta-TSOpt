@@ -1,0 +1,18 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  12,
+  13
+ ],
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/make_metal_fixtures.py --rxn ru_22_form --sub CF3 --out tests/data/metal",
+ "eta2_atoms": [
+  1,
+  0
+ ],
+ "multiplicity": 1,
+ "multiplicity_reason": "eta case.yaml: neutral singlet",
+ "rxn": "ru_22_form",
+ "sub": "CF3"
+}

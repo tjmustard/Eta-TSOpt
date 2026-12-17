@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 import pytest
 from numpy.typing import NDArray
+from snapshot_local import SNAPSHOT_ROOT, require_bytes
 from v060_guards import guard_home  # noqa: F401
 
 from eta_tsopt.coords.constants import COVALENT_FACTOR, COVALENT_RADII_ANG
@@ -20,6 +21,7 @@ from eta_tsopt.library import CoreTable, match_core
 from eta_tsopt.library.cores import CoreTemplate3D
 from eta_tsopt.library.matcher import diff_reactant_product
 from eta_tsopt.library.projection import CORE_FIT_RMSD_MAX_ANG
+from eta_tsopt.library.snapshots import ENV, snapshot_file
 
 pytestmark = pytest.mark.usefixtures("no_network", "guard_home")
 
@@ -69,6 +71,38 @@ def _eligibility(
     return match, None if mapped == required else "active_mismatch"
 
 
+def _settled(
+    symbols: list[str],
+    x_r: Coords,
+    x_p: Coords,
+    template: CoreTemplate3D,
+    atom_map: list[int],
+    match: Any,
+) -> list[int]:
+    """Return ``settle`` from the record's map; assert it is the same from the matcher's pick."""
+    path = ROOT / "research/cores/v0.7.0/tools/make_core_template.py"
+    scope: dict[str, Any] = {"__file__": str(path), "__name__": "make_core_template"}
+    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), scope)  # no bytecode
+    diff = diff_reactant_product(symbols, x_r, x_p)
+    required = {tuple(sorted(e)) for e in (*diff.forming, *diff.breaking)}
+    where = {atom: j for j, atom in enumerate(atom_map)}
+
+    def step(order: Any) -> tuple[bool, list[int], float]:
+        assert sorted(order) == sorted(atom_map)
+        moved = template.model_copy(
+            update={
+                "core_symbols": [template.core_symbols[where[a]] for a in order],
+                "core_coords": [template.core_coords[where[a]] for a in order],
+            }
+        )
+        found = match_core(symbols, x_r, moved, required_bonds=required)
+        return bool(found.matched), [int(k) for k in found.atom_map], float(found.fit_rmsd)
+
+    first = scope["settle"](atom_map, step)
+    assert scope["settle"]([int(k) for k in match.atom_map], step) == first
+    return list(first)
+
+
 def test_shipped_cores_table(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -81,6 +115,8 @@ def test_shipped_cores_table(
         schemes = [r["scheme"] for r in template.records()]
         assert schemes.count("computed") == 1 and "synthetic" not in schemes
         assert template.approved is False
+    require_bytes()
+    monkeypatch.setenv(ENV, str(SNAPSHOT_ROOT))
     monkeypatch.chdir(ROOT)
     assert check_cores.main(["check", "--table", str(TABLE)]) == 0
     print(capsys.readouterr().out)
@@ -97,7 +133,11 @@ def test_shipped_cores_match_own_reactant() -> None:
             f"CORE {template.template_id} n_matches={match.n_matches} "
             f"fit_rmsd={match.fit_rmsd:.6f} eligible={reason is None} reason={reason}"
         )
-        assert list(match.atom_map) == record["atom_map"]
+        # R45: the record's map is what slice 49's ``settle`` returns, from either start, with the
+        # matcher on the shipped template (re-indexed to each order) as the step.
+        assert (
+            _settled(symbols, x_r, x_p, template, record["atom_map"], match) == record["atom_map"]
+        )
 
 
 @pytest.mark.parametrize("state", ["reactant", "product"])
@@ -155,6 +195,13 @@ def toy(
     """Make a run directory, derive its entry and write ``table.json`` (relative to the cwd)."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(check_cores, "_xtb_version", lambda: "0.0.0")
+    priors = (TABLE.parent / "motif_priors.json").read_bytes()
+    sha = hashlib.sha256(priors).hexdigest()
+    snapshot = check_cores.snapshot_path(sha)  # the logical name, which the record keeps
+    monkeypatch.setenv(ENV, str(tmp_path / "heldout"))
+    local = snapshot_file(sha)
+    local.parent.mkdir(parents=True)
+    local.write_bytes(priors)
     ARTIFACTS.mkdir(parents=True)
     rows = [f"C {x} {y} {z}" for x, y, z in TS]
     (ARTIFACTS / "ts.xyz").write_text("\n".join(["3", "toy", *rows]) + "\n")
@@ -176,7 +223,16 @@ def toy(
         "core_symbols": ["C", "C", "C"],
         "atom_map": [0, 1, 2],
         "active_primitives": [{"kind": "bond", "atoms": [0, 2], "weight": 1.0}],
-        "command": ["python", "-m", "eta_tsopt", "route", "--out", ARTIFACTS.as_posix()],
+        "command": [
+            "python",
+            "-m",
+            "eta_tsopt",
+            "route",
+            "--priors",
+            snapshot.as_posix(),
+            "--out",
+            ARTIFACTS.as_posix(),
+        ],
         "inputs": {role: "in.xyz" for role in ("guess", "reactant", "product")},
     }
     (ARTIFACTS / "template.json").write_text(json.dumps(spec))
@@ -300,5 +356,5 @@ def test_rerun_stale_priors(toy: dict[str, Any], capsys: pytest.CaptureFixture[s
     _dump_table(toy)
     assert check_cores.main(["rerun", "--table", "table.json", "--work", "work"]) == 1
     out = capsys.readouterr().out
-    assert "RERUN toy_v1 priors=stale" in out and "FAIL:stale_priors" in out
+    assert "RERUN toy_v1 priors=missing" in out and "FAIL:no_snapshot" in out
     assert not Path("work/toy_v1").exists()

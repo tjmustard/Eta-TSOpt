@@ -1,0 +1,391 @@
+{
+ "checks": {
+  "diff_exact": false,
+  "n29_h40_p": true,
+  "n29_h40_r": false
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r19.py",
+  "--item",
+  "ph"
+ ],
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 367,
+  "hess_calls": 0
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/measure-r19/ru-chph/fixture/fixture.json": "022bb772a4fe6e947f63b4ee976b047fa0577f3ef82780628106368516916bd7",
+  "research/cores/v0.7.0/measure-r19/ru-chph/fixture/p_run.xyz": "18f8b8fea14efbc5fba1d6f5954b868aeee0148e7410588aa12a09a032fffd6d",
+  "research/cores/v0.7.0/measure-r19/ru-chph/fixture/r_run.xyz": "c3dbd1b1193113e39048ff45dbb9459301a99f1dffea1a73bfd3bcc1352dfaca"
+ },
+ "item": "ph",
+ "orientation": {
+  "axis": [
+   6,
+   7
+  ],
+  "dihedral": [
+   0,
+   6,
+   7,
+   8
+  ],
+  "ring_plane": "carbene plane (Ru6, C7, C8)",
+  "rotated": [
+   8,
+   9
+  ],
+  "signed_volume": {
+   "p_run": -3.558668,
+   "r_key": -15.290156,
+   "r_run": -4.897851
+  },
+  "start_deg": {
+   "r_key": -180.0,
+   "r_run": -180.0
+  },
+  "target_deg": 90.0
+ },
+ "outcome": "FAIL:proton_moved_r+diff",
+ "phenyl_h40_min_ang": {
+  "p": {
+   "relaxed": 2.5138101723029664,
+   "start": 2.8431669670052027
+  },
+  "r": {
+   "relaxed": 3.541495812808166,
+   "start": 5.147329375335169
+  }
+ },
+ "relax": {
+  "p": {
+   "converged": true,
+   "energy_eh": -86.51156270252,
+   "error": null,
+   "gradient_max": 0.0006162825194631537,
+   "graph_changes": {
+    "gained": [
+     [
+      6,
+      8
+     ],
+     [
+      6,
+      52
+     ]
+    ],
+    "lost": []
+   },
+   "n_rejected": 0,
+   "n_steps": 165,
+   "relaxed": {
+    "c0_c7": 1.51623075208645,
+    "c7_c8": 1.463497059386544,
+    "c7_h40": 3.9245809003966516,
+    "h40_nearest_heavy": {
+     "ang": 1.021600191423822,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.021600191423822,
+    "ru6_c0": 2.76271993465525,
+    "ru6_c1": 2.109217082214402,
+    "ru6_h40": 2.4135572082422843
+   },
+   "start": {
+    "c0_c7": 1.500000003068452,
+    "c7_c8": 1.4999999973373235,
+    "c7_h40": 2.9818518139392203,
+    "h40_nearest_heavy": {
+     "ang": 1.0146882897244258,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.0146882897244258,
+    "ru6_c0": 2.7833431,
+    "ru6_c1": 1.9999999962255715,
+    "ru6_h40": 2.5315487855696555
+   },
+   "stop_reason": "converged",
+   "trust_radius_final": 0.15,
+   "trust_radius_initial": 0.15
+  },
+  "r": {
+   "converged": false,
+   "energy_eh": -86.53345735019,
+   "error": null,
+   "gradient_max": 0.004276160701885697,
+   "graph_changes": {
+    "gained": [
+     [
+      6,
+      29
+     ],
+     [
+      6,
+      40
+     ]
+    ],
+    "lost": [
+     [
+      29,
+      40
+     ]
+    ]
+   },
+   "n_rejected": 0,
+   "n_steps": 200,
+   "relaxed": {
+    "c0_c7": 3.2888770133959224,
+    "c7_c8": 1.4470304053171907,
+    "c7_h40": 2.3767387549996766,
+    "h40_nearest_heavy": {
+     "ang": 1.5440247705703392,
+     "atom": 6,
+     "element": "Ru"
+    },
+    "n29_h40": 2.5890492881079865,
+    "ru6_c0": 2.2148509928395255,
+    "ru6_c1": 2.232881775275677,
+    "ru6_h40": 1.5440247705703392
+   },
+   "start": {
+    "c0_c7": 2.3083382285720693,
+    "c7_c8": 1.4999999951026117,
+    "c7_h40": 3.973559556322383,
+    "h40_nearest_heavy": {
+     "ang": 1.0146882960467702,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.0146882960467702,
+    "ru6_c0": 1.999999990732868,
+    "ru6_c1": 1.9999999935320396,
+    "ru6_h40": 2.5315487879823615
+   },
+   "stop_reason": "max_steps",
+   "trust_radius_final": 0.15,
+   "trust_radius_initial": 0.15
+  }
+ },
+ "relaxed_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     7
+    ],
+    "key": "C_sp2_cn3--forming:ring3--C_sp3_cn4@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     6,
+     8
+    ],
+    "key": "C_sp2_cn3--forming:ring3--Ru_sd_cn7@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     6,
+     52
+    ],
+    "key": "C_sp2_cn3--forming:ring3--Ru_sd_cn7@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     29,
+     40
+    ],
+    "key": "H_s_cn1--forming:ring3--N_sp2_cn3@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     6
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Ru_sd_cn7@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     29
+    ],
+    "key": "N_sp2_cn3--breaking:ring3--Ru_sd_cn7@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     40
+    ],
+    "key": "H_s_cn1--breaking:ring3--Ru_sd_cn7@Ru"
+   }
+  ],
+  "keys": [
+   "C_sp2_cn3--Ru_sd_cn7--C_sp3_cn4@Ru",
+   "C_sp2_cn3--Ru_sd_cn7--C_sp3_cn4@Ru",
+   "C_sp2_cn3--Ru_sd_cn7--H_s_cn1@Ru",
+   "C_sp2_cn3--Ru_sd_cn7--H_s_cn1@Ru",
+   "C_sp2_cn3--Ru_sd_cn7--N_sp2_cn3@Ru",
+   "C_sp2_cn3--Ru_sd_cn7--N_sp2_cn3@Ru",
+   "C_sp2_cn3--forming:ring3--C_sp3_cn4@Ru",
+   "C_sp2_cn3--forming:ring3--Ru_sd_cn7@Ru",
+   "C_sp2_cn3--forming:ring3--Ru_sd_cn7@Ru",
+   "C_sp3_cn4--Ru_sd_cn7--H_s_cn1@Ru",
+   "C_sp3_cn4--Ru_sd_cn7--N_sp2_cn3@Ru",
+   "C_sp3_cn4--breaking:ring3--Ru_sd_cn7@Ru",
+   "H_s_cn1--breaking:ring3--Ru_sd_cn7@Ru",
+   "H_s_cn1--forming:ring3--N_sp2_cn3@Ru",
+   "N_sp2_cn3--breaking:ring3--Ru_sd_cn7@Ru"
+  ]
+ },
+ "rxn": "ru_22_form_chph",
+ "settings": {
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "stages": {
+  "relax_p": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 166,
+   "hess_calls": 0,
+   "stage_wall_s": 436.845,
+   "stop_reason": "converged"
+  },
+  "relax_r": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 201,
+   "hess_calls": 0,
+   "stage_wall_s": 492.899,
+   "stop_reason": "max_steps"
+  }
+ },
+ "status": "finished",
+ "stop_reason": "max_steps/converged",
+ "verdict": "FAIL:proton_moved_r+diff",
+ "wall_s": 929.754,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

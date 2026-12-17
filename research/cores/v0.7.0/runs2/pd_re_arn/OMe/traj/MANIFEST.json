@@ -1,0 +1,38 @@
+[
+ {
+  "bytes": 11017,
+  "frames": 11,
+  "path": "band/band/L0/band_final.xyz.gz",
+  "sha256": "18f9a63abb00483da0527b1ded3a5becc79b234824c00626da6bebf3104816c6"
+ },
+ {
+  "bytes": 336419,
+  "frames": 371,
+  "path": "band/band/L0/peak_per_iter.xyz.gz",
+  "sha256": "50c336c3e8649c25ce4d431aa94eef0118546189294f7fc14cc32346a545d2d3"
+ },
+ {
+  "bytes": 1085,
+  "frames": 1,
+  "path": "route/traj/2_direct.check_ts.xyz.gz",
+  "sha256": "94a62a2a2fdb9dc2f1bccdf7960e7b30d3037e0942e7967a3107393a45eea745"
+ },
+ {
+  "bytes": 1082,
+  "frames": 1,
+  "path": "route/traj/2_direct.irc_backward.xyz.gz",
+  "sha256": "a0d29bfda57f5ca0e35fd5f8284b2717358c8b15356560a7f12abc92ad04a726"
+ },
+ {
+  "bytes": 1090,
+  "frames": 1,
+  "path": "route/traj/2_direct.irc_forward.xyz.gz",
+  "sha256": "630bec0f054cbf23baae4b46627cb81aa3083aa11cb7803ad05bd241ea997ee7"
+ },
+ {
+  "bytes": 6378,
+  "frames": 7,
+  "path": "route/traj/2_direct.prfo.xyz.gz",
+  "sha256": "00d0cfe4142c60dc289945a2b2afce8c7a66c416b54bd95c0b00ae84bd7829d7"
+ }
+]

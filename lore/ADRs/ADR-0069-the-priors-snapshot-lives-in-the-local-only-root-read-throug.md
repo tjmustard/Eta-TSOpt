@@ -1,0 +1,5 @@
+**Decision:** The pre-v0.7.0 priors snapshot (`688ac00e…a2ad.json`) leaves the repository. Its bytes live local-only at `<root>/priors/<sha256>.json`, under the Ru held-outs' root (`ETA_TSOPT_HELDOUT_DIR`, default `~/.hacf/ts-hacf/heldout`). Every reader resolves it through one sha256-checked resolver, `eta_tsopt.library.snapshots`. Records keep `research/priors/snapshots/<sha256>.json` as a logical name, so no shipped table or audited run record changes. Absent: unit tests skip, release tools FAIL. The mission push guard (§5.16 step 7) gains the snapshot path.
+
+**Why:** TJ, "C: move out of repo" (advisor row qitem-20261209220440-3ce3f1ac). The lead ruled out any local history rewrite (stage row qitem-20261209220541-19bbbb0d). One root keeps one rule, and the logical name keeps the audited records valid. The bytes are already on the published origin/main as the v0.6 motif_priors.json (blob f31819a), so the blob guard is scoped to origin/main..<ref> and the path guard carries the weight.
+
+**Amends:** ADR-0061 (core reruns read a committed priors snapshot named by sha): the snapshot is named by sha but no longer committed.

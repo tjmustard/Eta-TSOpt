@@ -240,7 +240,15 @@ def test_shipped_table_cores_and_gaps() -> None:
         assert gaps[name] == "v0.7.0 (TJ Q2-A)"
     cores = {"diels_alder_c6_4plus2_v1", "pd0_pph3x2_arcl_oa_v1"}
     assert not set(templates) & set(gaps)
-    assert set(templates) | set(gaps) == cores | set(later)
+    named = cores | set(later)
+    assert named <= set(templates) | set(gaps)  # each of the four named ids: a template or a gap
+    # Every other id is a template_id of slice 12's table (mission 5.10), read from the tool's
+    # ``TYPES`` and never typed here.
+    path = Path(__file__).resolve().parents[2] / "research/cores/v0.7.0/tools/make_core_template.py"
+    scope: dict[str, Any] = {"__file__": str(path), "__name__": "make_core_template"}
+    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), scope)  # no bytecode
+    types = {row[2] for row in scope["TYPES"]}
+    assert (set(templates) | set(gaps)) - named <= types
     for template in templates.values():
         assert any(r["scheme"] == "computed" for r in template.records())
     for name in cores & set(gaps):

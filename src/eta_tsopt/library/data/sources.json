@@ -1,0 +1,109 @@
+{
+ "schema": "eta_tsopt.sources/1",
+ "sources": [
+  {
+   "cap": null,
+   "citation": "Mart\u00ednez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda\u2013Grubbs-like Complex Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. J. Phys. Chem. A 2022, 126, 720-732.",
+   "doi": "10.1021/acs.jpca.1c09336",
+   "licence": "none-stated",
+   "licence_read": {
+    "capture_sha256": "fdcf936a99bc2cde26cd988c25dc2e0afad3e48eaecc1757bba13b1184f10890",
+    "date": "2026-12-05",
+    "row": "qitem-20261207230515-d3794274",
+    "where": "eta-rxncat's case file tests/e2e/data/cases/ru-metathesis-martinez2022/case.yaml, licence block (article CC BY 4.0; supporting information none stated), eta commit 61b4a7e"
+   },
+   "nc": false,
+   "nd": false,
+   "paper_doi": null,
+   "role": "heldout_local",
+   "sa": false,
+   "taken": 0,
+   "total": null,
+   "total_note": "a paper: single cited values"
+  },
+  {
+   "cap": {
+    "basis": "TJ confirmed 2 (\"A: confirm 2 (Rec)\"); first set under D3-C \"A + redo Kubelka\" (qitem-20261209164642-2cccc6d3): the two values named in the gap analysis section 4",
+    "n": 2,
+    "row": "qitem-20261209220440-3ce3f1ac"
+   },
+   "citation": "Kubelka, Jan; Bickelhaupt, F. Matthias. Activation Strain Analysis of SN2 Reactions at C, N, O, and F Centers. J Phys Chem A 2017, 121 (4), 885\u2013891.",
+   "doi": "10.1021/acs.jpca.6b12240",
+   "licence": "LicenseRef-ACS-AuthorChoice-CC-BY-NC-ND",
+   "licence_read": {
+    "capture_sha256": "42fc1215a22adf29d58c7d7ffb13aee9a8b519f91193db27543b70a1ad4aa3ad",
+    "date": "2026-12-06",
+    "row": "qitem-20261206221153-ab4a879c",
+    "where": "capture kubelka2017_PMC5330660.xml, license element (ACS AuthorChoice: Creative Commons Non-Commercial No Derivative Works (CC-BY-NC-ND), no version stated)"
+   },
+   "nc": true,
+   "nd": true,
+   "paper_doi": null,
+   "role": "library",
+   "sa": false,
+   "taken": 2,
+   "total": null,
+   "total_note": "a paper: single cited values"
+  },
+  {
+   "cap": null,
+   "citation": "Vermeeren, Pascal; Sun, Xiaobo; Bickelhaupt, F. Matthias. Arylic C\u2013X Bond Activation by Palladium Catalysts: Activation Strain Analyses of Reactivity Trends. Sci Rep 2018, 8, 10729.",
+   "doi": "10.1038/s41598-018-28998-3",
+   "licence": "CC-BY-4.0",
+   "licence_read": {
+    "capture_sha256": "76ed8663df39879c67186a55517ed67b3b592e839881d3b29bfa4a42e366651f",
+    "date": "2026-12-06",
+    "row": "qitem-20261206221153-ab4a879c",
+    "where": "capture vermeeren2018_PMC6048108.xml, license element (Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/)"
+   },
+   "nc": false,
+   "nd": false,
+   "paper_doi": null,
+   "role": "library",
+   "sa": false,
+   "taken": 3,
+   "total": null,
+   "total_note": "a paper: single cited values"
+  },
+  {
+   "cap": null,
+   "citation": "Black, Kersey; Liu, Peng; Xu, Lai; Doubleday, Charles; Houk, Kendall N. Dynamics, transition states, and timing of bond formation in Diels\u2013Alder reactions. PNAS 2012, 109 (32), 12860\u201312865.",
+   "doi": "10.1073/pnas.1209316109",
+   "licence": "none-stated",
+   "licence_read": {
+    "capture_sha256": "82af44138d9f34724d4488c8e820f792b3b665373b79e5a1ebe9204e8c63a09e",
+    "date": "2026-12-07",
+    "row": "qitem-20261206233846-aeb7dc4f8ab71977",
+    "where": "capture black2012_pnas.pdf; the shipped lit record's licence field reads: none stated (PNAS; one numeric fact, F7-A)"
+   },
+   "nc": false,
+   "nd": false,
+   "paper_doi": null,
+   "role": "library",
+   "sa": false,
+   "taken": 2,
+   "total": null,
+   "total_note": "a paper: single cited values"
+  },
+  {
+   "cap": null,
+   "citation": "Schreiner, Mathias. Transition1x [dataset]. figshare, 2022. Described in: Transition1x - a dataset for building generalizable reactive machine learning potentials. Sci Data 2022, 9, 779.",
+   "doi": "10.6084/m9.figshare.19614657.v4",
+   "licence": "MIT",
+   "licence_read": {
+    "capture_sha256": "b6c6cd790133a0e2e028a3a48a96a5a49de89b3b6c738e36fb3b7cc06c81c313",
+    "date": "2026-12-07",
+    "row": "qitem-20261207044104-5415d158",
+    "where": "capture datacite_t1x_v4.json, rightsList (MIT License, SPDX id mit; byte-identical to datacite_t1x_v4_r5.json)"
+   },
+   "nc": false,
+   "nd": false,
+   "paper_doi": "10.1038/s41597-022-01870-w",
+   "role": "library",
+   "sa": false,
+   "taken": 267,
+   "total": 10073,
+   "total_note": "reaction triplets read by the v0.5.0 mine (its RUN.md: triplets=10073, skipped=1)"
+  }
+ ]
+}

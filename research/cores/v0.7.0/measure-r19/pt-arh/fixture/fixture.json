@@ -1,0 +1,39 @@
+{
+ "active_atoms": [
+  0,
+  6,
+  12
+ ],
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/build_pt_arh.py",
+ "dhpe": {
+  "bite_deg": {
+   "p_run": 104.259883,
+   "r_run": 104.259883
+  },
+  "conformer": 9,
+  "order": [
+   13,
+   16
+  ]
+ },
+ "eta2_atoms": [
+  0,
+  1
+ ],
+ "multiplicity": 1,
+ "multiplicity_reason": "Pt(0) to Pt(II), closed shell",
+ "outputs": {
+  "p_key.xyz": "d38d9ed28b2b2efc3fce75b800c46d0ec65adb529dc7066b3c1dcab12fb90ec3",
+  "p_run.xyz": "d38d9ed28b2b2efc3fce75b800c46d0ec65adb529dc7066b3c1dcab12fb90ec3",
+  "r_key.xyz": "403189e7ef88b4fb8d738122f3089d0daef60551c6c5b4ec8192c0c6b9dcb5e1",
+  "r_run.xyz": "b896ecec24d22feaeb4ebdca0e66a9e5c7ac10ae25bf7b8614b45d0a949b0d5d"
+ },
+ "reaction_source": {
+  "doi": "10.1021/ja0396908",
+  "ruling": "TJ (i), advisor row qitem-20261209223858-7c25fc87",
+  "taken": "reaction identity only; no number, structure or SI"
+ },
+ "rxn": "pt_oa_arh",
+ "sub": "H"
+}

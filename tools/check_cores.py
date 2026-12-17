@@ -11,18 +11,37 @@ Run it from the repository root; every path in a record is relative to it::
 artifacts and prints one ``CORE`` line per template and a ``CORES`` summary. ``rerun`` runs each
 ``computed`` record's command again (a GFN2 job; host queue only) and compares the core.
 
+A ``computed`` record names the motif table its run read by sha256, and records keep the logical
+name ``research/priors/snapshots/<sha256>.json``. The file is not in the repository: it sits in the
+local-only root at ``<root>/priors/<sha256>.json`` (``eta_tsopt.library.snapshots``;
+``docs/LICENSING.md``).
+``check`` verifies the snapshot (an absent or mismatched file FAILs) and ``rerun`` runs on it, so a
+write to the shipped motif table stales no core. A rerun proves that the record is
+reproducible on the table its run read; it does not show that the current shipped table re-finds
+the core.
+
+``derive`` records only a run whose command named its own snapshot (``--priors``) and its own
+artifact directory (``--out``). A rerun reads only the record's snapshot and writes only under the
+work directory.
+
+``check`` also scans every file under ``research/cores`` for a home path. A ``.gz`` file is read
+decompressed (one that does not decompress is reported), and ``__pycache__`` is skipped, because
+git ignores it (R43, slice 49).
+
 The exit code is 0 only when nothing failed and 2 on an argument error.
 
 Units: Angstrom, cm^-1.
 """
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import zlib
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from importlib import resources
@@ -42,6 +61,7 @@ from eta_tsopt.library.cores import (
     CoreTemplate3D,
     _is_local_path,
 )
+from eta_tsopt.library.snapshots import logical_name, snapshot_file, snapshot_status
 from eta_tsopt.opt.irc import kabsch_rmsd
 
 CORE_COORD_TOL_ANG: Final = 1e-6
@@ -73,6 +93,92 @@ def _sha256(path: Path) -> str:
 def _priors_sha256() -> str:
     source = resources.files("eta_tsopt.library") / "data" / "motif_priors.json"
     return hashlib.sha256(source.read_bytes()).hexdigest()
+
+
+def snapshot_path(sha: str) -> Path:
+    """Return the logical name, as a path, of the motif table with sha256 ``sha``."""
+    return Path(logical_name(sha))
+
+
+def _snapshot_failure(sha: str) -> str | None:
+    """Return why the snapshot of ``sha`` cannot be used, or ``None``."""
+    state = snapshot_status(sha)
+    if state == "ABSENT":
+        return "no_snapshot"
+    return None if state == "ok" else "snapshot_sha"
+
+
+def _option_tokens(command: Sequence[str], option: str) -> list[tuple[int, str, str | None]]:
+    """Return ``(index, name, value)`` of each token of a command that spells ``option``.
+
+    ``route``'s parser accepts argparse abbreviations, so a token is ``option`` or a prefix of it
+    of at least three characters (``--p``, ``--o``), in the space or the ``=`` form.
+    """
+    found: list[tuple[int, str, str | None]] = []
+    index = 0
+    while index < len(command):
+        name, equals, value = command[index].partition("=")
+        if len(name) >= 3 and option.startswith(name):
+            if equals:
+                found.append((index, name, value))
+            elif index + 1 < len(command):
+                found.append((index, name, command[index + 1]))
+                index += 1
+            else:
+                found.append((index, name, None))
+        index += 1
+    return found
+
+
+def _priors_tokens(command: Sequence[str]) -> list[tuple[int, str, str | None]]:
+    return _option_tokens(command, "--priors")
+
+
+def _own_out(command: Sequence[str], directory: str) -> bool:
+    """Return whether the command has out tokens and each is ``--out`` naming ``directory``."""
+    tokens = _option_tokens(command, "--out")
+    return bool(tokens) and all(name == "--out" and value == directory for _, name, value in tokens)
+
+
+def _canonical_priors(command: Sequence[str], sha: str) -> bool:
+    """Return whether every priors token is ``--priors`` naming the snapshot of ``sha``."""
+    snapshot = snapshot_path(sha).as_posix()
+    return all(
+        name == "--priors" and value == snapshot for _, name, value in _priors_tokens(command)
+    )
+
+
+def _without_tokens(command: Sequence[str]) -> list[str]:
+    """Return the command without its priors and out tokens and their space-form values."""
+    dropped: set[int] = set()
+    for index, _, value in _priors_tokens(command) + _option_tokens(command, "--out"):
+        dropped.add(index)
+        if "=" not in command[index] and value is not None:
+            dropped.add(index + 1)
+    return [item for index, item in enumerate(command) if index not in dropped]
+
+
+def _derived_priors_sha256(command: Sequence[str]) -> str:
+    """Return the sha256 of the motif table the run of ``command`` read.
+
+    Raises:
+        ValueError: ``priors_path`` or ``no_snapshot``, as the message.
+    """
+    tokens = _priors_tokens(command)
+    values = {value for _, _, value in tokens}
+    bad = any(name != "--priors" or value is None for _, name, value in tokens)
+    if not tokens or bad or len(values) > 1:
+        raise ValueError("priors_path")
+    value = str(values.pop())
+    if Path(value).is_file():
+        raise ValueError("priors_path")  # a file in the repository is never the snapshot's name
+    sha = Path(value).stem
+    state = snapshot_status(sha)
+    if state == "ABSENT":
+        raise ValueError("no_snapshot")
+    if state != "ok" or value != logical_name(sha):
+        raise ValueError("priors_path")
+    return sha
 
 
 def _read_xyz(path: Path) -> tuple[list[str], NDArray[np.float64]]:
@@ -119,6 +225,8 @@ def _verdict_failure(result: dict[str, Any]) -> str | None:
 def _derive_entry(spec: dict[str, Any], run: str) -> dict[str, Any]:
     """Build the table entry of one run.
 
+    The run's command must name its own snapshot and its own artifact directory.
+
     Raises:
         ValueError: With the failure reason as the message.
     """
@@ -137,6 +245,9 @@ def _derive_entry(spec: dict[str, Any], run: str) -> dict[str, Any]:
     atom_map = spec["atom_map"]
     if [symbols[i] for i in atom_map] != spec["core_symbols"]:
         raise ValueError("core_symbols")
+    priors_sha256 = _derived_priors_sha256(spec["command"])
+    if not _own_out(spec["command"], directory.as_posix()):
+        raise ValueError("out_path")
     record = {
         "scheme": "computed",
         "template_id": spec["template_id"],
@@ -151,7 +262,7 @@ def _derive_entry(spec: dict[str, Any], run: str) -> dict[str, Any]:
             role: {"path": path, "sha256": _sha256(Path(path))}
             for role, path in spec["inputs"].items()
         },
-        "priors_sha256": _priors_sha256(),
+        "priors_sha256": priors_sha256,
         "artifact_dir": Path(run).as_posix(),
         "ts_sha256": _sha256(ts_path),
         "result_sha256": _sha256(result_path),
@@ -186,7 +297,10 @@ def _derive_entry(spec: dict[str, Any], run: str) -> dict[str, Any]:
 
 
 def derive(template: str, run: str) -> int:
-    """Print the table entry of a run; return the exit code."""
+    """Print the table entry of a run; return the exit code.
+
+    Only a run whose command named its own snapshot and its own artifact directory is recorded.
+    """
     spec = json.loads(Path(template).read_text(encoding="utf-8"))
     name = spec.get("template_id", "?")
     try:
@@ -230,9 +344,22 @@ def _home_paths(table: Path) -> list[str]:
             if any(_is_local_path(v) for v in _record_paths(record)):
                 names.add(name)
     for path in sorted(CORES_DIR.rglob("*")):
-        if path.is_file() and _has_home_part(path.read_text(encoding="utf-8", errors="replace")):
+        if "__pycache__" in path.parts or not path.is_file():
+            continue  # git ignores __pycache__; this check guards committed records
+        if _has_home_part(_record_text(path)):
             names.add(owners.get(path.parent, path.as_posix()))
     return sorted(names)
+
+
+def _record_text(path: Path) -> str:
+    """Return a file's text; a ``.gz`` is read decompressed (one that is not gzip reads dirty)."""
+    if path.name.endswith(".gz"):
+        try:
+            with gzip.open(path, "rt", encoding="utf-8", errors="replace") as handle:
+                return handle.read()
+        except (OSError, EOFError, zlib.error):
+            return _HOME_PARTS[0]  # an undecompressable .gz is reported, never skipped (R43)
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def _capture_exists(sources: Path | None, digest: str) -> bool:
@@ -300,7 +427,17 @@ def check(table_path: str, sources: str | None) -> int:
         failure = None
         for record in template.records():
             if record["scheme"] == "computed":
-                failure = failure or _check_computed(template, record)
+                failure = (
+                    failure
+                    or _check_computed(template, record)
+                    or _snapshot_failure(record["priors_sha256"])
+                    or (
+                        None
+                        if _canonical_priors(record["command"], record["priors_sha256"])
+                        else "priors_path"
+                    )
+                    or (None if _own_out(record["command"], record["artifact_dir"]) else "out_path")
+                )
             elif record["scheme"] == "lit" and not _capture_exists(
                 None if sources is None else Path(sources), record["artifact_sha256"]
             ):
@@ -312,19 +449,31 @@ def check(table_path: str, sources: str | None) -> int:
 
 
 def _rerun_one(template: CoreTemplate3D, record: dict[str, Any], work: Path) -> str:
-    """Run one record's command again and return its ``RERUN`` line."""
+    """Run one record's command again and return its ``RERUN`` line.
+
+    The run reads the committed snapshot of the record's motif table, so it proves that the record
+    is reproducible on the table its run read. It does not show that the current shipped table
+    re-finds the core. It reads only the record's snapshot and writes only under ``work``: every
+    priors and out token of the record is replaced.
+    """
     verified = match = False
     rmsd = float("nan")
-    priors = "same" if _priors_sha256() == record["priors_sha256"] else "stale"
-    command = list(record["command"])
+    snapshot = _snapshot_failure(record["priors_sha256"])
+    priors = {None: "same", "no_snapshot": "missing", "snapshot_sha": "mismatch"}[snapshot]
+    command = _without_tokens(record["command"])
+    outs = _option_tokens(record["command"], "--out")
     out = work / template.template_id
     failure = None
-    if priors == "stale":
-        failure = "stale_priors"
-    elif command[:3] != ["python", "-m", "eta_tsopt"] or "--out" not in command[:-1]:
+    if snapshot is not None:
+        failure = snapshot
+    elif command[:3] != ["python", "-m", "eta_tsopt"] or all(v is None for _, _, v in outs):
         failure = "command"
     else:
-        command[command.index("--out") + 1] = str(out)
+        # Both go where the first out token stood, counted in the items that are kept.
+        at = len(_without_tokens(record["command"][: outs[0][0]]))
+        # The run reads the resolved file; nothing records it (the record keeps the logical name).
+        resolved = str(snapshot_file(record["priors_sha256"]))
+        command[at:at] = ["--priors", resolved, "--out", str(out)]
         # The record's env goes on top of ours: the xtb binary is named only by the environment.
         completed = subprocess.run(
             [sys.executable, *command[1:]], env={**os.environ, **record["env"]}, check=False

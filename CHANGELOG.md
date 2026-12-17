@@ -6,6 +6,38 @@ All notable changes to Eta-TSOpt are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
+### Added
+
+- route --traj and a TrajectoryRecorder constructor keyword on the optimizers, scanners, prober, CI-NEB and router: every search path is saved as multi-frame XYZ. Off by default; a result is the same with it on or off.
+- diagnostics["checks"]: one record per checked stage, naming the first failed test, the full frequency spectrum, each soft mode's overlap with the active bonds and each roll-down's outcome. diagnostics["irc"] is unchanged.
+- route --only-stage and --max-grad-equiv (only_stage, max_grad_equiv): run one stage alone, under a hard search-only budget in gradient-equivalents; a refused stage ends with reason budget_exhausted.
+- The Pd GFN2 panel passes 15 of 25 runs (the first panel passed 3 of 25). The release ships four Pd cores and the computed Pd priors from the passing runs (research/cores/v0.7.0/RELEASE.md).
+- The method preview runs each search method alone on the Pd panel (research/cores/v0.7.0/PREVIEW.md; R46). Scan passed 14 of 24 cases, guess 3 of 24, 2:direct 2 of 24 and method 3 from x0 0 of 24; 1.5 has no prior on this panel, so it is n/a. re_arar passed 0 of 4 under every method. The 8000 gradient-equivalent budget never bound; the internal caps did.
+
+### Changed
+
+- The scan's default first step is the smaller of today's default and 5.8 / m_w for bond-only directions (ADR-0072): heavier pairs such as C-Br and C-I start smaller, and every pair lighter than Pd-Cl keeps today's step.
+- Tier 3 starts from the best one-negative-mode step an earlier stage reached, recorded in diagnostics["tier3_start"], instead of the input geometry; with no such step it starts from the input geometry as before.
+- The constrained relaxation in the scanners and Subspace2NProber may take 500 steps by default, not 200 (MAX_RELAX_STEPS; ADR-0074): Pd relaxations that stopped on the old cap now converge, and a relaxation that still fails costs up to 501 gradients. An explicit max_relax_steps is unchanged.
+
+### Fixed
+
+- `run_metal._commands` passes `--traj` through to the route command (research/cores/v0.7.0/tools/run_metal.py), which fixes the 15 `test_measure_r28` failures that came in with 0810b24.
+- `check_cores` reads `.gz` files decompressed, so a compressed record is checked like a plain one.
+- `make_core_template` treats a cycle of order matches whose fits all agree within 1e-9 Å as a tie, not a mismatch (R43).
+
+Not promised:
+
+- Metal coverage is Pd only. TJ waived the five-family gate for Pd alone: Pd passed the second Phase G and ships its GFN2 panel; Ni, Pt/Ir, Rh and Ru ship no metal prior or core in this release.
+- The two Phase G records ship as measured: attempt 1 passed 0 of 5 (research/cores/v0.7.0/GATE.md, diagnosed in DIAGNOSIS.md) and attempt 2 passed 1 of 5, Pd (GATE2.md, diagnosed in DIAGNOSIS2.md, with the follow-up measurements in measure-r28/MEASURE_R28.md).
+- Ni, Pt/Ir, Rh and Ru move to v0.8.0, starting from those measurements. AC2 does not test Ni, Pt/Ir or Rh in this release: their held-outs are run only with their panels.
+- AC2 does not gate Ru in this release. No Ru [2+2] key ships in v0.7.0, so the Ru held-outs (two Martínez 2022 [2+2] transition states, kept local-only) cannot reach a level-1 prediction. Their accuracy is reported, not gated, and they are kept for when a Ru [2+2] key ships.
+- AC1's metal targets are reported, not gated, in this release: v0.7.0 ships 12 organometallic/halide keys and 4 metal cores across 1 family (Pd), against the handoff's 40, 15 and five families. Those targets move to v0.8.0 with Ni, Pt/Ir, Rh and Ru. The organic target (150) and zero findings are gated.
+- The Pd C-N reductive elimination type (pd_re_arn) models an N-aryl pyrrole forming, cis-Pd(Ar)(pyrrolyl)(PH3)2 -> Ar-pyrrole + Pd(PH3)2, not primary-amine coupling (ArNH2): with an NH2 donor the GFN2 relax bonds the amido N to a cis PH3 (research/cores/v0.7.0/arn-fix/ARN_FIX.md).
+- AC2 does not gate Pd in this release. The Pd held-out (2-chloropyridine oxidative addition) failed in its reactant relax: in GFN2 the pyridine N binds Pd, from the built start and from two starts turned away from it (research/cores/v0.7.0/heldout-diag/HELDOUT_DIAG.md). With no held-out transition state, the Pd priors and cores have no out-of-sample test in this release; the AC2 prediction lines are reported. No AC2 case is gated in v0.7.0.
+
 ## [0.6.0] - 2026-12-07
 
 ### Added

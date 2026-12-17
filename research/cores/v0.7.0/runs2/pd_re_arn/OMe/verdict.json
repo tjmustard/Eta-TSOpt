@@ -1,0 +1,16 @@
+{
+ "band_converged": true,
+ "band_grad": 3341,
+ "band_wall_s": 303.803,
+ "checks": "2:direct:pass",
+ "reason": "ok",
+ "relax_grad": 323,
+ "route_exit": 0,
+ "route_grad": 1291,
+ "route_hess": 3,
+ "route_wall_s": 842.902,
+ "run_diff": "C_sp2_cn3--forming:ring3--Pd_sd_cn4@Pd,C_sp2_cn3--forming:ring3--N_sp2_cn3@Pd,N_sp2_cn3--breaking:ring3--Pd_sd_cn4@Pd,C_sp2_cn3--Pd_sd_cn4--N_sp2_cn3@Pd",
+ "soft_mode_max_overlap": null,
+ "tiers": "1.5,2:direct",
+ "verdict": "PASS"
+}

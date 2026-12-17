@@ -4,6 +4,8 @@ Every test starts from the two relaxed collinear minima and the ``idpp_seed`` se
 on LEPS is the band and equals the linear path.
 """
 
+import threading
+
 import numpy as np
 import pytest
 from numpy.typing import NDArray
@@ -71,6 +73,34 @@ class Recording:
         result = self._inner.evaluate(state, forces=forces, hessian=hessian)  # type: ignore[arg-type]
         self.energies.append(float(result.energy_hartree))
         return result
+
+
+class RowFailing:
+    """LEPS that raises ``boom at image`` for one row in one iteration, and keeps what it was sent.
+
+    A call is assigned to the seed row it is nearest to, so the thread executor needs no call order.
+    """
+
+    def __init__(self, seed_path: Coords, row: int, iteration: int) -> None:
+        """Fail row ``row`` (0 to K + 1) in its ``iteration``-th evaluation (0-based)."""
+        self._inner = LEPSCalculator()
+        self._seed = seed_path
+        self.row, self.iteration = row, iteration
+        self.seen: dict[int, int] = {}
+        self.sent: Coords | None = None
+        self._lock = threading.Lock()
+
+    def evaluate(self, state: object, *, forces: bool = True, hessian: bool = False) -> object:
+        """Evaluate LEPS, or raise for the planned row and iteration."""
+        x = np.asarray(state.coords_array(), dtype=np.float64).reshape(-1)  # type: ignore[attr-defined]
+        row = int(np.argmin(np.linalg.norm(self._seed - x, axis=1)))
+        with self._lock:
+            count = self.seen.get(row, 0)
+            self.seen[row] = count + 1
+            if row == self.row and count == self.iteration:
+                self.sent = x.copy()
+                raise CalculatorRunError("boom at image")
+        return self._inner.evaluate(state, forces=forces, hessian=hessian)  # type: ignore[arg-type]
 
 
 def test_constants() -> None:
@@ -227,3 +257,65 @@ def test_band_calculator_error_result(minima: tuple[Coords, Coords]) -> None:
     assert result.diagnostics["idpp"]["method"] == "band"
     assert result.diagnostics["neb"]["stop_reason"] == "calculator_error"
     assert result.n_grad_calls == result.diagnostics["neb"]["n_grad_calls"]
+
+
+@pytest.mark.parametrize("executor", ["serial", "thread"])
+def test_calculator_error_keeps_text_and_geometry(
+    minima: tuple[Coords, Coords], seed_path: Coords, executor: str
+) -> None:
+    """A row that raises in iteration 1 is named, with its text and the coordinates it was sent."""
+    template = leps_state(minima[0])
+    calculator = RowFailing(seed_path, row=4, iteration=1)
+    neb = ClimbingImageNEB(executor=executor, max_workers=3)  # type: ignore[arg-type]
+    result = neb.optimize(calculator, template, seed_path)
+    assert result.stop_reason == "calculator_error" and not result.converged
+    assert result.error == "CalculatorRunError: boom at image"
+    assert result.failing_image == 4
+    assert calculator.sent is not None
+    assert np.array_equal(result.failing_coords, calculator.sent)
+    assert not result.failing_coords.flags.writeable  # type: ignore[union-attr]
+    # The band is iteration 0's, as for any calculator error.
+    first = ClimbingImageNEB(max_iter=1).optimize(LEPSCalculator(), template, seed_path)
+    assert result.n_iter == 1
+    assert np.array_equal(result.path, first.path)
+    assert np.array_equal(result.energies_eh, first.energies_eh)
+
+
+def test_calculator_error_end_point(minima: tuple[Coords, Coords], seed_path: Coords) -> None:
+    """An end point that raises in the first round is row 0, with its coordinates."""
+    template = leps_state(minima[0])
+    calculator = RowFailing(seed_path, row=0, iteration=0)
+    result = ClimbingImageNEB().optimize(calculator, template, seed_path)
+    assert result.stop_reason == "calculator_error"
+    assert result.error == "CalculatorRunError: boom at image"
+    assert result.failing_image == 0
+    assert np.array_equal(result.failing_coords, seed_path[0])
+    assert result.n_iter == 0 and np.array_equal(result.path, seed_path)
+
+
+def test_no_error_fields_when_converged(minima: tuple[Coords, Coords], seed_path: Coords) -> None:
+    """The three fields are ``None`` on a converged band and on a ``max_iter`` stop."""
+    template = leps_state(minima[0])
+    done = ClimbingImageNEB().optimize(LEPSCalculator(), template, seed_path)
+    capped = ClimbingImageNEB(max_iter=2).optimize(LEPSCalculator(), template, seed_path)
+    assert done.stop_reason == "converged" and capped.stop_reason == "max_iter"
+    for result in (done, capped):
+        assert result.error is None
+        assert result.failing_image is None
+        assert result.failing_coords is None
+
+
+def test_find_ts_b1_neb_info_error(minima: tuple[Coords, Coords]) -> None:
+    """``diagnostics["neb"]`` carries the three fields after a band calculator error."""
+    x_r, x_p = minima
+    result = find_ts_b1(Recording(fail_on=30), leps_state(x_r), x_r, x_p, coords_factory=_internals)
+    neb = result.diagnostics["neb"]
+    assert neb["error"] == "CalculatorRunError: planned failure"
+    assert isinstance(neb["failing_image"], int) and 0 <= neb["failing_image"] <= K + 1
+    assert len(neb["failing_coords"]) == 9
+    assert all(isinstance(v, float) for v in neb["failing_coords"])
+
+    clean = find_ts_b1(LEPSCalculator(), leps_state(x_r), x_r, x_p, coords_factory=_internals)
+    assert clean.diagnostics["neb"]["error"] is None
+    assert clean.diagnostics["neb"]["failing_image"] is None
+    assert clean.diagnostics["neb"]["failing_coords"] is None

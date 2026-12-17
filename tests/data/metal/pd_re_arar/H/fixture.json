@@ -1,0 +1,14 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  17
+ ],
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/make_metal_fixtures.py --rxn pd_re_arar --sub H --out tests/data/metal",
+ "eta2_atoms": null,
+ "multiplicity": 1,
+ "multiplicity_reason": "Pd(II) to Pd(0), closed shell",
+ "rxn": "pd_re_arar",
+ "sub": "H"
+}

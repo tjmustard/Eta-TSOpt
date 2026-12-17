@@ -1,0 +1,99 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  6,
+  7
+ ],
+ "bonds": {
+  "breaking": [
+   [
+    0,
+    6
+   ],
+   [
+    6,
+    7
+   ]
+  ],
+  "forming": [
+   [
+    0,
+    7
+   ]
+  ]
+ },
+ "c7": "CH3",
+ "charge": 1,
+ "charge_reason": "TJ A: H+ on C7, cation +1, closed-shell singlet (advisor row qitem-20261210165230-08d51d9e)",
+ "command": "uv run python research/cores/v0.7.0/tools/place_gate_fixtures.py",
+ "electrons": 232,
+ "eta2_atoms": [
+  0,
+  1
+ ],
+ "expected_basis": "E, a ruling not a pass: TJ 'I agree with your recommendation of E + UMA', relay row qitem-20261210225339-d693f363 (R22); slices 31 and 32 PASS",
+ "expected_run_diff": {
+  "breaking": [
+   [
+    6,
+    7
+   ]
+  ],
+  "forming": [
+   [
+    0,
+    7
+   ],
+   [
+    3,
+    6
+   ]
+  ]
+ },
+ "frame": {
+  "p": {
+   "chain": [
+    6,
+    1,
+    0,
+    7
+   ],
+   "deg": 180.0,
+   "r_anti": [
+    1,
+    0,
+    7,
+    8
+   ]
+  },
+  "r": {
+   "deg": 180.0,
+   "dihedral": [
+    0,
+    6,
+    7,
+    8
+   ]
+  }
+ },
+ "hn": 48,
+ "inputs": {
+  "tests/data/metal/ru_22_form/H/fixture.json": "c6cb499affd4a808430913e6fb97ac990ba34ce40bb1d3e36a97fea5bb03daf7",
+  "tests/data/metal/ru_22_form/H/p_run.xyz": "09003b5671d7617b482e9ef6ad29d5d16f6092d0105d337a715c456dc21e883b",
+  "tests/data/metal/ru_22_form/H/r_key.xyz": "bae00f63bd9b21d0f4ec33b13d49422da739ebff9068649685657f5ea3f3c6d1",
+  "tests/data/metal/ru_22_form/H/r_run.xyz": "e92cae12c3b55ba96d40593520030504128fee5a7ebb0ece82120656c42345b4"
+ },
+ "multiplicity": 1,
+ "multiplicity_reason": "Ru(II) alkyl cation, d6, even electron count",
+ "outputs": {
+  "p_key.xyz": "3d4aa267c9fe9c23f6db5036f839ec16fc64ad75131a021d55008cc80971db22",
+  "p_run.xyz": "3d4aa267c9fe9c23f6db5036f839ec16fc64ad75131a021d55008cc80971db22",
+  "r_key.xyz": "ece0175eeaac50d629448a4cdd432a7d94a868052d884b1d1cb83cae98f32e52",
+  "r_run.xyz": "69db01084896014f4122786a2d1697975351dfbe65baf128492f3c030aed4cd5"
+ },
+ "placed_from": "research/cores/v0.7.0/measure-r21/ru-ch3/fixture",
+ "rxn": "ru_ins_ch3",
+ "step": "1,2-migratory insertion",
+ "sub": "H"
+}

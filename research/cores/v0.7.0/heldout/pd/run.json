@@ -1,0 +1,63 @@
+{
+ "band_command": [
+  "python",
+  "research/cores/v0.7.0/tools/band_guess.py",
+  "--reactant",
+  "tests/data/heldout/pd/r_run.xyz",
+  "--product",
+  "tests/data/heldout/pd/p_run.xyz",
+  "--calc",
+  "xtb",
+  "--charge",
+  "0",
+  "--mult",
+  "1",
+  "--out",
+  "research/cores/v0.7.0/heldout/pd/band"
+ ],
+ "charge": 0,
+ "driver_command": [
+  "python",
+  "research/cores/v0.7.0/tools/run_metal.py",
+  "--heldout",
+  "pd"
+ ],
+ "eta_tsopt_version": "0.6.0",
+ "family": "pd",
+ "fixture": {
+  "metadata": "tests/data/heldout/pd/fixture.json",
+  "product": "tests/data/heldout/pd/p_run.xyz",
+  "reactant": "tests/data/heldout/pd/r_run.xyz"
+ },
+ "multiplicity": 1,
+ "multiplicity_reason": "Pd(0) to Pd(II), closed shell",
+ "root": "research/cores/v0.7.0",
+ "route_command": [
+  "python",
+  "-m",
+  "eta_tsopt",
+  "route",
+  "--guess",
+  "research/cores/v0.7.0/heldout/pd/band/guess.xyz",
+  "--reactant",
+  "research/cores/v0.7.0/heldout/pd/band/r_relaxed.xyz",
+  "--product",
+  "research/cores/v0.7.0/heldout/pd/band/p_relaxed.xyz",
+  "--calc",
+  "xtb",
+  "--charge",
+  "0",
+  "--mult",
+  "1",
+  "--priors",
+  "research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json",
+  "--no-cores",
+  "--no-stage",
+  "--traj",
+  "--out",
+  "research/cores/v0.7.0/heldout/pd/route"
+ ],
+ "rxn": "pd_oa_arcl",
+ "snapshot": "research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json",
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

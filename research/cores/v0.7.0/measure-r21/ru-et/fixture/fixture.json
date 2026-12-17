@@ -1,0 +1,79 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  6,
+  7
+ ],
+ "bonds": {
+  "breaking": [
+   [
+    0,
+    6
+   ],
+   [
+    6,
+    7
+   ]
+  ],
+  "forming": [
+   [
+    0,
+    7
+   ]
+  ]
+ },
+ "c7": "CH2CH3",
+ "charge": 1,
+ "charge_reason": "TJ A: H+ on C7, cation +1, closed-shell singlet (advisor row qitem-20261210165230-08d51d9e)",
+ "command": "uv run python research/cores/v0.7.0/tools/build_ru_alkyl.py",
+ "electrons": 240,
+ "eta2_atoms": [
+  0,
+  1
+ ],
+ "frame": {
+  "p": {
+   "chain": [
+    6,
+    1,
+    0,
+    7
+   ],
+   "deg": 180.0,
+   "r_anti": [
+    1,
+    0,
+    7,
+    8
+   ]
+  },
+  "r": {
+   "deg": 180.0,
+   "dihedral": [
+    0,
+    6,
+    7,
+    8
+   ]
+  }
+ },
+ "hn": 51,
+ "inputs": {
+  "tests/data/metal/ru_22_form/H/fixture.json": "c6cb499affd4a808430913e6fb97ac990ba34ce40bb1d3e36a97fea5bb03daf7",
+  "tests/data/metal/ru_22_form/H/p_run.xyz": "09003b5671d7617b482e9ef6ad29d5d16f6092d0105d337a715c456dc21e883b",
+  "tests/data/metal/ru_22_form/H/r_key.xyz": "bae00f63bd9b21d0f4ec33b13d49422da739ebff9068649685657f5ea3f3c6d1",
+  "tests/data/metal/ru_22_form/H/r_run.xyz": "e92cae12c3b55ba96d40593520030504128fee5a7ebb0ece82120656c42345b4"
+ },
+ "multiplicity": 1,
+ "multiplicity_reason": "Ru(II) alkyl cation, d6, even electron count",
+ "outputs": {
+  "p_key.xyz": "f4a734cd4d12633a036df845ff09d06d766461cb46dbb4faa26759df2492e29b",
+  "p_run.xyz": "f4a734cd4d12633a036df845ff09d06d766461cb46dbb4faa26759df2492e29b",
+  "r_key.xyz": "4708c7fcce3dde7bd000dc76252b88b835b4a01ed44e8dafac7e5379cd394b80",
+  "r_run.xyz": "e76983de92a851d59f2568a1ea9991c6a342f0792f0bd982c21533ddcbc9c2c2"
+ },
+ "rxn": "ru_ins_c2h5",
+ "step": "1,2-migratory insertion",
+ "sub": "H"
+}

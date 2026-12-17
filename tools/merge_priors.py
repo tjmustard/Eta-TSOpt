@@ -1,7 +1,9 @@
-"""Merge a mined motif table into the shipped one (release-0.5.0, slice 06, R5-M).
+"""Merge a mined or a computed motif table into the shipped one.
 
 Run it as ``python -I tools/merge_priors.py --table <shipped json> --mined <mined json> --out
-<json>``. It exits 0 on success, 1 on a refused input (writing nothing) and 2 on an argument error.
+<json>`` (release-0.5.0, slice 06, R5-M) or with ``--computed <candidates json>`` in place of
+``--mined`` (release-0.7.0, slice 11; see "The computed merge"). Exactly one of the two. It exits
+0 on success, 1 on a refused input (writing nothing) and 2 on an argument error.
 
 Inputs:
 
@@ -35,6 +37,31 @@ The output is written with ``MotifTable.dump`` and re-loaded with the shipped lo
 re-load exits 1 and no ``--out`` is left behind. The summary line is ``MERGE lit=<a> mined=<b>
 replaced=<r> gaps=<g> shadowed=<s> filled=<f> below_floor=<n>``.
 
+The computed merge (``--computed C``, the output of ``tools/derive_panel_priors.py``)
+----------------------------------------------------------------------------------
+
+``C`` is read with the table's own entry and record checks. Refusals (exit 1, nothing written),
+each printed ``REFUSED key=<k> ...``:
+
+* ``local=<s>``: a local path in a ``computed`` record;
+* ``on=mined`` or ``on=gap``: the key is a mined key or a gap key of ``--table``;
+* ``averaged``: the merge would make one value from two sources: a candidate that cites anything
+  besides ``computed``, a ``computed_ts`` or ``computed`` entry already on the key, or a ``lit``
+  entry on a key with no metal context (the F28 precedence below covers metal-context keys only);
+* ``source=<why>``: the ``source`` records cannot be derived (a DOI with no ledger row).
+
+Precedence (F28, the lead's ruling): on a metal-context key with a ``lit`` entry the computed
+entry becomes the entry and the ``lit`` entry moves to ``comparisons`` unchanged
+(``MOVED key=<k> lit->comparisons``); otherwise the computed entry is added (``ADDED key=<k>
+n=<n>``). Nothing is averaged. Every added entry carries the ``source`` records that
+``derive_source_records`` gives (the shipped ledger, or ``--sources``); a moved ``lit`` entry
+keeps its own byte for byte. Candidate gaps are added to the table's gaps, except on a key that
+holds an entry (a gap beside an entry would collide). ``comparisons`` already in ``--table`` are
+kept. ``--root`` (default: the repository root) is where the observation runs and the snapshot
+sit, for the ``source`` records. The summary line is ``MERGE added=<a> moved=<m> gaps=<g>
+refused=<r>``. The ledger's ``taken`` counts are then brought up to date with
+``tools/backfill_sources.py``.
+
 Stated limit: the tool rebuilds from the shipped table, so a literature entry shadowed earlier,
 or a gap filled earlier, is not in its input. At v0.5.0 both counts are 0 (``shadowed=0``,
 ``filled=0``), so the refresh is exact.
@@ -50,7 +77,10 @@ from pathlib import Path
 
 from eta_tsopt import __version__
 from eta_tsopt.library import MIN_SHIPPED_MINED_SAMPLES, MIN_SLOPE_SAMPLES
-from eta_tsopt.library.schema import TABLE_SCHEMA, MotifEntry, MotifTable
+from eta_tsopt.library.schema import TABLE_SCHEMA, MotifEntry, MotifTable, parse_key
+from eta_tsopt.library.sources import Ledger, derive_source_records
+
+_ROOT = Path(__file__).resolve().parents[1]
 
 _URL = re.compile(r"^https?://")
 _DOI = re.compile(r"^10\.\d{4,9}/")
@@ -96,6 +126,92 @@ def _read_mined(path: Path) -> list[MotifEntry]:
         if any(r["scheme"] == "synthetic" for r in entry.records()):
             raise ValueError(f"{entry.motif_key}: a synthetic record is not allowed")
     return list(table.entries)
+
+
+def _read_computed(path: Path) -> tuple[list[MotifEntry], list[dict[str, str]]]:
+    """Read a candidate table of ``computed`` entries and its gaps (no shipping floor)."""
+    obj = json.loads(path.read_bytes().decode("utf-8"))
+    if not isinstance(obj, dict) or set(obj) != {"schema", "entries", "gaps"}:
+        raise ValueError("a candidate file needs exactly 'schema', 'entries' and 'gaps'")
+    if obj["schema"] != TABLE_SCHEMA:
+        raise ValueError(f"unsupported table schema {obj['schema']!r}")
+    table = MotifTable(
+        [MotifEntry.model_validate(e) for e in obj["entries"]], obj["gaps"], allow_synthetic=True
+    )
+    for entry in table.entries:
+        if not any(r["scheme"] == "computed" for r in entry.records()):
+            raise ValueError(f"{entry.motif_key}: a candidate entry needs a computed record")
+    return list(table.entries), list(table.gaps)
+
+
+def _schemes(entry: MotifEntry) -> set[str]:
+    return {str(r["scheme"]) for r in entry.records()}
+
+
+def merge_computed(
+    table: MotifTable,
+    candidates: Sequence[MotifEntry],
+    cand_gaps: Sequence[dict[str, str]],
+    ledger: Ledger,
+    root: Path,
+) -> tuple[MotifTable | None, list[str]]:
+    """Apply the F28 rule; return the merged table (``None`` when refused) and the output lines."""
+    present = {e.motif_key: e for e in table.entries}
+    gap_keys = {g["key"] for g in table.gaps}
+    refused: list[str] = []
+    for entry in sorted(candidates, key=lambda e: e.motif_key):
+        key = entry.motif_key
+        record = next(r for r in entry.records() if r["scheme"] == "computed")
+        refused.extend(f"REFUSED key={key} local={s}" for s in _strings(record) if is_local(s))
+        existing = present.get(key)
+        if existing is not None and _mined_record(existing) is not None:
+            refused.append(f"REFUSED key={key} on=mined")
+        elif key in gap_keys:
+            refused.append(f"REFUSED key={key} on=gap")
+        elif _schemes(entry) - {"computed", "source"} or (
+            existing is not None
+            and (
+                _schemes(existing) & {"computed", "computed_ts"}
+                or "lit" not in _schemes(existing)
+                or parse_key(key).context is None
+            )
+        ):
+            refused.append(f"REFUSED key={key} averaged")
+    if not refused:
+        entries = dict(present)
+        comparisons = list(table.comparisons)
+        lines: list[str] = []
+        moved = added = 0
+        for candidate in sorted(candidates, key=lambda e: e.motif_key):
+            key = candidate.motif_key
+            try:
+                records = derive_source_records(candidate, ledger, repo_root=root)
+            except (OSError, ValueError) as exc:
+                refused.append(f"REFUSED key={key} source={exc}")
+                continue
+            sourced = MotifEntry.model_validate(
+                {**candidate.model_dump(), "provenance": [*candidate.provenance, *records]}
+            )
+            if key in entries:
+                comparisons.append(entries[key])
+                lines.append(f"MOVED key={key} lit->comparisons")
+                moved += 1
+            else:
+                lines.append(f"ADDED key={key} n={candidate.sample_count}")
+                added += 1
+            entries[key] = sourced
+        gaps = {(g["key"], g["reason"]): g for g in table.gaps}
+        for gap in cand_gaps:
+            if gap["key"] not in entries:
+                gaps[(gap["key"], gap["reason"])] = gap
+        kept = len(gaps) - len(table.gaps)
+        if not refused:
+            merged = MotifTable(
+                entries.values(), gaps.values(), allow_synthetic=False, comparisons=comparisons
+            )
+            lines.append(f"MERGE added={added} moved={moved} gaps={kept} refused=0")
+            return merged, lines
+    return None, [*refused, f"MERGE added=0 moved=0 gaps=0 refused={len(refused)}"]
 
 
 def _refusals(entries: Sequence[MotifEntry]) -> list[str]:
@@ -155,13 +271,51 @@ def merge(table: MotifTable, mined: Sequence[MotifEntry]) -> tuple[MotifTable, l
     return merged, lines, summary
 
 
+def _write_reloaded(merged: MotifTable, out: Path) -> bool:
+    """Write the table beside ``out``, re-load it with the shipped load, then move it into place."""
+    scratch = out.with_name(out.name + ".merge-tmp")
+    try:
+        merged.dump(scratch)
+        MotifTable.load(scratch, allow_synthetic=False)
+    except (OSError, ValueError) as exc:
+        scratch.unlink(missing_ok=True)
+        print(f"REFUSED reload={exc}")
+        return False
+    os.replace(scratch, out)
+    return True
+
+
+def _main_computed(args: argparse.Namespace) -> int:
+    try:
+        table = MotifTable.load(args.table, allow_synthetic=False)
+        candidates, cand_gaps = _read_computed(args.computed)
+        ledger = Ledger.load(args.sources)
+    except (OSError, ValueError) as exc:
+        print(f"REFUSED input={exc}")
+        return 1
+    merged, lines = merge_computed(table, candidates, cand_gaps, ledger, args.root.resolve())
+    if merged is None:
+        print("\n".join(lines))
+        return 1
+    if not _write_reloaded(merged, args.out):
+        return 1
+    print("\n".join(lines))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the merge; return the process exit code."""
     parser = argparse.ArgumentParser(prog="merge_priors", description=__doc__.split("\n")[0])
     parser.add_argument("--table", type=Path, required=True)
-    parser.add_argument("--mined", type=Path, required=True)
+    which = parser.add_mutually_exclusive_group(required=True)
+    which.add_argument("--mined", type=Path)
+    which.add_argument("--computed", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--sources", type=Path, default=None, help="--computed: the ledger file")
+    parser.add_argument("--root", type=Path, default=_ROOT, help="--computed: the repository root")
     args = parser.parse_args(argv)
+    if args.computed is not None:
+        return _main_computed(args)
     try:
         table = MotifTable.load(args.table, allow_synthetic=False)
         mined = _read_mined(args.mined)
@@ -177,15 +331,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as exc:
         print(f"REFUSED merge={exc}")
         return 1
-    scratch = args.out.with_name(args.out.name + ".merge-tmp")
-    try:
-        merged.dump(scratch)
-        MotifTable.load(scratch, allow_synthetic=False)
-    except (OSError, ValueError) as exc:
-        scratch.unlink(missing_ok=True)
-        print(f"REFUSED reload={exc}")
+    if not _write_reloaded(merged, args.out):
         return 1
-    os.replace(scratch, args.out)
     for line in lines:
         print(line)
     print(summary)

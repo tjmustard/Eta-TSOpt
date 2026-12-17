@@ -33,6 +33,7 @@ from eta_tsopt.opt.minimize import (
 )
 from eta_tsopt.opt.objective import Objective
 from eta_tsopt.opt.prfo import _prfo_step, bofill_update
+from eta_tsopt.traj import TrajectoryRecorder, gradient_norms
 from eta_tsopt.types import TSResult
 
 Vector = NDArray[np.float64]
@@ -306,6 +307,7 @@ class GeodesicLanczosRFO:
         hvp_epsilon_cartesian: float = HVP_EPSILON_CARTESIAN,
         lanczos_tol_abs: float = LANCZOS_TOL_ABS,
         seed: int = 0,
+        recorder: TrajectoryRecorder | None = None,
     ) -> None:
         """Set the coordinates and the stopping, step and Lanczos settings.
 
@@ -320,6 +322,9 @@ class GeodesicLanczosRFO:
             hvp_epsilon_cartesian: Displacement of the Cartesian fallback product, Angstrom.
             lanczos_tol_abs: Absolute residual tolerance of the lowest Ritz pair.
             seed: Seed of the generator that draws a start vector when no mode is carried.
+            recorder: Receives one frame per macro-step on the stream ``lanczos``, from values the
+                step already holds; ``None`` (the default) records nothing. It never changes a
+                result.
 
         Raises:
             ValueError: If ``trust_radius`` is outside ``(0, 0.15]``, a float setting is not
@@ -338,6 +343,35 @@ class GeodesicLanczosRFO:
         self._epsilon_cartesian = _positive_finite(hvp_epsilon_cartesian, "hvp_epsilon_cartesian")
         self._tol_abs = _positive_finite(lanczos_tol_abs, "lanczos_tol_abs")
         self._seed = int(seed)
+        self._recorder = recorder
+
+    def _frame(
+        self,
+        x: Vector,
+        gradient: Vector,
+        energy: float,
+        step: int,
+        lanczos: LanczosResult,
+        accepted: bool,
+    ) -> None:
+        """Record the point ``x`` the search decided at, from values already computed."""
+        if self._recorder is None:
+            return
+        gnorm, fmax = gradient_norms(gradient)
+        # From the two lowest Ritz values alone: 0, 1 or 2 (2 meaning two or more).
+        n_neg = int(lanczos.theta1 < 0.0) + int(lanczos.theta1 < 0.0 and lanczos.theta2 < 0.0)
+        self._recorder.frame(
+            "lanczos",
+            x,
+            step=step,
+            energy_eh=float(energy),
+            gnorm_eh_per_ang=gnorm,
+            fmax_eh_per_ang=fmax,
+            lambda_min=float(lanczos.theta1),
+            lambda_2=float(lanczos.theta2),
+            n_neg=n_neg,
+            accepted=accepted,
+        )
 
     def optimize(self, objective: Objective, x0: ArrayLike) -> TSResult:
         """Search for a saddle point of ``objective`` from ``x0``, without a Hessian.
@@ -465,6 +499,7 @@ class GeodesicLanczosRFO:
                     and lanczos.converged
                     and lanczos.theta1 >= 0.0
                 ):
+                    self._frame(x, gradient, energy, n_steps, lanczos, False)
                     x, energy, gradient, h_x = origin.x, origin.energy, origin.gradient, origin.h_x
                     carried, replan = origin.carried, origin.lanczos
                     good_x, good_energy = x, energy
@@ -482,6 +517,7 @@ class GeodesicLanczosRFO:
                     continue
                 if fresh:
                     consecutive = 0
+                self._frame(x, gradient, energy, n_steps, lanczos, True)
 
                 if gmax <= self._fmax:
                     if lanczos.theta2 < 0.0:

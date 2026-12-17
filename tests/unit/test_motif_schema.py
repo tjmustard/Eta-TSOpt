@@ -214,7 +214,15 @@ def test_without_ring_is_for_bonds_only() -> None:
 
 def test_constants() -> None:
     """Constants."""
-    assert PROVENANCE_SCHEMES == ("lit", "mined", "approved", "synthetic")
+    assert PROVENANCE_SCHEMES == (
+        "lit",
+        "mined",
+        "approved",
+        "synthetic",
+        "source",
+        "computed_ts",
+        "computed",
+    )
     assert LOOKUP_LEVELS == (1, 2, 3)
     assert TABLE_SCHEMA == "eta_tsopt.motif_priors/1"
     assert MIN_SHIPPED_MINED_SAMPLES == 10
@@ -441,3 +449,44 @@ def test_no_network_fixture_blocks_connections() -> None:
         socket.create_connection(("127.0.0.1", 9))
     with pytest.raises(RuntimeError, match="network disabled in unit tests"):
         socket.socket().connect(("127.0.0.1", 9))
+
+
+# ----------------------------------------------------------------- metal context
+
+
+CONTEXT_KEYS = [
+    ("Cl_term_cn1--forming:ring3--Pd_sd_cn2@Pd", "bond", "Pd"),
+    ("C_sp2_cn3--Pd_sd_cn2--Cl_term_cn1@Pd", "angle", "Pd"),
+    ("C_sp2_cn3--C_sp2_cn3--Ir_sd_cn4--Pt_sd_cn4@Ir+Pt", "dihedral", "Ir+Pt"),
+]
+
+
+def test_context_keys() -> None:
+    """Context keys of all three kinds parse; reversal and every lookup form keep the context."""
+    for key, kind, context in CONTEXT_KEYS:
+        parsed = parse_key(key)
+        assert (parsed.kind, parsed.context) == (kind, context)
+        assert parsed.element_cn().endswith(f"@{context}")
+        if kind == "bond":
+            assert parsed.without_ring().endswith(f"@{context}")
+        else:
+            base = key.split("@")[0]
+            reversed_base = "--".join(base.split("--")[::-1])
+            with pytest.raises(ValueError, match="not canonical"):
+                parse_key(f"{reversed_base}@{context}")
+    assert parse_key(GOLDEN_KEYS[0]).context is None
+    base = CONTEXT_KEYS[0][0].split("@")[0]
+    for bad in ("", "pd", "C", "Pt+Ir", "Pd+Pd", "Pd+", "Xx", "Pd\n", "Pd@Pd"):
+        with pytest.raises(ValueError):
+            parse_key(f"{base}@{bad}")
+
+
+def test_lookup_never_crosses_a_context() -> None:
+    """An organic row misses a context query at levels 1 to 3, and the reverse."""
+    organic = "C_sp2_cn3--forming:ring3--C_sp2_cn3"
+    metal = f"{organic}@Pd"
+    for held, asked in ((organic, metal), (metal, organic), (metal, f"{organic}@Ni")):
+        table = MotifTable([entry(held, provenance=[SYNTH])], allow_synthetic=True)
+        for level in LOOKUP_LEVELS:
+            assert table.lookup(asked, max_level=level).entry is None
+        assert table.lookup(held).level == 1

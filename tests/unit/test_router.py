@@ -10,7 +10,6 @@ from __future__ import annotations
 import copy
 import functools
 import json
-import types
 from collections.abc import Sequence
 from typing import Any
 
@@ -36,7 +35,7 @@ from eta_tsopt.library import (
 )
 from eta_tsopt.opt.irc import IRCReport, IRCVerifier
 from eta_tsopt.opt.lanczos import GeodesicLanczosRFO
-from eta_tsopt.opt.minimize import GeodesicMinimizer
+from eta_tsopt.opt.minimize import GeodesicMinimizer, MinimizeResult
 from eta_tsopt.opt.objective import Objective
 from eta_tsopt.opt.prfo import GeodesicPRFOOptimizer
 from eta_tsopt.probe.subspace_2n import Subspace2NProber
@@ -231,6 +230,12 @@ def test_f1_active_mismatch_skips_tier1(monkeypatch: pytest.MonkeyPatch) -> None
         "[#6:1]~[#6:2].[#6:3]~[#6:4]", ["C"] * 4, SURROGATE_CORE, bonds((0, 1), (2, 3))
     )
     failing_prober(monkeypatch, CoordinateError("patched"))
+    for name in ("_guess", "_scan"):  # slice 23: the new stages fail, so this test keeps its stage
+        monkeypatch.setattr(
+            UniversalTSRouter,
+            name,
+            lambda self, outcome, run: setattr(outcome, "reason", "patched"),
+        )
     starts = spy_lanczos(monkeypatch)
     router = UniversalTSRouter(
         cores=CoreTable([template], allow_synthetic=True),
@@ -244,7 +249,7 @@ def test_f1_active_mismatch_skips_tier1(monkeypatch: pytest.MonkeyPatch) -> None
     )
     (record,) = result.diagnostics["tier1"]
     assert record["eligible"] is False and record["reason"] == "active_mismatch"
-    assert result.diagnostics["stages"] == ["1.5", "3"]
+    assert result.diagnostics["stages"] == ["1.5", "guess", "scan", "3"]
     assert "projection" not in result.diagnostics
     assert len(starts) == 1
     np.testing.assert_allclose(starts[0], start)
@@ -294,17 +299,25 @@ def test_f3_error_after_calls_is_recorded(
         raise error
 
     monkeypatch.setattr(Subspace2NProber, "run", run)
+    for name in ("_guess", "_scan"):  # slice 23: the new stages fail, so this test keeps its stage
+        monkeypatch.setattr(
+            UniversalTSRouter,
+            name,
+            lambda self, outcome, run: setattr(outcome, "reason", "patched"),
+        )
     router = UniversalTSRouter(
         cores=surrogate_cores(), priors=no_priors(), lanczos_kwargs={"max_steps": 2}
     )
     result = route_surrogate(
         router, hindered=True, reactant=surrogate.reactant(), product=compact_product()
     )
-    assert result.diagnostics["stages"] == ["1", "2:projected", "1.5", "3"]
+    assert result.diagnostics["stages"] == ["1", "2:projected", "1.5", "guess", "scan", "3"]
     assert reasons(result) == [
         "tier1_gate",
         f"exception:{type(error).__name__}: {error}",
         "seed:no_prior",
+        "patched",
+        "patched",
         "not_converged",
     ]
     assert result.tier_used == "3" and not result.converged
@@ -346,8 +359,8 @@ def test_f3_every_stage_fails_without_raising() -> None:
         cores=CoreTable([template], allow_synthetic=True), priors=no_priors()
     )
     result = router.route(molecule, LEPSCalculator(), reactant=x, product=product)
-    assert result.diagnostics["stages"] == ["1", "1.5", "2:direct", "3"]
-    assert len(result.diagnostics["escalations"]) == 4
+    assert result.diagnostics["stages"] == ["1", "1.5", "2:direct", "guess", "scan", "3"]
+    assert len(result.diagnostics["escalations"]) == 6
     assert result.diagnostics["escalations"][0]["reason"].startswith("exception:Calculator")
     assert result.converged is False and result.irc_verified is False
     json.dumps(result.diagnostics, allow_nan=False)
@@ -436,14 +449,41 @@ def route_with_ends(
     """Route from the saddle guess with an IRC patched to verify and reach ``ends``."""
 
     def verify(self: IRCVerifier, objective: Objective, x_ts: Any) -> IRCReport:
-        report = types.SimpleNamespace(
+        def end(x: Coords) -> MinimizeResult:
+            return MinimizeResult(
+                converged=True,
+                x=x,
+                molecule=surrogate.molecule(x),
+                energy_eh=-1.0,
+                gradient_max=0.0,
+                n_grad_calls=0,
+                n_hess_calls=0,
+                wall_time_sec=0.0,
+                diagnostics={"stop_reason": "converged"},
+            )
+
+        return IRCReport(
             irc_verified=True,
+            mode="frequencies",
+            mode_check=True,
             n_below_cutoff=1,
             imaginary_freq_cm1=None,
-            forward=types.SimpleNamespace(x=ends[0]),
-            backward=types.SimpleNamespace(x=ends[1]),
+            frequencies_cm1=None,
+            eigenvalues=None,
+            soft_imaginary_modes=(),
+            forward=end(ends[0]),
+            backward=end(ends[1]),
+            distinct=True,
+            rmsd_endpoints=1.0,
+            rmsd_forward_ts=0.5,
+            rmsd_backward_ts=0.5,
+            both_below_ts=True,
+            energy_ts_eh=0.0,
+            masses_source="argument",
+            n_grad_calls=0,
+            n_hess_calls=0,
+            error=None,
         )
-        return report  # type: ignore[return-value]
 
     monkeypatch.setattr(IRCVerifier, "verify", verify)
     router = UniversalTSRouter(cores=CoreTable.empty(), priors=no_priors())

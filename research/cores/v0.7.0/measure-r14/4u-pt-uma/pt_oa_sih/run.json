@@ -1,0 +1,351 @@
+{
+ "actives": [
+  {
+   "atoms": [
+    0,
+    7
+   ]
+  }
+ ],
+ "calculator": {
+  "checkpoint_sha256": "b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+  "device": "cuda",
+  "fairchem_core_version": "2.26.0",
+  "inference_settings": "high-precision",
+  "model_name": "uma-s-1p2p1",
+  "task_name": "omol",
+  "torch_version": "2.13.0"
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r14.py",
+  "--item",
+  "4u"
+ ],
+ "constructed_si_h_ang": 1.7,
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 98,
+  "hess_calls": 0
+ },
+ "distances": {
+  "frozen": {
+   "m_h": {
+    "ang": 1.6338080282353693,
+    "atoms": [
+     15,
+     7
+    ],
+    "ratio": 0.8108228427967092
+   },
+   "m_si": {
+    "ang": 2.3600013337237224,
+    "atoms": [
+     15,
+     0
+    ],
+    "ratio": 0.759575582144745
+   },
+   "si_h": {
+    "ang": 1.7,
+    "atoms": [
+     0,
+     7
+    ],
+    "ratio": 0.8835758835758836
+   }
+  },
+  "released": {
+   "m_h": {
+    "ang": 1.5947275856502374,
+    "atoms": [
+     15,
+     7
+    ],
+    "ratio": 0.7914280822085545
+   },
+   "m_si": {
+    "ang": 2.35541780558656,
+    "atoms": [
+     15,
+     0
+    ],
+    "ratio": 0.7581003558373223
+   },
+   "si_h": {
+    "ang": 2.576717129998,
+    "atoms": [
+     0,
+     7
+    ],
+    "ratio": 1.339250067566528
+   }
+  },
+  "set": {
+   "m_h": {
+    "ang": 1.5132662947534206,
+    "atoms": [
+     15,
+     7
+    ],
+    "ratio": 0.7510006425575287
+   },
+   "m_si": {
+    "ang": 2.3900000047631105,
+    "atoms": [
+     15,
+     0
+    ],
+    "ratio": 0.7692307707637949
+   },
+   "si_h": {
+    "ang": 1.7,
+    "atoms": [
+     0,
+     7
+    ],
+    "ratio": 0.8835758835758836
+   }
+  }
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "frozen": {
+  "converged": true,
+  "energy_eh": -1328.49502281228,
+  "error": null,
+  "gradient_max": 0.000672703841647952,
+  "n_rejected": 1,
+  "n_steps": 50,
+  "stop_reason": "converged",
+  "trust_radius_final": 0.15,
+  "trust_radius_initial": 0.15
+ },
+ "inputs": {
+  "tests/data/metal/pt_oa_sih/H/fixture.json": "deede3479197650c0aa3650bdadc59b54997cc198290357fa8eb9f8e42bea319",
+  "tests/data/metal/pt_oa_sih/H/p_run.xyz": "00d32adbb4836b26cb6ef639a01bd01d31523324235f3a93b3686542d785c180",
+  "tests/data/metal/pt_oa_sih/H/r_run.xyz": "5b6a55f90d5e85e231d993da32eb72bf8330075710339912c9ed349b6d9a1cb4"
+ },
+ "item": "4u",
+ "outcome": "falls_to_product",
+ "released": {
+  "converged": true,
+  "energy_eh": -1328.5117256398198,
+  "error": null,
+  "gradient_max": 0.0006874623083934797,
+  "n_rejected": 0,
+  "n_steps": 46,
+  "stop_reason": "converged",
+  "trust_radius_final": 0.075,
+  "trust_radius_initial": 0.15
+ },
+ "released_vs_p_run": {
+  "gained": [],
+  "lost": []
+ },
+ "released_vs_r_run": {
+  "gained": [],
+  "lost": [
+   [
+    0,
+    7
+   ]
+  ]
+ },
+ "rxn": "pt_oa_sih",
+ "settings": {
+  "4u": {
+   "calculator": {
+    "source": "measurement",
+    "value": "UMARuntimeCalculator",
+    "why": "TJ, 'A: UMA test first (Rec)' (advisor row qitem-20261209163548-f46381e3): item 4 at UMA uma-s-1p2p1 (omol) in place of GFN2; every other setting is item 4's"
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "UMARuntimeCalculator": {
+   "_FD_STEP_BOHR": {
+    "source": "default",
+    "value": 0.005,
+    "why": "module constant; unused, item 4 takes no Hessian"
+   },
+   "_INFERENCE_SETTINGS": {
+    "source": "default",
+    "value": "high-precision",
+    "why": "module constant"
+   },
+   "checkpoint": {
+    "source": "default",
+    "value": null,
+    "why": "fairchem's Hugging Face cache, read with local_files_only=True"
+   },
+   "device": {
+    "source": "measurement",
+    "value": "cuda",
+    "why": "the level would run on the GPU in a gate; R14 part 1 section 1"
+   },
+   "model_name": {
+    "source": "default",
+    "value": "uma-s-1p2p1",
+    "why": null
+   },
+   "task_name": {
+    "source": "default",
+    "value": "omol",
+    "why": null
+   }
+  },
+  "frozen.GeodesicInternals": {
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "frozen.GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "measurement",
+    "value": [
+     0
+    ],
+    "why": "advisor item 4: Si-H frozen"
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "geometry": {
+   "si_h_target_ang": {
+    "source": "measurement",
+    "value": 1.7,
+    "why": "advisor item 4: Si-H frozen near 1.7 \u00c5"
+   }
+  },
+  "release.GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "release.GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  }
+ },
+ "stages": {
+  "frozen": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 51,
+   "hess_calls": 0,
+   "stage_wall_s": 50.666
+  },
+  "release": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 47,
+   "hess_calls": 0,
+   "stage_wall_s": 15.746
+  }
+ },
+ "status": "finished",
+ "stop_reason": "converged",
+ "wall_s": 80.552,
+ "xtb_version": null
+}

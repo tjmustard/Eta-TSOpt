@@ -1,0 +1,14 @@
+[
+ {
+  "bytes": 11363,
+  "frames": 11,
+  "path": "band/band/L0/band_final.xyz.gz",
+  "sha256": "e0128308485ba67b107c5f25179530d74cb520bf1519af272dd625cf06cfdc9d"
+ },
+ {
+  "bytes": 447777,
+  "frames": 469,
+  "path": "band/band/L0/peak_per_iter.xyz.gz",
+  "sha256": "a744b9e6b1675cf2642bde32bfa46e609fed047a191a19aaa35ca9ea8d2ce189"
+ }
+]

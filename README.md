@@ -16,10 +16,12 @@
 - Adds a parallel 2N active-subspace Hessian probe whose run() takes a P-RFO jump or a bracketed scan (v0.3.0);
 - Adds two blind baselines: a Hessian-free geodesic Lanczos-RFO saddle search (B0) and a CI-NEB pipeline seeded by IDPP (B1) (v0.4.0);
 - Adds a motif-indexed prior table, mined from Transition1x and seeding a Tier 1.5 search, with its reaction-graph diff (v0.5.0);
-- Adds conserved-core 3D template projection, a universal router with a staged learned overlay, and one shipped Diels-Alder core (v0.6.0).
+- Adds conserved-core 3D template projection, a universal router with a staged learned overlay, and one shipped Diels-Alder core (v0.6.0);
+- Adds a Pd GFN2 metal panel with four Pd cores and computed Pd priors, trajectory output, and the scan and relax changes that go with them (v0.7.0).
 <!-- /hacf:pitch -->
 
-> **Status: v0.6.0 is the current release.** It adds conserved-core template projection, the universal
+> **Status: v0.7.0 is the current release.** It adds the Pd metal panel and the trajectory, scan and relax
+> changes described under v0.7.0 below. It keeps the v0.6.0 release: conserved-core template projection, the universal
 > router, the learned overlay and the `route` and `learned` CLI to the v0.5.0 prior table, the v0.4.0 blind
 > baselines B0 and B1, the v0.1.0 foundation, the v0.2.0 bracketed bisection scanners and the v0.3.0 2N
 > active-subspace Hessian probing. Every shipped prior and core is unapproved until the maintainer approves
@@ -111,6 +113,37 @@
 - **Shipped core.** `diels_alder_c6_4plus2_v1` is one core, derived from a GFN2 run and IRC-verified. `tools/check_cores.py` runs its `derive`, `check` and `rerun` commands.
 - **Known limits.** Every core is `approved=false` until the maintainer approves it. Three cores ship as gaps with no value: `pd0_pph3x2_arcl_oa_v1` (its GFN2 route did not converge), and `pd0_biarylphosphine_arbr_oa_v1` and `rh1_phosphine_5plus2_cycloaddition_v1` (both v0.7.0). The Diels-Alder core fits isoprene at 0.43 Å, against the 0.5 Å ceiling, so substituted substrates may fall outside Tier 1. Learned candidates have a null `empirical_k_eff` in this release.
 
+### Pd Metal Panel, Trajectories & Method Preview (v0.7.0)
+
+- **Pd metal panel.** Four Pd conserved cores ship: `pd0_pph3x2_arbr_oa_v1`, `pd0_pph3x2_arcl_oa_v1`,
+  `pd0_pph3x2_ari_oa_v1` and `pd2_pph3x2_arpyrrolyl_re_v1`. They come with computed Pd priors from the
+  passing panel runs. Pd is the only metal family in this release. Two cores are `eligible=False` on
+  their own reactant (fit 0.59 Å and 0.81 Å, against the 0.5 Å ceiling), so the router does not use them
+  as Tier 1 templates.
+- **Panel result.** The Pd GFN2 panel passes 15 of 25 runs; the first panel passed 3 of 25. The Pd
+  held-out is recorded as FAIL (`band:relax_graph_changed`), so this release has no out-of-sample test
+  for Pd.
+- **Pyrrolyl C–N type.** `pd_re_arn` models an N-aryl pyrrole forming from cis-Pd(Ar)(pyrrolyl)(PH3)2,
+  not primary-amine coupling.
+- **Trajectories.** `route --traj` writes every search path into `<out>/traj/` as multi-frame XYZ. The
+  optimizers, scanners, prober, CI-NEB and router take a `TrajectoryRecorder` constructor keyword. It is
+  off by default, and a result is the same with it on or off.
+- **Diagnostics and budget.** `diagnostics["checks"]` records each checked stage: the first failed test,
+  the full frequency spectrum, each soft mode's overlap with the active bonds and each roll-down's
+  outcome. `route --only-stage` runs one stage alone, and `--max-grad-equiv` caps a search in
+  gradient-equivalents.
+- **Scan and relax.** The scan's default first step is the smaller of today's default and 5.8 / m_w for
+  bond-only directions (ADR-0072). Tier 3 starts from the best one-negative-mode step an earlier stage
+  reached, recorded in `diagnostics["tier3_start"]`. The constrained relaxation may take 500 steps by
+  default, not 200 (ADR-0074).
+- **Usage and layout.** The panel runs write to a `runs2/` root, and their check records and trajectories
+  sit beside the results. `run_metal` passes `--traj` through to `route`.
+- **Method preview.** `research/cores/v0.7.0/tools/method_preview.py` runs each search method alone on
+  the Pd panel. Scan passed 14 of 24 cases, guess 3 of 24, `2:direct` 2 of 24 and method 3 from x0 0 of
+  24. Gradients and Hessians are the primary cost; wall times are not comparable across jobs.
+- **Known limits.** AC2 does not gate Pd or Ru in this release, and AC1's metal targets are reported,
+  not gated. Ni, Pt/Ir, Rh and Ru ship no metal prior or core; they move to v0.8.0.
+
 ## Installation
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13.
@@ -156,22 +189,22 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
 - v0.4.0: Blind Full-Space Geodesic Lanczos-RFO & IDPP CI-NEB
 - v0.5.0: Motif-Indexed TS Distance/Angle/Dihedral Prior Table
 - v0.6.0: Conserved-Core 3D Template Projection & Initial Router
+- v0.7.0: Comprehensive TS Library Expansion & Geometric Tooling (Pd metal panel only; Ni, Pt/Ir, Rh and Ru move to v0.8.0)
 
 ### Planned
 
-- v0.7.0: Comprehensive TS Library Expansion & Geometric Tooling
-- v0.8.0: Curating & Verifying the 40-Reaction Benchmark Suite
+- v0.8.0: Ni, Pt/Ir, Rh & Ru Metal Panels; Curating & Verifying the 40-Reaction Benchmark Suite
 - v0.9.0: Benchmark Harness, Telemetry & Ablation Infrastructure
 - v0.9.1: Benchmark Run: Persistent OTS Scanner (v0.2.0 Methods)
 - v0.9.2: Benchmark Run: 2N Subspace Probing (v0.3.0 Methods)
 - v0.9.3: Benchmark Run: Blind Baselines (v0.4.0 Methods)
 - v0.9.4: Benchmark Run: Motif Table Seeding (v0.5.0 Methods)
 - v0.9.5: Benchmark Run: Conserved-Core & Full Pipeline (v0.6.0 Methods)
-- v0.9.6: Benchmark Run: Expanded Library Impact (v0.7.0 Methods)
+- v0.9.6: Benchmark Run: Expanded Library Impact (v0.7.0 Methods: guess and scan, each run alone)
 - v0.9.7: Cross-Regime Sensitivity & Failure-Mode Stress Tests
 - v0.9.8: Comparative Statistical Synthesis & Decision Boundary Modeling
 - v0.9.9: Publication-Grade ChemRxiv Manuscript & Technical Blog Draft
-- v1.0.0: Production Universal TS Optimizer & Eta-RxnCat Integration
+- v1.0.0: Production Universal TS Optimizer & Eta-RxnCat Integration; the router's stage order is chosen per reaction class from measured success against cost (gradients, Hessians, wall time), using the v0.9.8 decision-boundary result, with the mapped TS (Tier 1 template) first when a template exists
 
 ## Credits
 
@@ -180,12 +213,21 @@ The version specs are in [`docs/handoff/`](docs/handoff/), and the living plan i
   ported module's header.
 - **Transition1x.** The v0.5.0 priors are mined from Schreiner et al.'s Transition1x
   dataset (DOI 10.1038/s41597-022-01870-w).
+- **Data sources.** Every data source the library uses, its licence and exactly what Eta-TSOpt took from it:
+  [SOURCES.md](SOURCES.md), generated from the library's source ledger. Licensing notes, including the step
+  before any commercial use: [docs/LICENSING.md](docs/LICENSING.md).
 
 ## References
 
 - Schreiner, M., Bhowmik, A., Vegge, T., Busk, J. & Winther, O. Transition1x - a dataset for building
   generalizable reactive machine learning potentials. *Scientific Data* 9, 779 (2022).
   DOI 10.1038/s41597-022-01870-w.
+
+Cited in docs/LICENSING.md for provenance only; no structure, number or data from these sources ships in Eta-TSOpt:
+
+- Reinhold, McGrady & Perutz. JACS, 2004. DOI 10.1021/ja0396908.
+- Kubelka 2017 (the two library values; CC-BY-NC-ND). DOI 10.1021/acs.jpca.6b12240.
+- Black 2012 (the one library value; no licence stated). DOI 10.1073/pnas.1209316109.
 
 ## Licence
 

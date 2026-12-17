@@ -1,0 +1,50 @@
+[
+ {
+  "bytes": 8161,
+  "frames": 11,
+  "path": "band/band/L0/band_final.xyz.gz",
+  "sha256": "ee7a8f548c36d2ee1a8361cf4c4b68d900f38e4ba46243b83d735b93aa90f3a0"
+ },
+ {
+  "bytes": 473567,
+  "frames": 720,
+  "path": "band/band/L0/peak_per_iter.xyz.gz",
+  "sha256": "83b4aeb9652dd8c211551a5da7d8182e913cfc50b741ca34b4f7e65d10b8649f"
+ },
+ {
+  "bytes": 67583,
+  "frames": 119,
+  "path": "route/traj/guess.prfo.xyz.gz",
+  "sha256": "84b8b0a79adf297fd41ef879a66d43c4aa9b4556015817d64be0c3adc4d4a431"
+ },
+ {
+  "bytes": 816,
+  "frames": 1,
+  "path": "route/traj/scan.check_ts.xyz.gz",
+  "sha256": "0954651e83316f1207a217cdc7f2b31656250461891c0121df91488777dc2f0a"
+ },
+ {
+  "bytes": 819,
+  "frames": 1,
+  "path": "route/traj/scan.irc_backward.xyz.gz",
+  "sha256": "92c55e0df2760f996c4470f7ac0399fc2634347b7e8e9169f403745958007953"
+ },
+ {
+  "bytes": 815,
+  "frames": 1,
+  "path": "route/traj/scan.irc_forward.xyz.gz",
+  "sha256": "9a485a20d01f42a9bad6dffbe44ea753a3a8c10d2af9d8e5791d9144228f79ed"
+ },
+ {
+  "bytes": 8098,
+  "frames": 10,
+  "path": "route/traj/scan.points.xyz.gz",
+  "sha256": "51ee54c3ce08b2e3821d54a84b8d83bf46b0a6b1b039d20c442b9d269d04e006"
+ },
+ {
+  "bytes": 24450,
+  "frames": 48,
+  "path": "route/traj/scan.prfo.xyz.gz",
+  "sha256": "19bdae585b23523b5f21ff0aba086f89769dbfc060d6ee0365841105a789aac7"
+ }
+]

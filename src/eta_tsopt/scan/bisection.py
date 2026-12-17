@@ -29,14 +29,17 @@ from eta_tsopt.errors import CoordinateError
 from eta_tsopt.opt.minimize import FMAX_PHYSICAL, GeodesicMinimizer
 from eta_tsopt.opt.objective import Objective
 from eta_tsopt.scan.cutoff import (
+    K_INIT_ANG_DA,
     MASSES_SOURCE_ARGUMENT,
     MASSES_SOURCE_RDKIT,
     compute_step_cutoff,
     default_masses,
+    initial_step_mass,
     mass_atoms,
 )
 from eta_tsopt.scan.records import ScanRecord, ScanResult, bracket_of
 from eta_tsopt.scan.ridge import RidgeScan, Stop, Trial
+from eta_tsopt.traj import TrajectoryRecorder, scoped
 from eta_tsopt.types import InternalPrimitive
 
 Vector = NDArray[np.float64]
@@ -44,6 +47,12 @@ Pair = tuple[int, int]
 
 FMAX_SCAN: Final = FMAX_PHYSICAL / 10
 """Default ``fmax`` of a scan point, Hartree/Angstrom: relaxation noise stays under TJ's margin."""
+
+MAX_RELAX_STEPS: Final = 500
+"""Step cap of each constrained relaxation in the scan and the probe.
+
+ADR-0074; DIAGNOSIS3: 200 stopped all six replayed Pd relaxations, which converge in 209-283.
+"""
 
 _WALL_FACTOR: Final = 1.55
 """An active bond lengthened past this multiple of the radius sum is a wall (TJ Q6)."""
@@ -67,6 +76,8 @@ class _Setup:
     q0: Vector
     step_cutoff: float
     initial_step: float
+    m_w: float | None
+    k_init: float | None
     masses_source: str
     walls: tuple[tuple[int, float], ...]
     bystanders: tuple[Pair, ...]
@@ -86,6 +97,7 @@ class _Point:
     stop_reason: str | None = None
     error: str | None = None
     bystander_pair: Pair | None = None
+    relax_stop_reason: str | None = None
 
 
 class _BracketedScanner(ABC):
@@ -102,18 +114,23 @@ class _BracketedScanner(ABC):
         max_points: int = 60,
         uphill_tolerance: float = 1e-6,
         fmax: float = FMAX_SCAN,
-        max_relax_steps: int = 200,
+        max_relax_steps: int = MAX_RELAX_STEPS,
+        recorder: TrajectoryRecorder | None = None,
     ) -> None:
         """Set the settings that do not depend on a molecule.
 
         Args:
-            initial_step: First step; ``None`` takes ``max(0.1, 2 * step_cutoff)``.
+            initial_step: First step; ``None`` takes ``max(0.1, 2 * step_cutoff)``, and
+                for a bond-only direction the smaller of that and ``K_INIT / m_w`` (ADR-0072).
             contraction: Factor on the step at a turnaround, within [1/3, 1/2].
             max_total_disp: Largest ``|displacement|`` evaluated.
             max_points: Largest number of records.
             uphill_tolerance: A point is uphill only above the anchor energy plus this, Eh.
             fmax: Relaxation threshold of every point, Hartree/Angstrom.
-            max_relax_steps: Step cap of every relaxation.
+            max_relax_steps: Step cap of each relaxation; default ``MAX_RELAX_STEPS`` (500).
+            recorder: Where the scan's points go (the ADR-0020 file, stream ``scan.points``, unless
+                a ``trajectory_path`` is given) and where its failed relaxations go (stream
+                ``scan.relax``); ``None`` (the default) records nothing. It never changes a result.
 
         Raises:
             ValueError: If a setting is outside its range.
@@ -141,6 +158,7 @@ class _BracketedScanner(ABC):
         self._uphill_tolerance = uphill_tolerance
         self._fmax = fmax
         self._max_relax_steps = max_relax_steps
+        self._recorder = recorder
 
     @abstractmethod
     def _coordinates(
@@ -164,6 +182,8 @@ class _BracketedScanner(ABC):
         """Check the arguments, scan, and write the trajectory when asked."""
         started = time.perf_counter()
         counts = (objective.n_grad_calls, objective.n_hess_calls)
+        if trajectory_path is None and self._recorder is not None:
+            trajectory_path = self._recorder.path("scan.points")
         setup = self._setup(
             objective,
             x0,
@@ -270,8 +290,22 @@ class _BracketedScanner(ABC):
 
         sums = [values[a] + values[b] for a, b in map(mass_atoms, active)]
         step_cutoff = compute_step_cutoff(sums, k_eff)
+        m_w: float | None = None
+        k_init: float | None = None
         if self._initial_step is None:
             initial_step = max(_DEFAULT_INITIAL_STEP, 2.0 * step_cutoff)
+            # ADR-0072: heavier pairs start smaller. Bonds only: K_INIT / m_w would mix A and rad.
+            if all(p.kind == "bond" for p in active):
+                m_w = initial_step_mass(sums, unit.tolist())
+            if m_w is not None:
+                k_init = K_INIT_ANG_DA
+                initial_step = min(initial_step, K_INIT_ANG_DA / m_w)
+            if initial_step <= step_cutoff or math.isclose(
+                initial_step, step_cutoff, rel_tol=1e-12, abs_tol=0.0
+            ):
+                raise ValueError(
+                    f"initial_step {initial_step} must be larger than the step cutoff {step_cutoff}"
+                )
         else:
             initial_step = self._initial_step
             # Equal within rounding counts as equal: C-C is 2.4 / 24.0, one ulp under 0.1 (R2).
@@ -311,6 +345,8 @@ class _BracketedScanner(ABC):
             q0=q0,
             step_cutoff=step_cutoff,
             initial_step=initial_step,
+            m_w=m_w,
+            k_init=k_init,
             masses_source=masses_source,
             walls=walls,
             bystanders=bystanders,
@@ -439,14 +475,18 @@ class _BracketedScanner(ABC):
             fmax=self._fmax,
             max_steps=self._max_relax_steps,
             frozen_primitive_indices=held,
+            recorder=scoped(self._recorder, "scan"),
         ).minimize(setup.objective, x_target)
 
         stop_reason: str | None = None
         error: str | None = None
         cleaved: Pair | None = None
+        relax_stop_reason: str | None = None
         usable = relaxed.converged and math.isfinite(relaxed.energy_eh)
         if not relaxed.converged:
             reason = relaxed.diagnostics["stop_reason"]
+            # Kept so a relaxation_failed says which minimiser limit it hit (R28, Pt).
+            relax_stop_reason = reason
             if reason in ("calculator_error", "coordinate_error"):
                 stop_reason, error = reason, relaxed.diagnostics.get("error")
             else:
@@ -467,6 +507,7 @@ class _BracketedScanner(ABC):
             stop_reason=stop_reason,
             error=error,
             bystander_pair=cleaved,
+            relax_stop_reason=relax_stop_reason,
         )
 
     def _cleaved(self, setup: _Setup, x: Vector) -> Pair | None:
@@ -508,6 +549,8 @@ class _BracketedScanner(ABC):
             "restarted": ridge.restarted,
             "peak_below_start": bool(math.isfinite(start_energy) and best.energy_eh < start_energy),
             "initial_step": setup.initial_step,
+            "m_w_da": setup.m_w,
+            "k_init_ang_da": setup.k_init,
             "contraction": self._contraction,
             "max_total_disp": self._max_total_disp,
             "max_points": self._max_points,
@@ -517,6 +560,7 @@ class _BracketedScanner(ABC):
             "masses_source": setup.masses_source,
             "provisional_angle_rule": any(p.kind in ("angle", "dihedral") for p in setup.active),
             "ts_version": __version__,
+            "relax_stop_reason": None if failure is None else failure.relax_stop_reason,
         }
         if failure is not None:
             if failure.error is not None:

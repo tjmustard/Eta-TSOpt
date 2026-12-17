@@ -25,7 +25,7 @@ from numpy.typing import NDArray
 
 from eta_tsopt.coords.constants import COVALENT_FACTOR, COVALENT_RADII_ANG
 from eta_tsopt.elements import ATOMIC_NUMBERS
-from eta_tsopt.library.schema import canonical_order, parse_key
+from eta_tsopt.library.schema import TRANSITION_Z, canonical_order, parse_key
 from eta_tsopt.types import InternalPrimitive
 
 Edge = tuple[int, int]
@@ -39,12 +39,7 @@ HYB_LABELS: Final[Mapping[int, str]] = MappingProxyType(
 Hydrogen is always ``s`` and a transition metal always ``sd`` (see ``hyb_label``).
 """
 
-_TRANSITION_Z: Final = (
-    frozenset(range(21, 31))
-    | frozenset(range(39, 49))
-    | frozenset(range(57, 81))
-    | frozenset(range(89, 113))
-)
+_TRANSITION_Z: Final = TRANSITION_Z
 _MAX_RING: Final = 7
 
 
@@ -263,6 +258,18 @@ def _oriented(atoms: tuple[int, ...], tokens: tuple[str, ...]) -> tuple[tuple[in
     return (atoms if ordered == tokens else reverse), key
 
 
+def _metal_context(symbols: Sequence[str], graph: frozenset[Edge], changed: Sequence[Edge]) -> str:
+    """Return the ``@<M>[+<M>...]`` suffix of the diff's keys, or ``""``.
+
+    The metals counted are the transition metals that are an atom of a changed bond or are bonded
+    in ``graph`` (reactant or product) to one.
+    """
+    active = {atom for edge in changed for atom in edge}
+    near = active.union(*(edge for edge in graph if active.intersection(edge)))
+    metals = sorted({symbols[a] for a in near if ATOMIC_NUMBERS[symbols[a]] in _TRANSITION_Z})
+    return f"@{'+'.join(metals)}" if metals else ""
+
+
 def _active(kind: str, atoms: tuple[int, ...], key: str, action: str | None) -> ActivePrimitive:
     parse_key(key)
     primitive = InternalPrimitive.model_validate({"kind": kind, "atoms": atoms, "weight": 1.0})
@@ -282,7 +289,8 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
 
     A descriptor reads ``{elem}_{hyb}_cn{cn}`` with ``cn`` counted in the reactant. A bond key is
     ``{A}--{action}:{ring}--{B}`` with the descriptors sorted as strings and the ring tag taken
-    from the union graph.
+    from the union graph. When a transition metal is an atom of a forming or breaking bond, or is
+    bonded in either graph to one, every key ends in ``@<M>[+<M>...]`` (sorted, unique).
 
     Args:
         symbols: Element symbols, one per atom.
@@ -311,6 +319,8 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
     cn = tuple(len(a) for a in adj_r)
     desc = [f"{s}_{hyb_label(s, c)}_cn{c}" for s, c in zip(symbols, cn, strict=True)]
 
+    context = _metal_context(symbols, graph_r | graph_p, forming + breaking)
+
     bonds: list[ActivePrimitive] = []
     ring_of: dict[Edge, str] = {}
     for action, edges in (("forming", forming), ("breaking", breaking)):
@@ -318,7 +328,7 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
             ring = _ring_tag(adj_u, i, j)
             ring_of[(i, j)] = ring
             a, b = sorted((desc[i], desc[j]))
-            bonds.append(_active("bond", (i, j), f"{a}--{action}:{ring}--{b}", action))
+            bonds.append(_active("bond", (i, j), f"{a}--{action}:{ring}--{b}{context}", action))
 
     active = [b.primitive.atoms for b in bonds]
     angle_atoms: dict[tuple[int, ...], ActivePrimitive] = {}
@@ -331,7 +341,7 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
         if tuple(sorted((o1, o2))) in graph_r | graph_p:
             continue
         atoms, key = _oriented((o1, c, o2), (desc[o1], desc[c], desc[o2]))
-        angle_atoms[atoms] = _active("angle", atoms, key, None)
+        angle_atoms[atoms] = _active("angle", atoms, key + context, None)
 
     dihedral_atoms: dict[tuple[int, ...], ActivePrimitive] = {}
     for i, j in forming:
@@ -340,7 +350,7 @@ def diff_reactant_product(symbols: Sequence[str], x_r: object, x_p: object) -> R
         pick = _pick_dihedral(adj_u, adj_p, desc, i, j)
         if pick is not None:
             atoms, key = pick
-            dihedral_atoms[atoms] = _active("dihedral", atoms, key, None)
+            dihedral_atoms[atoms] = _active("dihedral", atoms, key + context, None)
 
     return ReactionDiff(
         forming=forming,

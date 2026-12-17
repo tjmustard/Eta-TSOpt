@@ -5,8 +5,8 @@
    "template_id": "pd0_biarylphosphine_arbr_oa_v1"
   },
   {
-   "reason": "v0.6.0 GFN2 run: route exit 1, not converged (tier 1.5 probe_not_converged, tier 3 max_steps); DERIVE FAIL:not_converged",
-   "template_id": "pd0_pph3x2_arcl_oa_v1"
+   "reason": "v0.7.0 GFN2 run: route_exit_1",
+   "template_id": "pd2_pph3x2_arar_re_v1"
   },
   {
    "reason": "v0.7.0 (TJ Q2-A)",
@@ -83,10 +83,366 @@
     -295.501392
    ],
    "provenance": [
-    "{\"artifact_dir\": \"research/cores/v0.6.0/diels_alder_c6_4plus2_v1\", \"atom_map\": [0, 1, 2, 3, 4, 5], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"tests/data/diels_alder/reactant.xyz\", \"--reactant\", \"tests/data/diels_alder/reactant.xyz\", \"--product\", \"tests/data/diels_alder/product_nearest.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--no-cores\", \"--no-stage\", \"--out\", \"research/cores/v0.6.0/diels_alder_c6_4plus2_v1\"], \"date\": \"2026-12-07\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.6.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -394.0018559664674, \"inputs\": {\"guess\": {\"path\": \"tests/data/diels_alder/reactant.xyz\", \"sha256\": \"2752e5e33097576d5073667920c2c31fb913a3212e2c8e13507c0e627b0d515e\"}, \"product\": {\"path\": \"tests/data/diels_alder/product_nearest.xyz\", \"sha256\": \"37323f34f0fb8c196197c14895c6f176a45b7d8f48e44ea5715c2cd77ef56f15\"}, \"reactant\": {\"path\": \"tests/data/diels_alder/reactant.xyz\", \"sha256\": \"2752e5e33097576d5073667920c2c31fb913a3212e2c8e13507c0e627b0d515e\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"99d1edb3374a3d15b1026c8988562b24896bb9ce4ffd372b99f25df3be51c60c\", \"scheme\": \"computed\", \"template_id\": \"diels_alder_c6_4plus2_v1\", \"tier_used\": \"1.5\", \"ts_sha256\": \"76cd1b26ef7c2e3151a1573ff384580bfb38cb4cc234274f376905c6cf857eb9\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}"
+    "{\"artifact_dir\": \"research/cores/v0.6.0/diels_alder_c6_4plus2_v1\", \"atom_map\": [0, 1, 2, 3, 4, 5], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"tests/data/diels_alder/reactant.xyz\", \"--reactant\", \"tests/data/diels_alder/reactant.xyz\", \"--product\", \"tests/data/diels_alder/product_nearest.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--no-cores\", \"--no-stage\", \"--out\", \"research/cores/v0.6.0/diels_alder_c6_4plus2_v1\"], \"date\": \"2026-12-07\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.6.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -394.0018559664674, \"inputs\": {\"guess\": {\"path\": \"tests/data/diels_alder/reactant.xyz\", \"sha256\": \"2752e5e33097576d5073667920c2c31fb913a3212e2c8e13507c0e627b0d515e\"}, \"product\": {\"path\": \"tests/data/diels_alder/product_nearest.xyz\", \"sha256\": \"37323f34f0fb8c196197c14895c6f176a45b7d8f48e44ea5715c2cd77ef56f15\"}, \"reactant\": {\"path\": \"tests/data/diels_alder/reactant.xyz\", \"sha256\": \"2752e5e33097576d5073667920c2c31fb913a3212e2c8e13507c0e627b0d515e\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"99d1edb3374a3d15b1026c8988562b24896bb9ce4ffd372b99f25df3be51c60c\", \"scheme\": \"computed\", \"template_id\": \"diels_alder_c6_4plus2_v1\", \"tier_used\": \"1.5\", \"ts_sha256\": \"76cd1b26ef7c2e3151a1573ff384580bfb38cb4cc234274f376905c6cf857eb9\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}",
+    "{\"derived_from_nc\": false, \"ingestion_track\": \"B_facts\", \"nd\": false, \"sa\": false, \"scheme\": \"source\", \"source_doi\": \"10.1073/pnas.1209316109\", \"source_license\": \"none-stated\"}"
    ],
    "reaction_class": "diels_alder_4plus2",
    "template_id": "diels_alder_c6_4plus2_v1"
+  },
+  {
+   "active_primitives": [
+    {
+     "atoms": [
+      3,
+      4
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    },
+    {
+     "atoms": [
+      5,
+      0
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    }
+   ],
+   "approved": false,
+   "core_coords": [
+    [
+     0.497027,
+     0.110106,
+     1.019316
+    ],
+    [
+     -0.807426,
+     -1.691392,
+     2.143185
+    ],
+    [
+     1.635543,
+     1.281342,
+     2.667836
+    ],
+    [
+     2.019046,
+     -0.866835,
+     -0.674262
+    ],
+    [
+     -0.242941,
+     -0.208457,
+     -0.8268
+    ],
+    [
+     -0.435186,
+     1.123567,
+     -1.172383
+    ],
+    [
+     -1.563805,
+     1.462269,
+     -1.910938
+    ],
+    [
+     -1.102258,
+     -1.2106,
+     -1.245954
+    ]
+   ],
+   "core_smarts": "[#46:1](~[#15:2])~[#15:3].[#35:4]~[#6:5](~[#6:6]~[#6:7])~[#6:8]",
+   "core_symbols": [
+    "Pd",
+    "P",
+    "P",
+    "Br",
+    "C",
+    "C",
+    "C",
+    "C"
+   ],
+   "expected_imag_freq_range": [
+    -185.357534,
+    -111.21452
+   ],
+   "provenance": [
+    "{\"artifact_dir\": \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/route\", \"atom_map\": [12, 13, 17, 0, 1, 6, 5, 2], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/band/guess.xyz\", \"--reactant\", \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/band/r_relaxed.xyz\", \"--product\", \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/band/p_relaxed.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--priors\", \"research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json\", \"--no-cores\", \"--no-stage\", \"--traj\", \"--out\", \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/route\"], \"date\": \"2026-12-16\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.6.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -148.28602714526298, \"inputs\": {\"guess\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/band/guess.xyz\", \"sha256\": \"5bafbe157751c3d746fb6eb7a9db1d52b1647c8646dea64158f7eb24f74d1320\"}, \"product\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/band/p_relaxed.xyz\", \"sha256\": \"af2d4a500902f6832e26a8f4e2dce760a2d5ad1b9323f957fc1528afe4150c9e\"}, \"reactant\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_arbr/H/band/r_relaxed.xyz\", \"sha256\": \"4ccf98fd23e0f3e73dcd240cecc63ae7e1e767e4915bce1152bb09654d7447c4\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"db32fa75f101edc294292667d117573d975ccf8fe5e5c8ad81122b449b4acbbb\", \"scheme\": \"computed\", \"template_id\": \"pd0_pph3x2_arbr_oa_v1\", \"tier_used\": \"scan\", \"ts_sha256\": \"693ea757faa5a4476f595baa90396c81606d0ae9d55372e83ff65ccc2ce69d16\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}"
+   ],
+   "reaction_class": "pd_oa_arbr (model: Pd(PH3)2 + ArBr -> cis-Pd(Ar)(Br)(PH3)2, GFN2-xTB)",
+   "template_id": "pd0_pph3x2_arbr_oa_v1"
+  },
+  {
+   "active_primitives": [
+    {
+     "atoms": [
+      3,
+      4
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    },
+    {
+     "atoms": [
+      5,
+      0
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    }
+   ],
+   "approved": false,
+   "core_coords": [
+    [
+     0.619139,
+     -0.186262,
+     0.996144
+    ],
+    [
+     -1.074816,
+     -1.362498,
+     2.158134
+    ],
+    [
+     2.174446,
+     0.596661,
+     2.617483
+    ],
+    [
+     1.917863,
+     -0.427956,
+     -0.909701
+    ],
+    [
+     -0.26058,
+     -0.158344,
+     -0.827343
+    ],
+    [
+     -0.642985,
+     1.17624,
+     -0.904028
+    ],
+    [
+     -1.76716,
+     1.514904,
+     -1.643154
+    ],
+    [
+     -0.965908,
+     -1.152744,
+     -1.487536
+    ]
+   ],
+   "core_smarts": "[#46:1](~[#15:2])~[#15:3].[#17:4]~[#6:5](~[#6:6]~[#6:7])~[#6:8]",
+   "core_symbols": [
+    "Pd",
+    "P",
+    "P",
+    "Cl",
+    "C",
+    "C",
+    "C",
+    "C"
+   ],
+   "expected_imag_freq_range": [
+    -298.794295,
+    -179.276577
+   ],
+   "provenance": [
+    "{\"artifact_dir\": \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/route\", \"atom_map\": [12, 13, 17, 0, 1, 6, 5, 2], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/band/guess.xyz\", \"--reactant\", \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/band/r_relaxed.xyz\", \"--product\", \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/band/p_relaxed.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--priors\", \"research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json\", \"--no-cores\", \"--no-stage\", \"--traj\", \"--out\", \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/route\"], \"date\": \"2026-12-16\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.6.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -239.03543572243586, \"inputs\": {\"guess\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/band/guess.xyz\", \"sha256\": \"c897da8c5cbabdcbac6e319e17265088b8fd561466fb7f4ab48ece52819e2645\"}, \"product\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/band/p_relaxed.xyz\", \"sha256\": \"572437ff7702a853f458f3e56497ebadcd01243872cf991c836bf599a9f1619b\"}, \"reactant\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_arcl/H/band/r_relaxed.xyz\", \"sha256\": \"370e4597e712e69d03e371e533ead88704e637a03f97203777145e26347e7bca\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"0ab27d6e280222f4d8072b970b845c8d8c6622c08b99a4d3320c094220535bbc\", \"scheme\": \"computed\", \"template_id\": \"pd0_pph3x2_arcl_oa_v1\", \"tier_used\": \"scan\", \"ts_sha256\": \"4fd9b56d343c591f6f52d09d3be3487bd8c82382ade3a0e23e1fd00999a2fcdf\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}"
+   ],
+   "reaction_class": "pd_oa_arcl (model: Pd(PH3)2 + ArCl -> cis-Pd(Ar)(Cl)(PH3)2, GFN2-xTB)",
+   "template_id": "pd0_pph3x2_arcl_oa_v1"
+  },
+  {
+   "active_primitives": [
+    {
+     "atoms": [
+      3,
+      4
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    },
+    {
+     "atoms": [
+      5,
+      0
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    }
+   ],
+   "approved": false,
+   "core_coords": [
+    [
+     0.458274,
+     0.152576,
+     1.002231
+    ],
+    [
+     -0.696155,
+     -1.745538,
+     2.176658
+    ],
+    [
+     1.447886,
+     1.410792,
+     2.669465
+    ],
+    [
+     2.153716,
+     -0.91514,
+     -0.719912
+    ],
+    [
+     -0.210616,
+     -0.225495,
+     -0.86251
+    ],
+    [
+     -0.433931,
+     1.108065,
+     -1.197788
+    ],
+    [
+     -1.613755,
+     1.441518,
+     -1.856389
+    ],
+    [
+     -1.105418,
+     -1.226778,
+     -1.211755
+    ]
+   ],
+   "core_smarts": "[#46:1](~[#15:2])~[#15:3].[#53:4]~[#6:5](~[#6:6]~[#6:7])~[#6:8]",
+   "core_symbols": [
+    "Pd",
+    "P",
+    "P",
+    "I",
+    "C",
+    "C",
+    "C",
+    "C"
+   ],
+   "expected_imag_freq_range": [
+    -139.432927,
+    -83.659756
+   ],
+   "provenance": [
+    "{\"artifact_dir\": \"research/cores/v0.7.0/runs2/pd_oa_ari/H/route\", \"atom_map\": [12, 13, 17, 0, 1, 6, 5, 2], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"research/cores/v0.7.0/runs2/pd_oa_ari/H/band/guess.xyz\", \"--reactant\", \"research/cores/v0.7.0/runs2/pd_oa_ari/H/band/r_relaxed.xyz\", \"--product\", \"research/cores/v0.7.0/runs2/pd_oa_ari/H/band/p_relaxed.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--priors\", \"research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json\", \"--no-cores\", \"--no-stage\", \"--traj\", \"--out\", \"research/cores/v0.7.0/runs2/pd_oa_ari/H/route\"], \"date\": \"2026-12-16\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.6.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -111.5463414322492, \"inputs\": {\"guess\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_ari/H/band/guess.xyz\", \"sha256\": \"772a7f6b8a17b937f2b8f00011ea487a681c383ee853225281336584c0af8b31\"}, \"product\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_ari/H/band/p_relaxed.xyz\", \"sha256\": \"5828ccaa0105bc884ba2946f03969d8b33494ef5610c27ffb2d9eef04c6303d5\"}, \"reactant\": {\"path\": \"research/cores/v0.7.0/runs2/pd_oa_ari/H/band/r_relaxed.xyz\", \"sha256\": \"0a893435f0af52c237ddbca7eeaf4bb863759bd67b70ea9cf75c3582579cfb34\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"fdb0b92169f9ef77352de2bd37ec71ffee50259d83ce9bf6b6f07e9343475405\", \"scheme\": \"computed\", \"template_id\": \"pd0_pph3x2_ari_oa_v1\", \"tier_used\": \"scan\", \"ts_sha256\": \"9e078a9c60c95b067ae27fd445499f95409b3637ca021594c6dfe5c2ca0fe7c8\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}"
+   ],
+   "reaction_class": "pd_oa_ari (model: Pd(PH3)2 + ArI -> cis-Pd(Ar)(I)(PH3)2, GFN2-xTB)",
+   "template_id": "pd0_pph3x2_ari_oa_v1"
+  },
+  {
+   "active_primitives": [
+    {
+     "atoms": [
+      1,
+      2
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    },
+    {
+     "atoms": [
+      0,
+      1
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    },
+    {
+     "atoms": [
+      0,
+      2
+     ],
+     "axis": null,
+     "kind": "bond",
+     "weight": 1.0
+    }
+   ],
+   "approved": false,
+   "core_coords": [
+    [
+     -0.684086,
+     -0.727084,
+     -0.011809
+    ],
+    [
+     1.289053,
+     -0.324704,
+     -0.253695
+    ],
+    [
+     -0.001607,
+     1.143188,
+     0.180372
+    ],
+    [
+     -3.013498,
+     0.050057,
+     0.162551
+    ],
+    [
+     -0.835386,
+     -2.992232,
+     -0.007035
+    ],
+    [
+     2.250841,
+     -0.489339,
+     0.736849
+    ],
+    [
+     1.661446,
+     -0.328354,
+     -1.596904
+    ],
+    [
+     -0.303261,
+     2.164087,
+     -0.655265
+    ],
+    [
+     -0.363502,
+     1.504381,
+     1.444936
+    ]
+   ],
+   "core_smarts": "[#46:1](~[#6:2](~[#6:6])~[#6:7])(~[#7:3](~[#6:8])~[#6:9])(~[#15:4])~[#15:5]",
+   "core_symbols": [
+    "Pd",
+    "C",
+    "N",
+    "P",
+    "P",
+    "C",
+    "C",
+    "C",
+    "C"
+   ],
+   "expected_imag_freq_range": [
+    -305.649201,
+    -183.389521
+   ],
+   "provenance": [
+    "{\"artifact_dir\": \"research/cores/v0.7.0/runs2/pd_re_arn/H/route\", \"atom_map\": [0, 1, 16, 21, 25, 2, 6, 12, 15], \"calculator\": \"xtb\", \"charge\": 0, \"command\": [\"python\", \"-m\", \"eta_tsopt\", \"route\", \"--guess\", \"research/cores/v0.7.0/runs2/pd_re_arn/H/band/guess.xyz\", \"--reactant\", \"research/cores/v0.7.0/runs2/pd_re_arn/H/band/r_relaxed.xyz\", \"--product\", \"research/cores/v0.7.0/runs2/pd_re_arn/H/band/p_relaxed.xyz\", \"--calc\", \"xtb\", \"--charge\", \"0\", \"--mult\", \"1\", \"--priors\", \"research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json\", \"--no-cores\", \"--no-stage\", \"--traj\", \"--out\", \"research/cores/v0.7.0/runs2/pd_re_arn/H/route\"], \"date\": \"2026-12-16\", \"env\": {\"OMP_NUM_THREADS\": \"1\"}, \"eta_tsopt_version\": \"0.6.0\", \"frame\": \"centroid\", \"imag_freq_cm1\": -244.519361163274, \"inputs\": {\"guess\": {\"path\": \"research/cores/v0.7.0/runs2/pd_re_arn/H/band/guess.xyz\", \"sha256\": \"f8cbbabf99a0551d5ebbe6fd3bdf056fd3679d712337fe0405144a5ade8ef207\"}, \"product\": {\"path\": \"research/cores/v0.7.0/runs2/pd_re_arn/H/band/p_relaxed.xyz\", \"sha256\": \"74143a57925acf7918fd06f5f0be067468a051ba1910b080ba1383966675ff30\"}, \"reactant\": {\"path\": \"research/cores/v0.7.0/runs2/pd_re_arn/H/band/r_relaxed.xyz\", \"sha256\": \"f60b5c22448d988e9218f2918248daf5774a3039b4144a87d78cfe7db27f4456\"}}, \"irc_reaction_match\": true, \"irc_verified\": true, \"method\": \"GFN2-xTB\", \"multiplicity\": 1, \"n_imaginary\": 1, \"priors_sha256\": \"688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad\", \"result_sha256\": \"80bea16ee057f1a8032e22f7758773bf24b9241e602c7dfad3fbf76f792c4430\", \"scheme\": \"computed\", \"template_id\": \"pd2_pph3x2_arpyrrolyl_re_v1\", \"tier_used\": \"scan\", \"ts_sha256\": \"db09852a4c27b152d178db0c7f69f906041da1d44db98826da9612287e4d063c\", \"xtb_version\": \"6.8.0\", \"xtb_version_source\": \"xtb --version run by check_cores derive\"}"
+   ],
+   "reaction_class": "pd_re_arn (model: cis-Pd(Ar)(pyrrolyl)(PH3)2 -> Ar-pyrrole + Pd(PH3)2, GFN2-xTB)",
+   "template_id": "pd2_pph3x2_arpyrrolyl_re_v1"
   }
  ]
 }

@@ -1,0 +1,74 @@
+[
+ {
+  "bytes": 7113,
+  "frames": 11,
+  "path": "band/band/L0/band_final.xyz.gz",
+  "sha256": "056e072e3aca84081cc6de3e63fbf9152d7cf503441b423a958889bea039c0ef"
+ },
+ {
+  "bytes": 66160,
+  "frames": 112,
+  "path": "band/band/L0/peak_per_iter.xyz.gz",
+  "sha256": "b28b99aa8528357aae3e62f60662c72e6e712ca9379b6448860a2b478e8533bc"
+ },
+ {
+  "bytes": 7075,
+  "frames": 11,
+  "path": "band/band/L1/band_final.xyz.gz",
+  "sha256": "a734cb3798e33f29ea85920395cc20035e1c750707d7fe10c84132247d0e8bde"
+ },
+ {
+  "bytes": 35377,
+  "frames": 60,
+  "path": "band/band/L1/peak_per_iter.xyz.gz",
+  "sha256": "617120c462987a888c8d5e49b330e1d74d17f6222da6d75fdf7859ad3d4050a7"
+ },
+ {
+  "bytes": 10491,
+  "frames": 15,
+  "path": "route/traj/2_direct.scan.points.xyz.gz",
+  "sha256": "92d47690ab5cee8cdc4754719349889e2c7d8e3c6f1a27a396157db0a7634724"
+ },
+ {
+  "bytes": 290827,
+  "frames": 500,
+  "path": "route/traj/2_direct.scan.relax.xyz.gz",
+  "sha256": "a7ebcc1e6de534447f34a702d508ca1352b9f8012bf131dd968ce18a48362d05"
+ },
+ {
+  "bytes": 64339,
+  "frames": 101,
+  "path": "route/traj/guess.prfo.xyz.gz",
+  "sha256": "003fd11ec6d59676739e8e8a7bc421b0bb4d4a0b3d062d93eb284314435ac5f7"
+ },
+ {
+  "bytes": 723,
+  "frames": 1,
+  "path": "route/traj/scan.check_ts.xyz.gz",
+  "sha256": "90c6d4c2ce64278f089c985393507a177195f875b8ed0896d4229b93832fdc84"
+ },
+ {
+  "bytes": 723,
+  "frames": 1,
+  "path": "route/traj/scan.irc_backward.xyz.gz",
+  "sha256": "1d9132fcc5a3c4e82bafeefcaf30cd8da12f54cd40de1c2a65f4314c565501de"
+ },
+ {
+  "bytes": 721,
+  "frames": 1,
+  "path": "route/traj/scan.irc_forward.xyz.gz",
+  "sha256": "d3a544b142a63847716c17bd2e9d850718ce820c68edc83a488bbedea48e8027"
+ },
+ {
+  "bytes": 7703,
+  "frames": 11,
+  "path": "route/traj/scan.points.xyz.gz",
+  "sha256": "ec95801004744002f06b57b0b4f91d58663393bc07018d7462fef6e8eecaa009"
+ },
+ {
+  "bytes": 2181,
+  "frames": 3,
+  "path": "route/traj/scan.prfo.xyz.gz",
+  "sha256": "a4a8e4c4ad62af409c15584a94c3f8869195de0824bdd44d6e8a74e3d080cfeb"
+ }
+]

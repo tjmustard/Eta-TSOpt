@@ -1,0 +1,17 @@
+{
+ "active_atoms": [
+  0,
+  8,
+  18
+ ],
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/make_metal_fixtures.py --rxn pt_oa_sih --sub Me --out tests/data/metal",
+ "eta2_atoms": [
+  0,
+  8
+ ],
+ "multiplicity": 1,
+ "multiplicity_reason": "Pt(0) to Pt(II), closed shell",
+ "rxn": "pt_oa_sih",
+ "sub": "Me"
+}

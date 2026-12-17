@@ -1,0 +1,456 @@
+{
+ "calculator": {
+  "checkpoint_sha256": "b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+  "device": "cuda",
+  "fairchem_core_version": "2.26.0",
+  "inference_settings": "high-precision",
+  "model_name": "uma-s-1p2p1",
+  "task_name": "omol",
+  "torch_version": "2.13.0"
+ },
+ "character": [
+  {
+   "along_contact": false,
+   "freq_cm1": -17.8911785663665,
+   "judged": true,
+   "overlap": {
+    "Ru6-C0": 0.0007906987991580568,
+    "Ru6-H3": 0.0019422981984505783
+   },
+   "overlap_info": {
+    "C0-C7": 7.835546979841936e-05,
+    "C0-H3": 0.000694750903383605,
+    "Ru6-C1": 0.000585177731777204
+   },
+   "overlap_mass_weighted": {
+    "Ru6-C0": 0.0016719882229223803,
+    "Ru6-H3": 0.0012522088426745208
+   },
+   "share_ru6_c0_h3": 0.008346584261209754,
+   "top_atoms": [
+    [
+     26,
+     "H",
+     0.10409082149866081
+    ],
+    [
+     24,
+     "H",
+     0.08629387258007021
+    ],
+    [
+     22,
+     "H",
+     0.07976876593479461
+    ],
+    [
+     21,
+     "H",
+     0.06455157946371255
+    ],
+    [
+     41,
+     "H",
+     0.05307275833427977
+    ]
+   ]
+  }
+ ],
+ "checks": {
+  "finite_difference": true,
+  "not_along_contact": true,
+  "reproduced": true
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r23.py",
+  "--item",
+  "me-mode"
+ ],
+ "condition": "TJ, 'A: fail below -50 (Rec)' (relay row qitem-20261211003100-dad9c49d): each frequency in [-50, 0) is shown to be a rotor or ligand twist, not motion along Ru6...H3 / Ru6...C0; a soft mode along the agostic contact fails the check",
+ "counts": {
+  "fd_gradient_runs": 294,
+  "grad_calls": 0,
+  "hess_calls": 1
+ },
+ "electronic_state": {
+  "charge": 1,
+  "multiplicity": 1,
+  "reason": "TJ A: H+ on C7, cation +1, closed-shell singlet (advisor row qitem-20261210165230-08d51d9e)"
+ },
+ "eta_tsopt_tree_sha256": "7a83c872c7f305e700cc34a6e4a10dc06b9887fcc5ea7ed638a53ef5ef8ffa74",
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "freq": {
+  "at_stationary_point": true,
+  "frequencies_cm1": [
+   -17.8911785663665,
+   15.234167503740297,
+   24.34992371825632,
+   30.667152571304573,
+   35.58250398909151,
+   49.070982344990014,
+   62.9375052460228,
+   81.3195289378765,
+   87.6083540332308,
+   94.36210015180409,
+   105.84537702269806,
+   119.44518071807832,
+   134.53208630905345,
+   143.4035847873303,
+   155.3997109963221,
+   175.15947014415016,
+   175.3987603266528,
+   192.48577530929404,
+   196.42930136460512,
+   206.70671458689077,
+   215.67008142207794,
+   227.32297949814446,
+   236.32266912412737,
+   240.36584298977039,
+   251.75628493427467,
+   261.75636830838823,
+   303.73771490117815,
+   333.2655032246231,
+   353.91183117022325,
+   381.96458048138794,
+   394.12172233156576,
+   403.4271448084031,
+   438.2850939621029,
+   447.19375073513925,
+   510.5490640811095,
+   557.7129365727461,
+   565.1628422338698,
+   567.8069062758502,
+   586.0283115128349,
+   615.6648880417558,
+   618.7773238392139,
+   625.4650657274798,
+   626.6286075124597,
+   646.5753022880305,
+   684.7278234123465,
+   690.0218290241183,
+   731.4115525171105,
+   740.5010996942227,
+   748.2972286572888,
+   749.6967948328756,
+   768.8122250207891,
+   792.9030313266887,
+   846.5724966372558,
+   874.4853503572236,
+   882.638204670746,
+   904.73701508615,
+   924.4805081299014,
+   940.7089624399784,
+   956.1789753172199,
+   963.162835854806,
+   970.5768390726078,
+   994.2699304708821,
+   1019.894347974262,
+   1027.3121782637124,
+   1058.7169148966602,
+   1065.384683310154,
+   1074.5837876170483,
+   1084.7124768521835,
+   1099.0192837083348,
+   1113.3298472684503,
+   1114.9948762665526,
+   1115.732611820729,
+   1132.8563233729178,
+   1140.7687916486889,
+   1145.0424373389221,
+   1156.526697561444,
+   1166.1348816547359,
+   1170.3351312073398,
+   1216.064024136922,
+   1232.9967366590097,
+   1245.4024584058911,
+   1247.5946012049153,
+   1253.0220538947015,
+   1258.4947585019925,
+   1270.6715716782294,
+   1296.449475277456,
+   1318.0059001416466,
+   1320.0636961459522,
+   1330.1507791017857,
+   1347.5554953629014,
+   1352.7586309791436,
+   1361.1090188274136,
+   1394.793144441705,
+   1402.2337144174057,
+   1431.1469256399985,
+   1433.0851221976018,
+   1443.1182382803852,
+   1456.6730112623645,
+   1461.301864996253,
+   1462.2977526251532,
+   1465.5803804050893,
+   1467.6068434077863,
+   1475.5157496669437,
+   1479.8316027400174,
+   1480.9267200384652,
+   1482.1098650363344,
+   1498.2429449839456,
+   1498.6404746964813,
+   1511.9456908685215,
+   1518.2581218240314,
+   1522.9876146382928,
+   1536.1393300957857,
+   1565.9728457697327,
+   1636.9635064344332,
+   1639.9646138487565,
+   1711.5952148462372,
+   1994.4660727392045,
+   3010.6008436267443,
+   3027.7040226063214,
+   3049.871254641055,
+   3050.5748794019,
+   3051.7372203157124,
+   3064.1005959389922,
+   3064.6351464125064,
+   3071.481977487536,
+   3092.6289484206022,
+   3098.5346206425447,
+   3100.8143533652424,
+   3109.7054343032564,
+   3111.9584890176257,
+   3119.3816884028743,
+   3126.1875836405707,
+   3149.9244140192013,
+   3156.390044311236,
+   3179.798080764955,
+   3289.2392097676347,
+   3297.270230785298,
+   3312.8677600510596,
+   3317.126542609998,
+   3654.4723790670746,
+   3665.2253620844594
+  ],
+  "hessian_method": "finite_difference",
+  "lowest_cm1": [
+   -17.8911785663665,
+   15.234167503740297,
+   24.34992371825632,
+   30.667152571304573,
+   35.58250398909151,
+   49.070982344990014,
+   62.9375052460228
+  ],
+  "masses_source": "rdkit-most-common-isotope",
+  "n_imaginary": 0,
+  "n_modes": 141,
+  "soft_negative_cm1": [
+   -17.8911785663665
+  ]
+ },
+ "gradient": {
+  "gradient_max_eh_per_ang": 0.0006701764547021452,
+  "reference_relax_gradient_max": 0.0006701830294289412
+ },
+ "inputs": {
+  "research/cores/v0.7.0/measure-r21/ru-ch3/fixture/fixture.json": "80674d11653d8d954fde02b898d0b0b8da7d7b77635182c18ea0b2381ccdd9f6",
+  "research/cores/v0.7.0/measure-r21/ru-ch3/fixture/p_run.xyz": "3d4aa267c9fe9c23f6db5036f839ec16fc64ad75131a021d55008cc80971db22",
+  "research/cores/v0.7.0/measure-r22/ru-ch3-uma/p_uma_relaxed.xyz": "e27d9898b402c67400b7651dd08a02b7baf6285a57deb0113bc85454f1560b6e",
+  "research/cores/v0.7.0/measure-r22/ru-ch3-uma/run.json": "6ce8cecdfbbc3527daf00aeeab982fbfd74e91bfab2bb20bcaea5cef0de1e979"
+ },
+ "item": "me-mode",
+ "outcome": "PASS",
+ "reference": {
+  "run": "research/cores/v0.7.0/measure-r22/ru-ch3-uma/run.json",
+  "sha256": "6ce8cecdfbbc3527daf00aeeab982fbfd74e91bfab2bb20bcaea5cef0de1e979",
+  "verdict": "PASS"
+ },
+ "reproduction": {
+  "max_abs_dev_cm1": 0.020858678600006897,
+  "n_imaginary": [
+   0,
+   0
+  ],
+  "n_modes": [
+   141,
+   141
+  ],
+  "n_soft": [
+   1,
+   1
+  ],
+  "reproduced": true,
+  "soft_dev_cm1": 0.0015200732206466228,
+  "tolerance_cm1": 1.0
+ },
+ "rxn": "ru_ins_ch3",
+ "settings": {
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "UMARuntimeCalculator": {
+   "_FD_STEP_BOHR": {
+    "source": "default",
+    "value": 0.005,
+    "why": "the frequency check's finite-difference Hessian"
+   },
+   "_INFERENCE_SETTINGS": {
+    "source": "default",
+    "value": "high-precision",
+    "why": "module constant"
+   },
+   "checkpoint": {
+    "source": "default",
+    "value": null,
+    "why": "fairchem's Hugging Face cache, read with local_files_only=True"
+   },
+   "device": {
+    "source": "measurement",
+    "value": "cuda",
+    "why": "the level would run on the GPU in a gate; R14 part 1 section 1"
+   },
+   "model_name": {
+    "source": "default",
+    "value": "uma-s-1p2p1",
+    "why": null
+   },
+   "task_name": {
+    "source": "default",
+    "value": "omol",
+    "why": null
+   }
+  },
+  "freq": {
+   "hessians": {
+    "source": "measurement",
+    "value": 1,
+    "why": "one Hessian at the relaxed end"
+   },
+   "imag_cutoff_cm1": {
+    "source": "default",
+    "value": -50.0,
+    "why": "IRCVerifier's"
+   },
+   "masses": {
+    "source": "default",
+    "value": "rdkit-most-common-isotope",
+    "why": "IRCVerifier's"
+   },
+   "rigid_modes": {
+    "source": "default",
+    "value": "auto",
+    "why": "IRCVerifier's"
+   }
+  },
+  "me-mode": {
+   "calculator": {
+    "source": "measurement",
+    "value": "UMARuntimeCalculator",
+    "why": "TJ, 'A: fail below -50 (Rec)' (relay row qitem-20261211003100-dad9c49d): slice 31's UMA finite-difference Hessian recomputed once at its relaxed geometry, no relax, to read the soft mode's vector (part of the frequency check TJ authorized)"
+   }
+  },
+  "mode": {
+   "contacts": {
+    "source": "measurement",
+    "value": [
+     [
+      6,
+      3
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "why": "TJ's condition: motion along Ru6...H3 / Ru6...C0 fails the check"
+   },
+   "info_contacts": {
+    "source": "measurement",
+    "value": [
+     [
+      0,
+      3
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      0,
+      7
+     ]
+    ],
+    "why": "C0-H3, Ru6-C1 and C0-C7: for information, not judged"
+   },
+   "projection": {
+    "source": "measurement",
+    "value": "cartesian",
+    "why": "the question is whether the mode changes the Ru6-H3 or Ru6-C0 distance; d.s*sqrt(2) is that distance's rate of change per unit Cartesian displacement; mass weighting is reported, not judged"
+   },
+   "reproduce_tol_cm1": {
+    "source": "measurement",
+    "value": 1.0,
+    "why": "same geometry, code, checkpoint, device and FD step: equal up to GPU arithmetic order; far below the 32 cm-1 to the cutoff and the 33 cm-1 gap to the next mode"
+   },
+   "threshold": {
+    "source": "measurement",
+    "value": 0.3,
+    "why": "along the agostic contact means overlap >= 0.30 with Ru6-H3 or Ru6-C0 (H3 carrying at least 18 % of the mode's squared amplitude along Ru6->H3); a random direction in 147 is about 0.08"
+   },
+   "top_atoms": {
+    "source": "measurement",
+    "value": 5,
+    "why": "the mode's five largest-moving atoms, by squared Cartesian amplitude"
+   }
+  }
+ },
+ "stages": {
+  "freq": {
+   "fd_gradient_runs": 294,
+   "grad_calls": 0,
+   "hess_calls": 1,
+   "stage_wall_s": 21.094
+  }
+ },
+ "status": "finished",
+ "stop_reason": "completed",
+ "verdict": "PASS",
+ "wall_s": 38.279,
+ "xtb_version": null
+}

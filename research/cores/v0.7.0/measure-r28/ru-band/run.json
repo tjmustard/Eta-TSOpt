@@ -1,0 +1,77 @@
+{
+ "band_error": "CalculatorRunError: xtb exited with 128\n--- stderr ---\nabnormal termination of xtb\n\n--- stdout ---\n2.0000           -0.4675629             -12.7230\n        63        2.0000           -0.4667090             -12.6998\n        64        1.9985           -0.4612658             -12.5517\n        65        1.9669           -0.4583284             -12.4718\n        66        1.8302           -0.4567061             -12.4276\n        67        1.4455           -0.4553577             -12.3909 (HOMO)\n        68        0.7535           -0.4539692             -12.3531 (LUMO)\n        69        0.0055           -0.4488539             -12.2139\n        70                         -0.4361411             -11.8680\n        71                         -0.4159513             -11.3186\n        72                         -0.3977063             -10.8221\n       ...                                ...                  ...\n       136                          1.5746643              42.8488\n      -------------------------------------------------------------\n                  HL-Gap            0.0013885 Eh            0.0378 eV\n             Fermi-level           -0.4544475 Eh          -12.3661 eV\n\n SCC (total)                   0 d,  0 h,  0 min,  0.260 sec\n SCC setup                      ...        0 min,  0.000 sec (  0.060%)\n Dispersion                     ...        0 min,  0.000 sec (  0.128%)\n classical contributions        ...        0 min,  0.000 sec (  0.018%)\n integral evaluation            ...        0 min,  0.005 sec (  1.806%)\n iterations                     ...        0 min,  0.252 sec ( 96.885%)\n molecular gradient             ...        0 min,  0.003 sec (  1.047%)\n printout                       ...        0 min,  0.000 sec (  0.050%)\n\n########################################################################\n[ERROR] Program stopped due to fatal error\n-3- Single point calculation terminated\n-2- xtb_calculator_singlepoint: Electronic structure method terminated\n-1- scf: Self consistent charge iterator did not converge\n########################################################################\n",
+ "band_exit": 1,
+ "band_failing_image": 5,
+ "band_json": true,
+ "blobs": {
+  "research/cores/v0.7.0/tools/band_guess.py": "762d0b2d2cf804b53e262f31690d90c65323fe93",
+  "research/cores/v0.7.0/tools/run_metal.py": "2b359609b0dcf3287a191b24b8833c354b41ac71",
+  "src/eta_tsopt/cli.py": "458358f36242b736996effea102a7e5093443fec",
+  "src/eta_tsopt/router/universal.py": "093eee351d963b12221e895e4a7a3896d9ab4048",
+  "src/eta_tsopt/scan/bisection.py": "7caa4336f2e5ed0579f8266edf92220544cd32db"
+ },
+ "cause_class": "exit_nonzero",
+ "changed": {
+  "now": "762d0b2d2cf804b53e262f31690d90c65323fe93",
+  "setting": "band_guess.py",
+  "was": "1aa62bd90886379900c013c18f0e69d542e7b6ff",
+  "why": "TJ, 'B: measure first': Ru's band rerun under the record fix (8d10cd0) to learn the cause; not a fix"
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r28.py",
+  "--item",
+  "ru-band"
+ ],
+ "converged": false,
+ "electronic_state": {
+  "charge": 1,
+  "multiplicity": 1
+ },
+ "eta_tsopt_version": "0.6.0",
+ "failing_image_xyz": true,
+ "failure": "calculator_error",
+ "head": "6ca616126abb6920bf0cb3902166a6b2886398e4",
+ "image_energies_eh": [
+  -71.78412425086,
+  -71.66527301773,
+  -71.50206755519,
+  -70.94721371934,
+  -71.62841223334,
+  -71.09287370513,
+  -71.58483316865,
+  -71.62670706293,
+  -71.69920193844,
+  -71.73549703838,
+  -71.78940400737
+ ],
+ "inputs": [
+  {
+   "path": "tests/data/metal/ru_ins_ch3/H/r_run.xyz",
+   "sha256": "69db01084896014f4122786a2d1697975351dfbe65baf128492f3c030aed4cd5"
+  },
+  {
+   "path": "tests/data/metal/ru_ins_ch3/H/p_run.xyz",
+   "sha256": "3d4aa267c9fe9c23f6db5036f839ec16fc64ad75131a021d55008cc80971db22"
+  }
+ ],
+ "item": "ru-band",
+ "n_grad_calls": 4241,
+ "refuted": false,
+ "relax_cause_class": {
+  "p": "none",
+  "r": "none"
+ },
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_error": null,
+ "source_run": {
+  "path": "research/cores/v0.7.0/runs/ru_ins_ch3/H/run.json",
+  "sha256": "a7bd058ffc4550233b0b5645796bdc45992baedf2631ed7c675a42e20217aa33"
+ },
+ "status": "finished",
+ "wall_s": 755.231,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

@@ -204,18 +204,18 @@ def test_no_prior_exact_only(table: MotifTable) -> None:
     assert result.stop_reason == "no_prior"
     assert not result.converged
     assert result.missing_keys == (
-        "C_sp2_cn3--breaking:ring3--Cl_term_cn1",
-        "C_sp2_cn3--forming:ring3--Pd_sd_cn2",
-        "Cl_term_cn1--forming:ring3--Pd_sd_cn2",
+        "C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd",
+        "C_sp2_cn3--forming:ring3--Pd_sd_cn2@Pd",
+        "Cl_term_cn1--forming:ring3--Pd_sd_cn2@Pd",
     )
     assert objective.n_grad_calls == 0
     assert result.diagnostics["n_grad_calls"] == 0
     assert np.array_equal(result.x, x_r)
     assert result.active == ()
 
-    pd_breaking = table.get("C_sp2_cn3--breaking:ring3--Cl_term_cn1")
+    pd_breaking = table.get("C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd")
     assert pd_breaking is not None
-    moved = entry_with(pd_breaking, motif_key="C_sp2_cn3--breaking:acyclic--Cl_term_cn1")
+    moved = entry_with(pd_breaking, motif_key="C_sp2_cn3--breaking:acyclic--Cl_term_cn1@Pd")
     swapped = MotifTable(
         [e for e in table.entries if e.motif_key != pd_breaking.motif_key] + [moved],
         allow_synthetic=True,
@@ -223,7 +223,7 @@ def test_no_prior_exact_only(table: MotifTable) -> None:
     objective, x_r, x_p = surrogate_objective("pd_phcl")
     level_one = seed_tier15(objective, x_r, x_p, swapped)
     assert level_one.stop_reason == "no_prior"
-    assert level_one.missing_keys == ("C_sp2_cn3--breaking:ring3--Cl_term_cn1",)
+    assert level_one.missing_keys == ("C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd",)
     assert objective.n_grad_calls == 0
     level_two = seed_tier15(objective, x_r, x_p, swapped, max_fallback_level=2)
     assert level_two.stop_reason == "seeded"

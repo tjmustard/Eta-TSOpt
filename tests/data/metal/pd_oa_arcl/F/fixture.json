@@ -1,0 +1,17 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  12
+ ],
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/make_metal_fixtures.py --rxn pd_oa_arcl --sub F --out tests/data/metal",
+ "eta2_atoms": [
+  1,
+  2
+ ],
+ "multiplicity": 1,
+ "multiplicity_reason": "Pd(0) to Pd(II), closed shell",
+ "rxn": "pd_oa_arcl",
+ "sub": "F"
+}

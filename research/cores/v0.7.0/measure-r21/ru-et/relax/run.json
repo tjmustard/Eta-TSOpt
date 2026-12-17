@@ -1,0 +1,437 @@
+{
+ "checks": {
+  "diff_exact": false,
+  "n29_h40_p": true,
+  "n29_h40_r": true
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r21.py",
+  "--item",
+  "et"
+ ],
+ "contacts": {
+  "p": {
+   "relaxed": {
+    "ru6_c7": 3.2737495800446546,
+    "ru6_close": [
+     [
+      0,
+      "C",
+      2.324553535751152
+     ],
+     [
+      1,
+      "C",
+      2.0343241139148738
+     ],
+     [
+      3,
+      "H",
+      1.7286245775541267
+     ],
+     [
+      16,
+      "C",
+      1.9940099888313623
+     ]
+    ],
+    "ru6_hn": 4.136103731218253
+   },
+   "start": {
+    "ru6_c7": 4.180176388501271,
+    "ru6_close": [
+     [
+      1,
+      "C",
+      1.9999999962255715
+     ],
+     [
+      16,
+      "C",
+      2.0
+     ]
+    ],
+    "ru6_hn": 4.496262025313622
+   }
+  },
+  "r": {
+   "relaxed": {
+    "ru6_c7": 2.0251504655760875,
+    "ru6_close": [
+     [
+      0,
+      "C",
+      2.2172814615526257
+     ],
+     [
+      1,
+      "C",
+      2.12914936796939
+     ],
+     [
+      7,
+      "C",
+      2.0251504655760875
+     ],
+     [
+      16,
+      "C",
+      1.9887802047533087
+     ],
+     [
+      51,
+      "H",
+      2.20904973072063
+     ]
+    ],
+    "ru6_hn": 2.20904973072063
+   },
+   "start": {
+    "ru6_c7": 2.0000000016523525,
+    "ru6_close": [
+     [
+      0,
+      "C",
+      1.999999990732868
+     ],
+     [
+      1,
+      "C",
+      1.9999999935320396
+     ],
+     [
+      7,
+      "C",
+      2.0000000016523525
+     ],
+     [
+      16,
+      "C",
+      1.999999998543469
+     ]
+    ],
+    "ru6_hn": 2.563489945198388
+   }
+  }
+ },
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 402,
+  "hess_calls": 0
+ },
+ "electronic_state": {
+  "charge": 1,
+  "multiplicity": 1,
+  "reason": "TJ A: H+ on C7, cation +1, closed-shell singlet (advisor row qitem-20261210165230-08d51d9e)"
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/measure-r21/ru-et/fixture/fixture.json": "c1059a10f893033a5b65d748436e670f483da6672b404ca11f47153435e5f767",
+  "research/cores/v0.7.0/measure-r21/ru-et/fixture/p_run.xyz": "f4a734cd4d12633a036df845ff09d06d766461cb46dbb4faa26759df2492e29b",
+  "research/cores/v0.7.0/measure-r21/ru-et/fixture/r_run.xyz": "e76983de92a851d59f2568a1ea9991c6a342f0792f0bd982c21533ddcbc9c2c2"
+ },
+ "item": "et",
+ "outcome": "FAIL:diff",
+ "rc_rule": {
+  "checks": {
+   "diff_exact": false,
+   "n29_h40_p": true,
+   "n29_h40_r": true
+  },
+  "rule": "slice 24's metathesis rule (measure_r14.verdict_rc); not this slice's verdict",
+  "verdict": "FAIL:diff"
+ },
+ "reaction": {
+  "bonds": {
+   "breaking": [
+    [
+     0,
+     6
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "forming": [
+    [
+     0,
+     7
+    ]
+   ]
+  },
+  "step": "1,2-migratory insertion"
+ },
+ "relax": {
+  "p": {
+   "converged": false,
+   "energy_eh": -74.95580950788,
+   "error": null,
+   "gradient_max": 0.0009884752610127665,
+   "graph_changes": {
+    "gained": [
+     [
+      0,
+      6
+     ],
+     [
+      3,
+      6
+     ]
+    ],
+    "lost": []
+   },
+   "n_rejected": 0,
+   "n_steps": 200,
+   "relaxed": {
+    "c0_c7": 1.5262028307620086,
+    "c7_c8": 1.524847599610644,
+    "c7_h40": 5.650959600432893,
+    "h40_nearest_heavy": {
+     "ang": 1.014353628015733,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.014353628015733,
+    "ru6_c0": 2.324553535781236,
+    "ru6_c1": 2.0343241139139034,
+    "ru6_h40": 2.724343307386863
+   },
+   "start": {
+    "c0_c7": 1.5000000056228033,
+    "c7_c8": 1.4999999958864423,
+    "c7_h40": 5.6112959449063435,
+    "h40_nearest_heavy": {
+     "ang": 1.0146882897244258,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.0146882897244258,
+    "ru6_c0": 2.7833431,
+    "ru6_c1": 1.9999999962255715,
+    "ru6_h40": 2.5315487855696555
+   },
+   "stop_reason": "max_steps",
+   "trust_radius_final": 0.15,
+   "trust_radius_initial": 0.15
+  },
+  "r": {
+   "converged": false,
+   "energy_eh": -74.95429153408,
+   "error": null,
+   "gradient_max": 0.0010140534063623882,
+   "graph_changes": {
+    "gained": [],
+    "lost": []
+   },
+   "n_rejected": 0,
+   "n_steps": 200,
+   "relaxed": {
+    "c0_c7": 3.024086127263158,
+    "c7_c8": 1.5120572944689834,
+    "c7_h40": 3.154828499897022,
+    "h40_nearest_heavy": {
+     "ang": 1.0128459990210976,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.0128459990210976,
+    "ru6_c0": 2.2172814615835423,
+    "ru6_c1": 2.1291493679993474,
+    "ru6_h40": 2.9391725190418967
+   },
+   "start": {
+    "c0_c7": 2.3083382285720693,
+    "c7_c8": 1.4999999935999357,
+    "c7_h40": 3.973559556322383,
+    "h40_nearest_heavy": {
+     "ang": 1.0146882960467702,
+     "atom": 29,
+     "element": "N"
+    },
+    "n29_h40": 1.0146882960467702,
+    "ru6_c0": 1.999999990732868,
+    "ru6_c1": 1.9999999935320396,
+    "ru6_h40": 2.5315487879823615
+   },
+   "stop_reason": "max_steps",
+   "trust_radius_final": 0.15,
+   "trust_radius_initial": 0.15
+  }
+ },
+ "relaxed_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     7
+    ],
+    "key": "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     3,
+     6
+    ],
+    "key": "H_s_cn1--forming:ring3--Ru_sd_cn5@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     7
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Ru_sd_cn5@Ru"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--Ru_sd_cn5--H_s_cn1@Ru",
+   "C_sp3_cn4--breaking:ring3--Ru_sd_cn5@Ru",
+   "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru",
+   "H_s_cn1--forming:ring3--Ru_sd_cn5@Ru"
+  ]
+ },
+ "rxn": "ru_ins_c2h5",
+ "settings": {
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "stages": {
+  "relax_p": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 201,
+   "hess_calls": 0,
+   "stage_wall_s": 386.71,
+   "stop_reason": "max_steps"
+  },
+  "relax_r": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 201,
+   "hess_calls": 0,
+   "stage_wall_s": 387.124,
+   "stop_reason": "max_steps"
+  }
+ },
+ "status": "finished",
+ "stop_reason": "max_steps/max_steps",
+ "verdict": "FAIL:diff",
+ "wall_s": 773.843,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

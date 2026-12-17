@@ -1,0 +1,142 @@
+schema: openrig.mission/v0alpha1
+kind: mission
+# The project proof rollup counts only missions whose status is active or
+# release-candidate. A new mission is planned, so it stays outside the rollup
+# until you change this to active (or release-candidate).
+metadata:
+  name: "release-0.7.0"
+  status: active
+composition:
+  mission_markdown:
+    spec: SPEC.md
+  slices:
+    - ref: slices/01-library-validate-inspect/slice.yaml
+      order: 10
+      active: true
+    - ref: slices/02-library-cli/slice.yaml
+      order: 20
+      active: true
+    - ref: slices/04-library-signoff/slice.yaml
+      order: 40
+      active: true
+    - ref: slices/06-priors-snapshot-pin/slice.yaml
+      order: 50
+      active: true
+    - ref: slices/07-metal-context-keys/slice.yaml
+      order: 60
+      active: true
+    - ref: slices/08-metal-fixtures-heldouts/slice.yaml
+      order: 70
+      active: true
+    - ref: slices/18-derive-rerun-tokens/slice.yaml
+      order: 75
+      active: true
+    - ref: slices/09-band-driver-tools/slice.yaml
+      order: 80
+      active: true
+    - ref: slices/10-phase-g-gate/slice.yaml
+      order: 90
+      active: true
+    - ref: slices/11-computed-scheme-comparisons/slice.yaml
+      order: 100
+      active: true
+    - ref: slices/17-release-acs/slice.yaml
+      order: 160
+      active: true
+    - ref: slices/19-phase-g-diagnosis/slice.yaml
+      order: 170
+      active: true
+    - ref: slices/20-ru-heldout-local/slice.yaml
+      order: 180
+      active: true
+    - ref: slices/21-phase-g-measurements/slice.yaml
+      order: 190
+      active: true
+    - ref: slices/22-pd-a2-relaxed-actives/slice.yaml
+      order: 200
+      active: true
+    - ref: slices/23-route-wiring/slice.yaml
+      order: 210
+      active: true
+    - ref: slices/24-r14-ru-c7me-pt-uma/slice.yaml
+      order: 220
+      active: true
+    - ref: slices/25-library-provenance/slice.yaml
+      order: 230
+      active: true
+    - ref: slices/26-own-ts-replacements/slice.yaml
+      order: 240
+      active: true
+    - ref: slices/28-r18-snapshot-local/slice.yaml
+      order: 260
+      active: true
+    - ref: slices/29-r19-ru-chph-pt-arh/slice.yaml
+      order: 270
+      active: true
+    - ref: slices/30-r21-ru-alkyl-insertion/slice.yaml
+      order: 280
+      active: true
+    - ref: slices/31-r22-ru-ch3-uma-check/slice.yaml
+      order: 290
+      active: true
+    - ref: slices/32-r23-ru-ch3-mode-character/slice.yaml
+      order: 300
+      active: true
+    - ref: slices/33-phase-g-gate-2/slice.yaml
+      order: 310
+      active: true
+    - ref: slices/34-phase-g2-diagnosis/slice.yaml
+      order: 320
+      active: true
+    - ref: slices/35-phase-g2-measure/slice.yaml
+      order: 330
+      active: true
+    - ref: slices/36-r31-pd-relax-diagnosis/slice.yaml
+      order: 340
+      active: true
+    - ref: slices/37-r31-commercial-unsteered/slice.yaml
+      order: 350
+      active: true
+    - ref: slices/38-r32-panel-tooling/slice.yaml
+      order: 360
+      active: true
+    - ref: slices/39-r32-check-records/slice.yaml
+      order: 370
+      active: true
+    - ref: slices/40-r32-trajectories/slice.yaml
+      order: 380
+      active: true
+    - ref: slices/41-r32-scan-first-step/slice.yaml
+      order: 390
+      active: true
+    - ref: slices/44-r32-arn-fixtures-guard/slice.yaml
+      order: 400
+      active: true
+    - ref: slices/42-r32-tier3-start/slice.yaml
+      order: 410
+      active: true
+    - ref: slices/43-r32-zoom-band/slice.yaml
+      order: 420
+      active: true
+    - ref: slices/46-r32-panel-rerun/slice.yaml
+      order: 430
+      active: true
+    - ref: slices/47-r32-method-preview/slice.yaml
+      order: 440
+      active: true
+    - ref: slices/45-r32-relax-step-cap/slice.yaml
+      order: 450
+      active: true
+    - ref: slices/48-r37-backfill-comparisons/slice.yaml
+      order: 460
+      active: true
+    - ref: slices/49-r43-heldout-diag-tools/slice.yaml
+      order: 470
+      active: true
+    - ref: slices/50-r47-homescan-fixtures/slice.yaml
+      order: 480
+      active: true
+    - ref: slices/51-r48-version-pin/slice.yaml
+      order: 490
+      active: true
+# Optional team and SDLC sections are added here.

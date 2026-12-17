@@ -1,6 +1,7 @@
 """Slice 04: the A2 and A1 scanners on test-local surfaces (mission 5.8) and fakes."""
 
 import dataclasses
+import inspect
 import math
 
 import numpy as np
@@ -12,6 +13,7 @@ from eta_tsopt.coords.geodesic import GeodesicInternals
 from eta_tsopt.opt import FMAX_PHYSICAL, GeodesicMinimizer, GeodesicPRFOOptimizer, Objective
 from eta_tsopt.scan import (
     FMAX_SCAN,
+    MAX_RELAX_STEPS,
     BracketedBisectionScanner,
     CartesianSingleCoordScanner,
     RidgeScan,
@@ -394,6 +396,45 @@ def test_an_unconverged_relaxation_stops_the_scan(kind):
     assert result.best_energy_eh == result.records[0].energy_eh
     assert math.isfinite(result.best_energy_eh)
     assert DIAGNOSTIC_KEYS <= result.diagnostics.keys()
+    assert result.diagnostics["relax_stop_reason"] == "max_steps"
+
+
+@pytest.mark.parametrize("kind", ["A1", "A2"])
+def test_a_trust_radius_collapse_is_recorded_as_the_relax_stop_reason(kind, monkeypatch):
+    """A relaxation that stops on min_trust_radius stops the scan with that reason recorded."""
+    original = GeodesicMinimizer.minimize
+
+    def collapsed(self, *args):
+        result = original(self, *args)
+        diagnostics = {**result.diagnostics, "stop_reason": "min_trust_radius"}
+        return dataclasses.replace(result, converged=False, diagnostics=diagnostics)
+
+    monkeypatch.setattr(GeodesicMinimizer, "minimize", collapsed)
+    objective, x0 = problem(spectator=1.35)
+    result = run(kind, objective, x0)
+    assert result.stop_reason == "relaxation_failed"
+    assert result.diagnostics["relax_stop_reason"] == "min_trust_radius"
+    assert "error" not in result.diagnostics
+
+
+@pytest.mark.parametrize("kind", ["A1", "A2"])
+def test_a_converged_scan_records_no_relax_stop_reason(kind):
+    """A converged scan carries the relax_stop_reason key, as None."""
+    objective, x0 = problem()
+    result = run(kind, objective, x0)
+    assert result.converged
+    assert "relax_stop_reason" in result.diagnostics
+    assert result.diagnostics["relax_stop_reason"] is None
+
+
+@pytest.mark.parametrize("kind", ["A1", "A2"])
+def test_a_relaxation_calculator_error_records_its_relax_stop_reason(kind):
+    """A calculator error inside a relaxation is recorded; stop_reason and error are unchanged."""
+    objective, x0 = problem(fail_at=5, spectator=1.09)
+    result = run(kind, objective, x0)
+    assert result.stop_reason == "calculator_error"
+    assert "boom" in result.diagnostics["error"]
+    assert result.diagnostics["relax_stop_reason"] == "calculator_error"
 
 
 def test_an_angle_stepped_past_the_limit_stops_before_relaxing(monkeypatch):
@@ -535,3 +576,14 @@ def test_call_counts_are_deltas_on_a_reused_objective():
     assert first.n_hess_calls == second.n_hess_calls == 0
     assert DIAGNOSTIC_KEYS <= first.diagnostics.keys()
     assert "error" not in first.diagnostics
+
+
+def test_default_relaxation_step_cap_is_the_named_constant():
+    """Slice 45 (ADR-0074): one constant, 500, is the default of both scanners and is recorded."""
+    assert MAX_RELAX_STEPS == 500
+    for scanner in (BracketedBisectionScanner, CartesianSingleCoordScanner):
+        default = inspect.signature(scanner.__init__).parameters["max_relax_steps"].default
+        assert default == MAX_RELAX_STEPS
+    objective, x0 = problem()
+    result = run("A2", objective, x0)
+    assert result.diagnostics["max_relax_steps"] == 500

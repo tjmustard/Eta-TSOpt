@@ -1,0 +1,74 @@
+[
+ {
+  "bytes": 7158,
+  "frames": 11,
+  "path": "band/band/L0/band_final.xyz.gz",
+  "sha256": "632b7392975d5c75d47d5d7f1e3e55ee2c8bfd1233a15a1249de00de784dbf56"
+ },
+ {
+  "bytes": 113160,
+  "frames": 193,
+  "path": "band/band/L0/peak_per_iter.xyz.gz",
+  "sha256": "8649937b95bf8c4758aafb5b849a0f133169df000ae5e9ed207f309142c85e54"
+ },
+ {
+  "bytes": 11921,
+  "frames": 17,
+  "path": "route/traj/2_direct.scan.points.xyz.gz",
+  "sha256": "e2479c427140814fbc56adcf5ab3387139c75bf2ab46ffa9a667ca2fb9a24e53"
+ },
+ {
+  "bytes": 257227,
+  "frames": 461,
+  "path": "route/traj/2_direct.scan.relax.xyz.gz",
+  "sha256": "edfa2840ab1671a5058259bc4927d35578c5f2ff93a6d470d4e6d31ebe2c96dd"
+ },
+ {
+  "bytes": 124055,
+  "frames": 201,
+  "path": "route/traj/3.lanczos.xyz.gz",
+  "sha256": "6978cab5fea75b074e52629edde616b471cfeb823ae96a1c82ae3096204ecee6"
+ },
+ {
+  "bytes": 727,
+  "frames": 1,
+  "path": "route/traj/guess.check_ts.xyz.gz",
+  "sha256": "c0034532eaa24c38edc5c53db29c4c40f5d28d4ca009eddde7a2ade59d5e889b"
+ },
+ {
+  "bytes": 30816,
+  "frames": 50,
+  "path": "route/traj/guess.prfo.xyz.gz",
+  "sha256": "ad00aafd0c540fb72a7bfee7478177d3991345adbbf466870316c8360378d796"
+ },
+ {
+  "bytes": 726,
+  "frames": 1,
+  "path": "route/traj/scan.check_ts.xyz.gz",
+  "sha256": "d9f000b295ba8f39f2ce6be0429fda8f8f3f5baeb6a9492963b2fb357a558616"
+ },
+ {
+  "bytes": 724,
+  "frames": 1,
+  "path": "route/traj/scan.irc_backward.xyz.gz",
+  "sha256": "9672add54c8a4fed54841a0facc01ee75cf6b0b8ded2efa69b970b0aecff8f77"
+ },
+ {
+  "bytes": 730,
+  "frames": 1,
+  "path": "route/traj/scan.irc_forward.xyz.gz",
+  "sha256": "ea49f56a1f75f823f7984fe617d3baf875b77e3d5df91d382fe570010c25a7f5"
+ },
+ {
+  "bytes": 7828,
+  "frames": 11,
+  "path": "route/traj/scan.points.xyz.gz",
+  "sha256": "02ba1febed6c6716cba663ba48fb9998345e53a9d1834b6cb025efb2be0692d9"
+ },
+ {
+  "bytes": 3577,
+  "frames": 6,
+  "path": "route/traj/scan.prfo.xyz.gz",
+  "sha256": "ce5d12b3e2e06866bea5a60378b0fadf9f49115e376c3e0fd094ec1c75183f9e"
+ }
+]

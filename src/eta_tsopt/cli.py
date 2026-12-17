@@ -1,10 +1,13 @@
-"""The command line: ``route`` and ``learned review``/``merge`` (mission release-0.6.0, 5.9).
+"""The command line: ``route``, ``learned`` and ``library``.
 
 ``route`` searches for a transition state from XYZ files and writes only into its ``--out``
 directory. ``learned`` is the person's approval step for the candidates that ``route`` stages.
+``library validate``/``inspect`` check and read the prior tables; they call no calculator and
+write no file (mission release-0.7.0, 5.5). ``library approve-motif``/``approve-template`` are
+TJ's sign-off commands (5.7); they write the one table named.
 
 Exit codes: 0 for success; 1 for an unverified search, a refused merge or a skipped write; 2 for a
-bad argument or file, before any calculator call.
+bad argument or file, before any calculator call. ``library validate`` exits 1 on a finding.
 
 Units: Angstrom, Hartree.
 """
@@ -28,7 +31,20 @@ from eta_tsopt.calculators.xtb_cli import XTBCliCalculator
 from eta_tsopt.errors import CalculatorUnavailableError
 from eta_tsopt.library.cores import CoreTable
 from eta_tsopt.library.overlay import merge_candidates, review
+from eta_tsopt.library.schema import MotifTable
+from eta_tsopt.library.sources import Ledger, render_sources_md
+from eta_tsopt.library.tools import (
+    REVIEWERS,
+    approve_motif,
+    approve_template,
+    approved_lines,
+    commercial_report,
+    inspect_reaction_priors,
+    load_motifs,
+    validate_library,
+)
 from eta_tsopt.router.universal import UniversalTSRouter
+from eta_tsopt.traj import XYZTrajectoryRecorder
 from eta_tsopt.types import InternalPrimitive, Molecule, TSResult
 
 _STAGING_NAME: Final = "learned_candidates.json"
@@ -117,6 +133,20 @@ def _write_result(out: Path, result: TSResult) -> None:
     (out / "result.json").write_text(text, encoding="utf-8")
 
 
+def _load_priors(path: str) -> MotifTable:
+    """Load the ``--priors`` motif table.
+
+    Raises:
+        ValueError: With a one-line message, if the file is unreadable or not a valid table.
+    """
+    try:
+        return MotifTable.load(path)
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        # One line: a model validation message spans several.
+        message = " ".join(str(exc).split())
+        raise ValueError(f"cannot read priors table {path}: {message}") from exc
+
+
 def _search(args: argparse.Namespace) -> TSResult:
     """Check every argument, then route; ``--out`` exists afterwards.
 
@@ -149,11 +179,17 @@ def _search(args: argparse.Namespace) -> TSResult:
     actives = None if args.active is None else _parse_active(args.active)
     router = UniversalTSRouter(
         cores=CoreTable.empty() if args.no_cores else None,
+        priors=None if args.priors is None else _load_priors(args.priors),
         theory=backend.theory,
         irc=not args.no_irc,
         irc_mode=args.irc_mode,
         max_grad_calls=args.max_grad_calls,
+        only_stage=getattr(args, "only_stage", None),
+        max_grad_equiv=getattr(args, "max_grad_equiv", None),
         learned_staging_path=None if args.no_stage else out / _STAGING_NAME,
+        recorder=XYZTrajectoryRecorder(out / "traj", symbols)
+        if getattr(args, "traj", False)
+        else None,
     )
     try:
         calculator = backend.factory()
@@ -229,6 +265,81 @@ def _merge(args: argparse.Namespace) -> int:
     return 1
 
 
+def _library_error(action: str, exc: Exception) -> int:
+    # One line: a model validation message spans several.
+    print(f"library {action}: {' '.join(str(exc).split())}", file=sys.stderr)
+    return 2
+
+
+def _library_validate(args: argparse.Namespace) -> int:
+    try:
+        if args.commercial:
+            lines, ok = commercial_report(
+                args.motifs, args.cores, args.sources, categories=args.categories
+            )
+        else:
+            report = validate_library(args.motifs, args.cores, sources_path=args.sources)
+            lines, ok = report.lines(categories=args.categories), report.ok
+        approved = approved_lines(args.motifs, args.cores) if args.list_approved else []
+    except (ValueError, OSError) as exc:
+        return _library_error("validate", exc)
+    for line in [*lines, *approved]:
+        print(line)
+    return 0 if ok else 1
+
+
+def _library_sources(args: argparse.Namespace) -> int:
+    try:
+        motifs = MotifTable.load(args.motifs) if args.motifs else load_motifs()
+        cores = CoreTable.load(args.cores) if args.cores else CoreTable.load_shipped()
+        text = render_sources_md(Ledger.load(args.sources), motifs, cores)
+    except (ValueError, OSError) as exc:
+        return _library_error("sources", exc)
+    sys.stdout.write(text)
+    return 0
+
+
+def _library_inspect(args: argparse.Namespace) -> int:
+    try:
+        report = inspect_reaction_priors(
+            args.reactant,
+            args.product,
+            motif_path=args.motifs,
+            cores_path=args.cores,
+            delta_e_rxn_eh=args.delta_e_eh,
+            max_level=args.max_level,
+        )
+    except (ValueError, OSError) as exc:
+        return _library_error("inspect", exc)
+    for line in report.lines():
+        print(line)
+    return 0
+
+
+def _library_approve(args: argparse.Namespace) -> int:
+    approve = approve_motif if args.kind == "motif" else approve_template
+    try:
+        outcome = approve(
+            args.table,
+            args.key,
+            reviewer=args.reviewer,
+            row=args.row,
+            commit=args.commit,
+            in_checkout=args.in_checkout,
+        )
+    except (ValueError, OSError) as exc:
+        return _library_error(args.action, exc)
+    if outcome.status == "approved":
+        print(
+            f"APPROVED {args.kind} {outcome.key} by={REVIEWERS[args.reviewer]} "
+            f"row={args.row} commit={args.commit}"
+        )
+        return 0
+    prefix, _, reason = outcome.status.partition(":")
+    print(f"REFUSED {reason}" if prefix == "refused" else f"SKIPPED {outcome.status}")
+    return 1
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m eta_tsopt")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -252,7 +363,21 @@ def _parser() -> argparse.ArgumentParser:
     route.add_argument(
         "--no-stage", action="store_true", help=f"do not write {_STAGING_NAME} into --out"
     )
+    route.add_argument("--priors", help="motif table file (default: the shipped one)")
     route.add_argument("--max-grad-calls", type=int)
+    route.add_argument(
+        "--only-stage",
+        choices=("1", "2:projected", "1.5", "2:direct", "guess", "scan", "3"),
+        help="run exactly this stage, if it is eligible on the input",
+    )
+    route.add_argument(
+        "--max-grad-equiv",
+        type=int,
+        help="hard search budget in gradient equivalents (Hessian = 6N); the check is outside it",
+    )
+    route.add_argument(
+        "--traj", action="store_true", help="write every path into <out>/traj/ (default: off)"
+    )
     route.add_argument("--out", required=True, help="new or empty output directory")
     route.set_defaults(run=_route)
 
@@ -274,6 +399,56 @@ def _parser() -> argparse.ArgumentParser:
     merge.add_argument("--into", required=True, help="learned table; created if missing")
     merge.add_argument("--accept", required=True, help="candidate ids, comma-separated, or 'all'")
     merge.set_defaults(run=_merge)
+
+    library = commands.add_parser("library", help="validate and inspect the prior tables")
+    tools = library.add_subparsers(dest="action", required=True)
+    validate = tools.add_parser(
+        "validate",
+        help="check both tables; write nothing",
+        description="validate reports the listed kinds; the loaders are the authority",
+    )
+    validate.add_argument("--categories", action="store_true", help="add one line per category")
+    validate.add_argument(
+        "--list-approved", action="store_true", help="add one line per signed-off entry"
+    )
+    validate.add_argument(
+        "--commercial",
+        action="store_true",
+        help="drop every item derived from a restricted source, then validate what is left",
+    )
+    validate.set_defaults(run=_library_validate)
+    inspect = tools.add_parser("inspect", help="show the priors of one reaction; write nothing")
+    inspect.add_argument("--reactant", required=True, help="XYZ file")
+    inspect.add_argument("--product", required=True, help="XYZ file, same atom order")
+    inspect.add_argument("--delta-e-eh", type=float, help="reaction energy in Hartree")
+    inspect.add_argument(
+        "--max-level", type=int, choices=(1, 2, 3), default=1, help="deepest lookup level"
+    )
+    inspect.set_defaults(run=_library_inspect)
+    credits = tools.add_parser(
+        "sources",
+        help="print SOURCES.md, built from the source ledger and the tables; write nothing",
+    )
+    credits.set_defaults(run=_library_sources)
+    for command in (validate, inspect, credits):
+        command.add_argument("--motifs", help="motif table file (default: the shipped one)")
+        command.add_argument("--cores", help="core table file (default: the shipped one)")
+    for command in (validate, credits):
+        command.add_argument("--sources", help="source ledger file (default: the shipped one)")
+    for name, kind, metavar in (
+        ("approve-motif", "motif", "KEY"),
+        ("approve-template", "core", "ID"),
+    ):
+        sign = tools.add_parser(name, help=f"TJ's sign-off of one {kind}", description=_LOCK_NOTE)
+        sign.add_argument("table", metavar="TABLE", help="table file to write")
+        sign.add_argument("key", metavar=metavar)
+        sign.add_argument("--row", required=True, help="queue row holding TJ's word")
+        sign.add_argument("--commit", required=True, help="40-hex HEAD the approval is made on")
+        sign.add_argument("--reviewer", default="tjmustard")
+        sign.add_argument(
+            "--in-checkout", action="store_true", help="allow a git checkout's package table"
+        )
+        sign.set_defaults(run=_library_approve, kind=kind)
     return parser
 
 

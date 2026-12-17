@@ -1,0 +1,43 @@
+{
+ "band_error": null,
+ "band_failing_image": null,
+ "charge": 0,
+ "converged": null,
+ "failure": "relax_graph_changed",
+ "guess_image": null,
+ "guess_level": null,
+ "image_energies_eh": [],
+ "multiplicity": 1,
+ "n_grad_calls": 0,
+ "peak_ill_defined": null,
+ "refinements": [],
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_error": null,
+ "relax_grad_calls": {
+  "p": 97,
+  "r": 89
+ },
+ "relax_graph_changed": {
+  "p": null,
+  "r": {
+   "broken": [],
+   "broken_names": [],
+   "formed": [
+    [
+     2,
+     11
+    ]
+   ],
+   "formed_names": [
+    "N-Pd"
+   ]
+  }
+ },
+ "run_diff": null,
+ "traj": {},
+ "wall_s": 60.085,
+ "zoom_scope": "local"
+}

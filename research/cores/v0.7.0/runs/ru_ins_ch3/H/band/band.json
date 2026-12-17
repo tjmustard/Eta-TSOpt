@@ -1,0 +1,63 @@
+{
+ "charge": 1,
+ "converged": false,
+ "failure": "calculator_error",
+ "image_energies_eh": [
+  -71.78412425086,
+  -71.66527301773,
+  -71.50206755519,
+  -70.94721371934,
+  -71.62841223334,
+  -71.09287370513,
+  -71.58483316865,
+  -71.62670706293,
+  -71.69920193844,
+  -71.73549703838,
+  -71.78940400737
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 4241,
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_grad_calls": {
+  "p": 188,
+  "r": 130
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     7
+    ],
+    "key": "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     3,
+     6
+    ],
+    "key": "H_s_cn1--forming:ring3--Ru_sd_cn5@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     7
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Ru_sd_cn5@Ru"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru",
+   "H_s_cn1--forming:ring3--Ru_sd_cn5@Ru",
+   "C_sp3_cn4--breaking:ring3--Ru_sd_cn5@Ru",
+   "C_sp3_cn4--Ru_sd_cn5--H_s_cn1@Ru"
+  ]
+ },
+ "wall_s": 817.819
+}

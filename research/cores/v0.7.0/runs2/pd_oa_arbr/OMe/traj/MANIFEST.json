@@ -1,0 +1,62 @@
+[
+ {
+  "bytes": 8468,
+  "frames": 11,
+  "path": "band/band/L0/band_final.xyz.gz",
+  "sha256": "2804803c6c7d4ac0301acddc95c7715e8391ebe1bac93daa57d9c1a78444ca8b"
+ },
+ {
+  "bytes": 105702,
+  "frames": 153,
+  "path": "band/band/L0/peak_per_iter.xyz.gz",
+  "sha256": "591cd2c2e98250268a3f89900022139ff50647ba2e5c5ea782a530b4f253abce"
+ },
+ {
+  "bytes": 10686,
+  "frames": 13,
+  "path": "route/traj/2_direct.scan.points.xyz.gz",
+  "sha256": "f9cd8941d0e1548e392aca3c37e8c827a8ec4634bf6d4bb4c182fa88512814af"
+ },
+ {
+  "bytes": 202602,
+  "frames": 313,
+  "path": "route/traj/2_direct.scan.relax.xyz.gz",
+  "sha256": "e443f1994bf353456166f7ccd9c85bc3989f1c94cd84ddbf2c87079523d2262e"
+ },
+ {
+  "bytes": 61571,
+  "frames": 95,
+  "path": "route/traj/guess.prfo.xyz.gz",
+  "sha256": "5ea2530f8825b07d3ecc50e6ce69ea87ed2c80c7ce05db35b4fbda28fee475dd"
+ },
+ {
+  "bytes": 846,
+  "frames": 1,
+  "path": "route/traj/scan.check_ts.xyz.gz",
+  "sha256": "183e16cacff4a0b7d5183b81a78471662163dec4998d1f751fcdeb98a9de72ec"
+ },
+ {
+  "bytes": 844,
+  "frames": 1,
+  "path": "route/traj/scan.irc_backward.xyz.gz",
+  "sha256": "cbcc575e6cce1bd2651327b4af2275b151a702aa3e9f56f6d9cf51e4858d0b7f"
+ },
+ {
+  "bytes": 846,
+  "frames": 1,
+  "path": "route/traj/scan.irc_forward.xyz.gz",
+  "sha256": "1cd889d435761f9023196cd35103c3197cdc185a48e4569d8eb6755c652dda64"
+ },
+ {
+  "bytes": 9089,
+  "frames": 11,
+  "path": "route/traj/scan.points.xyz.gz",
+  "sha256": "a08023af5fe2cd1d61c924a3b61bb77402771045dec4e79faaceb4b67357738b"
+ },
+ {
+  "bytes": 4181,
+  "frames": 6,
+  "path": "route/traj/scan.prfo.xyz.gz",
+  "sha256": "1b7bd9d284aff5168c0a25557e26879126d8bb3e57b04c80c85c41c86164fe29"
+ }
+]

@@ -1,0 +1,87 @@
+{
+ "differ": {
+  "TS_cis": [],
+  "TS_trans": []
+ },
+ "fixture": {
+  "nhc": {
+   "formula": "C5H10N2",
+   "n_h_on_n": 0
+  },
+  "s_ligand": {
+   "formula": "C7H8N4S2",
+   "h_per_n_and_s": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "n_h_on_n": 2,
+   "n_h_on_s": 0
+  },
+  "system": {
+   "charge": 0,
+   "electrons": 232,
+   "formula": "C15H24N6Ru1S2",
+   "multiplicity_1_consistent": true,
+   "parity": "even"
+  }
+ },
+ "model": "N-methyl for N-aryl and H for the alkylidene substituent are modelled differences, expected",
+ "source": {
+  "TS_cis": {
+   "nhc": {
+    "formula": "C21H26N2",
+    "n_h_on_n": 0
+   },
+   "s_ligand": {
+    "formula": "C7H8N4S2",
+    "h_per_n_and_s": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "n_h_on_n": 2,
+    "n_h_on_s": 0
+   },
+   "system": {
+    "charge": 0,
+    "electrons": 416,
+    "formula": "C40H50N6O1Ru1S2",
+    "multiplicity_1_consistent": true,
+    "parity": "even"
+   }
+  },
+  "TS_trans": {
+   "nhc": {
+    "formula": "C21H26N2",
+    "n_h_on_n": 0
+   },
+   "s_ligand": {
+    "formula": "C7H8N4S2",
+    "h_per_n_and_s": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "n_h_on_n": 2,
+    "n_h_on_s": 0
+   },
+   "system": {
+    "charge": 0,
+    "electrons": 416,
+    "formula": "C40H50N6O1Ru1S2",
+    "multiplicity_1_consistent": true,
+    "parity": "even"
+   }
+  }
+ }
+}

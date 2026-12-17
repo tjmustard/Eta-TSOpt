@@ -1,0 +1,96 @@
+{
+ "charge": 0,
+ "converged": false,
+ "failure": null,
+ "image_energies_eh": [
+  -71.658865446,
+  -71.65356443734,
+  -71.63609944275,
+  -71.59683180921,
+  -71.5760382044,
+  -71.63982611158,
+  -71.6388924616,
+  -71.66492488151,
+  -71.66328968492,
+  -71.6349497637,
+  -71.64079749419
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 9002,
+ "relax_converged": {
+  "p": false,
+  "r": false
+ },
+ "relax_grad_calls": {
+  "p": 201,
+  "r": 201
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     7
+    ],
+    "key": "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     6,
+     9
+    ],
+    "key": "H_s_cn1--forming:ring3--Ru_sd_cn6@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     6,
+     40
+    ],
+    "key": "H_s_cn1--forming:ring3--Ru_sd_cn6@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     6
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Ru_sd_cn6@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     29
+    ],
+    "key": "N_sp2_cn3--breaking:ring4--Ru_sd_cn6@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     7,
+     40
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--H_s_cn1@Ru"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru",
+   "H_s_cn1--forming:ring3--Ru_sd_cn6@Ru",
+   "H_s_cn1--forming:ring3--Ru_sd_cn6@Ru",
+   "C_sp3_cn4--breaking:ring3--Ru_sd_cn6@Ru",
+   "N_sp2_cn3--breaking:ring4--Ru_sd_cn6@Ru",
+   "C_sp3_cn4--breaking:ring3--H_s_cn1@Ru",
+   "C_sp3_cn4--Ru_sd_cn6--H_s_cn1@Ru",
+   "C_sp3_cn4--Ru_sd_cn6--N_sp2_cn3@Ru",
+   "C_sp3_cn4--Ru_sd_cn6--H_s_cn1@Ru",
+   "C_sp3_cn4--C_sp3_cn4--H_s_cn1@Ru",
+   "H_s_cn1--Ru_sd_cn6--N_sp2_cn3@Ru",
+   "H_s_cn1--Ru_sd_cn6--H_s_cn1@Ru",
+   "H_s_cn1--Ru_sd_cn6--N_sp2_cn3@Ru"
+  ]
+ },
+ "wall_s": 1067.65
+}

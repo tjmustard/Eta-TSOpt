@@ -1,0 +1,66 @@
+{
+ "band_error": "CalculatorRunError: xtb exited with 128\n--- stderr ---\nabnormal termination of xtb\n\n--- stdout ---\n2.0000           -0.4675629             -12.7230\n        63        2.0000           -0.4667090             -12.6998\n        64        1.9985           -0.4612658             -12.5517\n        65        1.9669           -0.4583284             -12.4718\n        66        1.8302           -0.4567061             -12.4276\n        67        1.4455           -0.4553577             -12.3909 (HOMO)\n        68        0.7535           -0.4539692             -12.3531 (LUMO)\n        69        0.0055           -0.4488539             -12.2139\n        70                         -0.4361411             -11.8680\n        71                         -0.4159513             -11.3186\n        72                         -0.3977063             -10.8221\n       ...                                ...                  ...\n       136                          1.5746643              42.8488\n      -------------------------------------------------------------\n                  HL-Gap            0.0013885 Eh            0.0378 eV\n             Fermi-level           -0.4544475 Eh          -12.3661 eV\n\n SCC (total)                   0 d,  0 h,  0 min,  0.260 sec\n SCC setup                      ...        0 min,  0.000 sec (  0.060%)\n Dispersion                     ...        0 min,  0.000 sec (  0.128%)\n classical contributions        ...        0 min,  0.000 sec (  0.018%)\n integral evaluation            ...        0 min,  0.005 sec (  1.806%)\n iterations                     ...        0 min,  0.252 sec ( 96.885%)\n molecular gradient             ...        0 min,  0.003 sec (  1.047%)\n printout                       ...        0 min,  0.000 sec (  0.050%)\n\n########################################################################\n[ERROR] Program stopped due to fatal error\n-3- Single point calculation terminated\n-2- xtb_calculator_singlepoint: Electronic structure method terminated\n-1- scf: Self consistent charge iterator did not converge\n########################################################################\n",
+ "band_failing_image": 5,
+ "charge": 1,
+ "converged": false,
+ "failure": "calculator_error",
+ "image_energies_eh": [
+  -71.78412425086,
+  -71.66527301773,
+  -71.50206755519,
+  -70.94721371934,
+  -71.62841223334,
+  -71.09287370513,
+  -71.58483316865,
+  -71.62670706293,
+  -71.69920193844,
+  -71.73549703838,
+  -71.78940400737
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 4241,
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_error": null,
+ "relax_grad_calls": {
+  "p": 188,
+  "r": 130
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     7
+    ],
+    "key": "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     3,
+     6
+    ],
+    "key": "H_s_cn1--forming:ring3--Ru_sd_cn5@Ru"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     7
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Ru_sd_cn5@Ru"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--forming:ring3--C_sp3_cn4@Ru",
+   "H_s_cn1--forming:ring3--Ru_sd_cn5@Ru",
+   "C_sp3_cn4--breaking:ring3--Ru_sd_cn5@Ru",
+   "C_sp3_cn4--Ru_sd_cn5--H_s_cn1@Ru"
+  ]
+ },
+ "wall_s": 755.231
+}

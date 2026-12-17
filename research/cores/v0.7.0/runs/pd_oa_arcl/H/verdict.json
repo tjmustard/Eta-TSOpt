@@ -1,0 +1,14 @@
+{
+ "band_converged": true,
+ "band_grad": 1784,
+ "band_wall_s": 87.176,
+ "reason": "ok",
+ "relax_grad": 129,
+ "route_exit": 0,
+ "route_grad": 2036,
+ "route_hess": 52,
+ "route_wall_s": 811.891,
+ "run_diff": "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Pd,C_sp3_cn4--breaking:ring3--Pd_sd_cn5@Pd",
+ "tiers": "1.5,2:direct,guess,scan",
+ "verdict": "PASS"
+}

@@ -42,7 +42,7 @@ FIXTURES = {
 REQUIRED_GAPS = {
     "Cl_none_cn0--C_sp3_cn4--Cl_term_cn1",
     "C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3",
-    "C_sp3_cn4--breaking:ring3--Cl_term_cn1",
+    "C_sp3_cn4--breaking:ring3--Cl_term_cn1@Pd",
 }
 
 
@@ -76,7 +76,7 @@ def test_shipped_table_provenance() -> None:
     for entry in table.entries:
         records = entry.records()
         schemes = {r["scheme"] for r in records}
-        assert schemes & {"lit", "mined"}, entry.motif_key
+        assert schemes & {"lit", "mined", "computed_ts", "computed"}, entry.motif_key
         assert "synthetic" not in schemes, entry.motif_key
         assert "approved" not in schemes, entry.motif_key
         assert entry.approved is False, entry.motif_key  # Q4-A: TJ approves later
@@ -112,15 +112,14 @@ def test_shipped_keys_match_fixtures() -> None:
         diff = diff_reactant_product(symbols, x_r, x_p)
         emitted[name] = {a.key for a in (*diff.bonds, *diff.angles, *diff.dihedrals)}
     lit_entries = 0
-    for entry in table.entries:
+    for entry in (*table.entries, *table.comparisons):  # F28: a Pd lit value may sit in either
         for rec in entry.records():
             if rec["scheme"] != "lit":
                 continue
             lit_entries += 1
             source = str(rec["capture"]).split("_")[0]
             assert entry.motif_key in emitted[source], (entry.motif_key, source)
-    black_gap = any("Black" in g["reason"] for g in table.gaps)
-    assert lit_entries == (5 if black_gap else 6)
+    assert lit_entries == 3  # the three Vermeeren values (R15 replaced the other three)
 
 
 # ----------------------------------------------------------------- the check tool

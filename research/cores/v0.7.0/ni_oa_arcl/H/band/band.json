@@ -1,0 +1,53 @@
+{
+ "charge": 0,
+ "converged": false,
+ "failure": null,
+ "image_energies_eh": [
+  -32.87886275946,
+  -32.87379221416,
+  -32.86335296858,
+  -32.8461966603,
+  -32.87816978441,
+  -32.80751307373,
+  -32.83675670383,
+  -32.86776369107,
+  -32.85215853083,
+  -32.84962579931,
+  -32.85724658354
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 9002,
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_grad_calls": {
+  "p": 57,
+  "r": 101
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     1
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Ni"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     2,
+     12
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Ni_sd_cn5@Ni"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Ni",
+   "C_sp3_cn4--breaking:ring3--Ni_sd_cn5@Ni"
+  ]
+ },
+ "wall_s": 251.942
+}

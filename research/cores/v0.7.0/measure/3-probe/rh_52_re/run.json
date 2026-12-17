@@ -1,0 +1,251 @@
+{
+ "actives": [
+  {
+   "action": "forming",
+   "atoms": [
+    0,
+    12
+   ]
+  },
+  {
+   "action": "forming",
+   "atoms": [
+    13,
+    27
+   ]
+  },
+  {
+   "action": "forming",
+   "atoms": [
+    26,
+    27
+   ]
+  },
+  {
+   "action": "breaking",
+   "atoms": [
+    1,
+    27
+   ]
+  }
+ ],
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "3",
+  "--rxn",
+  "rh_52_re"
+ ],
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 402,
+  "hess_calls": 0
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/rh_52_re/H/band/guess.xyz": "97aed32ab6835034b7bcd41c494cb13f153a3167d7c31e02a1c9279fb98fa15e",
+  "research/cores/v0.7.0/rh_52_re/H/band/p_relaxed.xyz": "072e1118f11d7a05f697926e42141b42a556c4b1810b2e56b3026cda5d1484e3",
+  "research/cores/v0.7.0/rh_52_re/H/band/r_relaxed.xyz": "9835610a88dc5360615a1ddb9d5094011107e4d013d6f9ce74fc7fde63d2f11c",
+  "tests/data/metal/rh_52_re/H/fixture.json": "ba1471fd6fd4b9c3379c0ca7086fef6d8f167f9c826337821e1d82f013529a27",
+  "tests/data/metal/rh_52_re/H/p_run.xyz": "5c3b2d4444446e04378ae096e79759bab57715d8cc577254fdabd24dbb8ba27c",
+  "tests/data/metal/rh_52_re/H/r_run.xyz": "102f4fab948a7f0558825ea0c075104263a6c3ea6cd293779e054be13d7f4032"
+ },
+ "item": 3,
+ "outcome": "relaxation_failed",
+ "probe": {
+  "converged": false,
+  "decision": null,
+  "error": "relaxation stopped on max_steps, gradient max 8.064e-05",
+  "failed_task": "x0",
+  "n_grad_calls": 201,
+  "stop_reason": "relaxation_failed"
+ },
+ "product_active_values": [
+  1.5102836162853612,
+  1.8410850816928168,
+  1.683366233583734,
+  3.6599933548748513
+ ],
+ "relax": {
+  "converged": false,
+  "energy_eh": -49.6650203577,
+  "error": null,
+  "gradient_max": 8.063896585687932e-05,
+  "n_rejected": 4,
+  "n_steps": 200,
+  "stop_reason": "max_steps",
+  "trust_radius_final": 0.015369338051476649,
+  "trust_radius_initial": 0.15
+ },
+ "rxn": "rh_52_re",
+ "settings": {
+  "GeodesicInternals": {
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "measurement",
+    "value": 7.349864435130998e-06,
+    "why": "replicates Subspace2NProber's pre-relax"
+   },
+   "frozen_primitive_indices": {
+    "source": "measurement",
+    "value": "<range(len(actives))>",
+    "why": "replicates Subspace2NProber's pre-relax"
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "Subspace2NProber": {
+   "deltas": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "executor": {
+    "source": "default",
+    "value": "serial",
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 7.349864435130998e-06,
+    "why": null
+   },
+   "max_relax_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "max_slip_halvings": {
+    "source": "default",
+    "value": 3,
+    "why": null
+   },
+   "max_workers": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "mode": {
+    "source": "default",
+    "value": "relaxed",
+    "why": null
+   },
+   "negative_curvature_threshold": {
+    "source": "default",
+    "value": 0.001,
+    "why": null
+   },
+   "pre_relax": {
+    "source": "default",
+    "value": true,
+    "why": null
+   },
+   "slip_rmsd": {
+    "source": "default",
+    "value": 0.25,
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "status": "finished",
+ "stop_reason": "max_steps",
+ "wall_s": 256.522,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

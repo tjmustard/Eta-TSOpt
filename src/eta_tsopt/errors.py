@@ -9,6 +9,14 @@ class CalculatorError(TSOptError):
     """A calculator could not deliver a result."""
 
 
+class BudgetExhaustedError(CalculatorError):
+    """A hard search budget refused a calculator call (``max_grad_equiv`` of the router).
+
+    A ``CalculatorError`` so that every optimizer ends cleanly on it with its partial result;
+    the router re-labels the stage ``budget_exhausted``.
+    """
+
+
 class CalculatorUnavailableError(CalculatorError):
     """A required binary, package or checkpoint is missing."""
 

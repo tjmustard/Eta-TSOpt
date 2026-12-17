@@ -1,0 +1,119 @@
+{
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "7",
+  "--rxn",
+  "ru_22_form"
+ ],
+ "compare": {
+  "differ": {
+   "TS_cis": [],
+   "TS_trans": []
+  },
+  "fixture": {
+   "nhc": {
+    "formula": "C5H10N2",
+    "n_h_on_n": 0
+   },
+   "s_ligand": {
+    "formula": "C7H8N4S2",
+    "h_per_n_and_s": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "n_h_on_n": 2,
+    "n_h_on_s": 0
+   },
+   "system": {
+    "charge": 0,
+    "electrons": 232,
+    "formula": "C15H24N6Ru1S2",
+    "multiplicity_1_consistent": true,
+    "parity": "even"
+   }
+  },
+  "model": "N-methyl for N-aryl and H for the alkylidene substituent are modelled differences, expected",
+  "source": {
+   "TS_cis": {
+    "nhc": {
+     "formula": "C21H26N2",
+     "n_h_on_n": 0
+    },
+    "s_ligand": {
+     "formula": "C7H8N4S2",
+     "h_per_n_and_s": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ],
+     "n_h_on_n": 2,
+     "n_h_on_s": 0
+    },
+    "system": {
+     "charge": 0,
+     "electrons": 416,
+     "formula": "C40H50N6O1Ru1S2",
+     "multiplicity_1_consistent": true,
+     "parity": "even"
+    }
+   },
+   "TS_trans": {
+    "nhc": {
+     "formula": "C21H26N2",
+     "n_h_on_n": 0
+    },
+    "s_ligand": {
+     "formula": "C7H8N4S2",
+     "h_per_n_and_s": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ],
+     "n_h_on_n": 2,
+     "n_h_on_s": 0
+    },
+    "system": {
+     "charge": 0,
+     "electrons": 416,
+     "formula": "C40H50N6O1Ru1S2",
+     "multiplicity_1_consistent": true,
+     "parity": "even"
+    }
+   }
+  }
+ },
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 0,
+  "hess_calls": 0
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "<heldout>/ru/TS_cis.xyz": "b4cea60998ba1b84615f33f4c2f7ca172cf3445ce6674c6b39fe5b1ac1dd4f54",
+  "<heldout>/ru/TS_trans.xyz": "f325eca08e8434d6805347dfeed09a6e879934513b953dc14d2863070f095469",
+  "tests/data/heldout/ru/SOURCES.md": "e2514711af2d1066df03e986b51f5a57a1c47764a388d3609f33eeb65940e646",
+  "tests/data/metal/ru_22_form/H/fixture.json": "c6cb499affd4a808430913e6fb97ac990ba34ce40bb1d3e36a97fea5bb03daf7",
+  "tests/data/metal/ru_22_form/H/r_run.xyz": "e92cae12c3b55ba96d40593520030504128fee5a7ebb0ece82120656c42345b4"
+ },
+ "item": 7,
+ "outcome": "compared",
+ "rxn": "ru_22_form",
+ "settings": {},
+ "status": "finished",
+ "stop_reason": "compared",
+ "wall_s": 0,
+ "xtb_version": null
+}

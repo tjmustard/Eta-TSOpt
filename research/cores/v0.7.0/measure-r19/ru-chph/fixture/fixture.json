@@ -1,0 +1,66 @@
+{
+ "active_atoms": [
+  0,
+  1,
+  6,
+  7
+ ],
+ "c7": "CHPh",
+ "c7_orient": "2+2",
+ "charge": 0,
+ "command": "uv run python research/cores/v0.7.0/tools/build_ru_chph.py",
+ "eta2_atoms": [
+  0,
+  1
+ ],
+ "inputs": {
+  "tests/data/metal/ru_22_form/H/fixture.json": "c6cb499affd4a808430913e6fb97ac990ba34ce40bb1d3e36a97fea5bb03daf7",
+  "tests/data/metal/ru_22_form/H/p_run.xyz": "09003b5671d7617b482e9ef6ad29d5d16f6092d0105d337a715c456dc21e883b",
+  "tests/data/metal/ru_22_form/H/r_key.xyz": "bae00f63bd9b21d0f4ec33b13d49422da739ebff9068649685657f5ea3f3c6d1",
+  "tests/data/metal/ru_22_form/H/r_run.xyz": "e92cae12c3b55ba96d40593520030504128fee5a7ebb0ece82120656c42345b4"
+ },
+ "multiplicity": 1,
+ "multiplicity_reason": "eta case.yaml: neutral singlet",
+ "orientation": {
+  "axis": [
+   6,
+   7
+  ],
+  "dihedral": [
+   0,
+   6,
+   7,
+   8
+  ],
+  "ring_plane": "carbene plane (Ru6, C7, C8)",
+  "rotated": [
+   8,
+   9
+  ],
+  "signed_volume": {
+   "p_run": -3.558668,
+   "r_key": -15.290156,
+   "r_run": -4.897851
+  },
+  "start_deg": {
+   "r_key": -180.0,
+   "r_run": -180.0
+  },
+  "target_deg": 90.0
+ },
+ "outputs": {
+  "p_key.xyz": "18f8b8fea14efbc5fba1d6f5954b868aeee0148e7410588aa12a09a032fffd6d",
+  "p_run.xyz": "18f8b8fea14efbc5fba1d6f5954b868aeee0148e7410588aa12a09a032fffd6d",
+  "r_key.xyz": "8421edadea5353e3d04dbebdc3cfa29b3a9a7ce52804d8e1159688c30215d9a2",
+  "r_run.xyz": "c3dbd1b1193113e39048ff45dbb9459301a99f1dffea1a73bfd3bcc1352dfaca"
+ },
+ "ring_turn_deg": 29,
+ "rxn": "ru_22_form",
+ "stereo": {
+  "anti_from_h": 9,
+  "carbene": 16,
+  "rule": "phenyl anti to the NHC in the product",
+  "syn_from_h": 8
+ },
+ "sub": "H"
+}

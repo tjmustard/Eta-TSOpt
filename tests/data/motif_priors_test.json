@@ -23,7 +23,7 @@
    "max_bound": null,
    "median_val": 2.09,
    "min_bound": null,
-   "motif_key": "C_sp2_cn3--breaking:ring3--Cl_term_cn1",
+   "motif_key": "C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd",
    "primitive_kind": "bond",
    "provenance": [
     "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
@@ -38,7 +38,7 @@
    "max_bound": null,
    "median_val": 2.2,
    "min_bound": null,
-   "motif_key": "C_sp2_cn3--forming:ring3--Pd_sd_cn2",
+   "motif_key": "C_sp2_cn3--forming:ring3--Pd_sd_cn2@Pd",
    "primitive_kind": "bond",
    "provenance": [
     "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"
@@ -113,7 +113,7 @@
    "max_bound": null,
    "median_val": 2.52,
    "min_bound": null,
-   "motif_key": "Cl_term_cn1--forming:ring3--Pd_sd_cn2",
+   "motif_key": "Cl_term_cn1--forming:ring3--Pd_sd_cn2@Pd",
    "primitive_kind": "bond",
    "provenance": [
     "{\"note\": \"test only, never shipped\", \"scheme\": \"synthetic\"}"

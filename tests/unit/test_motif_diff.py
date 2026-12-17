@@ -124,17 +124,61 @@ def test_ac2_diff_pd_phcl() -> None:
     assert diff.dihedrals == ()
     assert sorted(a.key for a in diff.bonds) == sorted(
         [
-            "Cl_term_cn1--forming:ring3--Pd_sd_cn2",
-            "C_sp2_cn3--forming:ring3--Pd_sd_cn2",
-            "C_sp2_cn3--breaking:ring3--Cl_term_cn1",
+            "Cl_term_cn1--forming:ring3--Pd_sd_cn2@Pd",
+            "C_sp2_cn3--forming:ring3--Pd_sd_cn2@Pd",
+            "C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd",
         ]
     )
     assert bond_keys(diff) == {
-        (0, 12): "Cl_term_cn1--forming:ring3--Pd_sd_cn2",
-        (1, 12): "C_sp2_cn3--forming:ring3--Pd_sd_cn2",
-        (0, 1): "C_sp2_cn3--breaking:ring3--Cl_term_cn1",
+        (0, 12): "Cl_term_cn1--forming:ring3--Pd_sd_cn2@Pd",
+        (1, 12): "C_sp2_cn3--forming:ring3--Pd_sd_cn2@Pd",
+        (0, 1): "C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd",
     }
     print(ac2_line("pd_phcl", diff))
+
+
+# ----------------------------------------------------------------- metal context
+
+
+def test_metal_context_emitted() -> None:
+    """The Pd fixture emits exactly the three ``@Pd`` keys."""
+    symbols, x_r, x_p = load("pd_phcl")
+    assert key_set(diff_reactant_product(symbols, x_r, x_p)) == [
+        "C_sp2_cn3--breaking:ring3--Cl_term_cn1@Pd",
+        "C_sp2_cn3--forming:ring3--Pd_sd_cn2@Pd",
+        "Cl_term_cn1--forming:ring3--Pd_sd_cn2@Pd",
+    ]
+
+
+def test_context_on_touching_metal() -> None:
+    """A Pd bonded to an atom of the only active bond, in R or in P, tags every key."""
+    symbols = ["C", "C", "Pd"]
+    bound = np.array([[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [-2.0, 0.0, 0.0]])
+    apart = np.array([[0.0, 0.0, 0.0], [5.0, 0.0, 0.0], [-2.0, 0.0, 0.0]])
+    diff = diff_reactant_product(symbols, bound, apart)
+    assert diff.breaking == ((0, 1),) and diff.forming == ()
+    assert (0, 2) in diff.reactant_bonds and (0, 2) in diff.product_bonds
+    assert key_set(diff) and all(k.endswith("@Pd") for k in key_set(diff))
+
+
+def test_organic_keys_unchanged() -> None:
+    """Keys with no metal are byte for byte those of the diff at ``f0f706a``."""
+    ring = ["C_sp2_cn3--forming:ring6--C_sp2_cn3"] * 2
+    ring += ["C_sp2_cn3--C_sp2_cn3--C_sp2_cn3--C_sp2_cn3"] * 2
+    golden = {
+        ("diels_alder", "product_nearest.xyz"): ring,
+        ("isoprene_ethylene", "product.xyz"): ring,
+        ("sn2_cl_ch3cl", "product.xyz"): [
+            "C_sp3_cn4--forming:acyclic--Cl_none_cn0",
+            "C_sp3_cn4--breaking:acyclic--Cl_term_cn1",
+            "Cl_none_cn0--C_sp3_cn4--Cl_term_cn1",
+        ],
+    }
+    for (directory, product), keys in golden.items():
+        symbols, x_r = read_xyz(DATA / directory / "reactant.xyz")
+        _, x_p = read_xyz(DATA / directory / product)
+        diff = diff_reactant_product(symbols, x_r, x_p)
+        assert [a.key for a in (*diff.bonds, *diff.angles, *diff.dihedrals)] == keys, directory
 
 
 # ----------------------------------------------------------------- fixtures
@@ -224,7 +268,7 @@ def test_key_invariance(name: str) -> None:
         assert descriptors(symbols, base, item.primitive.atoms[::-1]) == tokens[::-1]
     for item in base.bonds:
         a, b = sorted(descriptors(symbols, base, item.primitive.atoms))
-        assert item.key.startswith(a) and item.key.endswith(b)
+        assert item.key.startswith(a) and item.key.rsplit("@", 1)[0].endswith(b)
         assert parse_key(item.key).kind == "bond"
 
 

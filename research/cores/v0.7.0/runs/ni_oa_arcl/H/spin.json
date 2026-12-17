@@ -1,0 +1,23 @@
+{
+ "charge": 0,
+ "points": [
+  {
+   "e1_eh": -32.87886275946,
+   "e3_eh": -32.7505177089,
+   "file": "band/r_relaxed.xyz",
+   "lower": 1
+  },
+  {
+   "e1_eh": -32.85724658354,
+   "e3_eh": -32.76963481962,
+   "file": "band/p_relaxed.xyz",
+   "lower": 1
+  },
+  {
+   "e1_eh": -32.81562425668,
+   "e3_eh": -32.74124651577,
+   "file": "route/ts.xyz",
+   "lower": 1
+  }
+ ]
+}

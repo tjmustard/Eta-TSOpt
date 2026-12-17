@@ -1,0 +1,109 @@
+{
+ "band_error": null,
+ "band_failing_image": null,
+ "charge": 0,
+ "converged": true,
+ "failure": null,
+ "guess_image": 4,
+ "guess_level": 0,
+ "image_energies_eh": [
+  -47.75650352629,
+  -47.75572209534,
+  -47.75156556056,
+  -47.75260194753,
+  -47.75043106351,
+  -47.7523161758,
+  -47.7577935185,
+  -47.76450237582,
+  -47.76993987223,
+  -47.77312662701,
+  -47.77417225596
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 1145,
+ "peak_ill_defined": false,
+ "refinements": [
+  {
+   "K": 9,
+   "band_error": null,
+   "converged": true,
+   "d_peak_neighbour_ang": 1.615393095551234,
+   "edge": false,
+   "failing_image": null,
+   "ill_defined": false,
+   "image_energies_eh": [
+    -47.75650352629,
+    -47.75572209534,
+    -47.75156556056,
+    -47.75260194753,
+    -47.75043106351,
+    -47.7523161758,
+    -47.7577935185,
+    -47.76450237582,
+    -47.76993987223,
+    -47.77312662701,
+    -47.77417225596
+   ],
+   "level": 0,
+   "n_grad_calls": 1145,
+   "n_iter": 127,
+   "original_ends": [
+    true,
+    true
+   ],
+   "parent_images": null,
+   "parent_level": null,
+   "peak_image": 4,
+   "peak_minus_neighbour_kcal": 1.1829258216461778,
+   "spacing_ang": 1.622006774279474,
+   "stop_reason": "converged",
+   "threshold_kcal": 0.5
+  }
+ ],
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_error": null,
+ "relax_grad_calls": {
+  "p": 66,
+  "r": 82
+ },
+ "relax_graph_changed": null,
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     1
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--I_sp_cn2@Pd"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     10,
+     15
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Pd_sd_cn5@Pd"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--breaking:ring3--I_sp_cn2@Pd",
+   "C_sp3_cn4--breaking:ring3--Pd_sd_cn5@Pd"
+  ]
+ },
+ "traj": {
+  "band/L0/band_final": {
+   "frames": 11,
+   "path": "band/L0/band_final.xyz"
+  },
+  "band/L0/peak_per_iter": {
+   "frames": 127,
+   "path": "band/L0/peak_per_iter.xyz"
+  }
+ },
+ "wall_s": 89.564,
+ "zoom_scope": "local"
+}

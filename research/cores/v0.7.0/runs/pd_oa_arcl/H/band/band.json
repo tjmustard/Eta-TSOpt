@@ -1,0 +1,53 @@
+{
+ "charge": 0,
+ "converged": true,
+ "failure": null,
+ "image_energies_eh": [
+  -32.64880256777,
+  -32.64875499401,
+  -32.64776848842,
+  -32.63912299018,
+  -32.62330491857,
+  -32.613619755,
+  -32.6175457429,
+  -32.62649259262,
+  -32.63465597011,
+  -32.6392730605,
+  -32.64080527724
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 1784,
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_grad_calls": {
+  "p": 64,
+  "r": 65
+ },
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     1
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Pd"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     6,
+     12
+    ],
+    "key": "C_sp3_cn4--breaking:ring3--Pd_sd_cn5@Pd"
+   }
+  ],
+  "keys": [
+   "C_sp3_cn4--breaking:ring3--Cl_sp_cn2@Pd",
+   "C_sp3_cn4--breaking:ring3--Pd_sd_cn5@Pd"
+  ]
+ },
+ "wall_s": 87.176
+}

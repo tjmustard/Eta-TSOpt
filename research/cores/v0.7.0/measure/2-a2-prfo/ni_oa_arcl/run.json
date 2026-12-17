@@ -1,0 +1,449 @@
+{
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure.py",
+  "--item",
+  "2",
+  "--rxn",
+  "ni_oa_arcl"
+ ],
+ "counts": {
+  "fd_gradient_runs": 0,
+  "grad_calls": 836,
+  "hess_calls": 0
+ },
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "inputs": {
+  "research/cores/v0.7.0/ni_oa_arcl/H/band/r_relaxed.xyz": "8d1b8034d1da1d8b82295d1ae7e25965342f6b55d6959ebb8becf89ea057edf6",
+  "tests/data/metal/ni_oa_arcl/H/fixture.json": "e4da4656bbb013d0c17712b49cfca6505047a1cf5d7c61be1d15ca216e13ea9f",
+  "tests/data/metal/ni_oa_arcl/H/p_run.xyz": "4fccadef89d748f7799af5249eab8d089a8b2dd9a35f9d090c6516ab58b29e8a",
+  "tests/data/metal/ni_oa_arcl/H/r_run.xyz": "0789c6decac3335c5fc9c1d4ea7be0d171cdbe8cd40245bb72833fe50a2c1db2"
+ },
+ "item": 2,
+ "outcome": "scan:relaxation_failed",
+ "rxn": "ni_oa_arcl",
+ "scan": {
+  "actives": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     12
+    ]
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     1
+    ]
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     2,
+     12
+    ]
+   }
+  ],
+  "best_displacement": 0.7,
+  "best_energy_eh": -32.84429766864,
+  "best_index": 7,
+  "bracket": [
+   0.6,
+   0.7999999999999999
+  ],
+  "bystander_pair": null,
+  "converged": false,
+  "direction": [
+   -0.5773502691896258,
+   0.5773502691896258,
+   0.5773502691896258
+  ],
+  "error": null,
+  "final_step": 0.1,
+  "initial_step_resolved": 0.1,
+  "n_records": 9,
+  "q0_active_values": [
+   2.2543199061437447,
+   1.7382456153354657,
+   2.3228501666978594
+  ],
+  "records": [
+   {
+    "active_values": [
+     2.254319910970787,
+     1.7382456127958719,
+     2.322850168909611
+    ],
+    "displacement": 0.0,
+    "energy_eh": -32.87900931399,
+    "outcome": "start",
+    "phase": "pre_relax",
+    "relax_converged": true,
+    "step_idx": 0
+   },
+   {
+    "active_values": [
+     2.196584880317258,
+     1.7959806492328287,
+     2.3805851925774606
+    ],
+    "displacement": 0.1,
+    "energy_eh": -32.87752460681,
+    "outcome": "uphill",
+    "phase": "valley_climb",
+    "relax_converged": true,
+    "step_idx": 1
+   },
+   {
+    "active_values": [
+     2.138849854451507,
+     1.8537156694321502,
+     2.4383202207811867
+    ],
+    "displacement": 0.2,
+    "energy_eh": -32.87381403277,
+    "outcome": "uphill",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 2
+   },
+   {
+    "active_values": [
+     2.08111482727744,
+     1.9114506962738496,
+     2.4960552476264
+    ],
+    "displacement": 0.30000000000000004,
+    "energy_eh": -32.86926154591,
+    "outcome": "uphill",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 3
+   },
+   {
+    "active_values": [
+     2.0233798031707155,
+     1.9691857254606207,
+     2.5537902708996443
+    ],
+    "displacement": 0.4,
+    "energy_eh": -32.8638141158,
+    "outcome": "uphill",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 4
+   },
+   {
+    "active_values": [
+     1.965644781002562,
+     2.0269207470747035,
+     2.6115253019135536
+    ],
+    "displacement": 0.5,
+    "energy_eh": -32.85785821204,
+    "outcome": "uphill",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 5
+   },
+   {
+    "active_values": [
+     1.907909746273891,
+     2.084655776937874,
+     2.6692603283040164
+    ],
+    "displacement": 0.6,
+    "energy_eh": -32.85148929477,
+    "outcome": "uphill",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 6
+   },
+   {
+    "active_values": [
+     1.8501747193293356,
+     2.1423908038428876,
+     2.726995355211107
+    ],
+    "displacement": 0.7,
+    "energy_eh": -32.84429766864,
+    "outcome": "uphill",
+    "phase": "peak_bracket",
+    "relax_converged": true,
+    "step_idx": 7
+   },
+   {
+    "active_values": [
+     1.792439692389838,
+     2.200125830751835,
+     2.7847303821214067
+    ],
+    "displacement": 0.7999999999999999,
+    "energy_eh": -32.83570459527,
+    "outcome": "stopped",
+    "phase": "peak_bracket",
+    "relax_converged": false,
+    "step_idx": 8
+   }
+  ],
+  "step_cutoff": 0.02583306367400119,
+  "stop_reason": "relaxation_failed"
+ },
+ "settings": {
+  "BracketedBisectionScanner": {
+   "contraction": {
+    "source": "default",
+    "value": 0.5,
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 7.349864435130999e-05,
+    "why": null
+   },
+   "initial_step": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "max_points": {
+    "source": "default",
+    "value": 60,
+    "why": null
+   },
+   "max_relax_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "max_total_disp": {
+    "source": "default",
+    "value": 0.85,
+    "why": null
+   },
+   "uphill_tolerance": {
+    "source": "default",
+    "value": 1e-06,
+    "why": null
+   }
+  },
+  "BracketedBisectionScanner.scan": {
+   "bystander_exempt": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "k_eff": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "masses": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "motif_max_bound": {
+    "source": "default",
+    "value": null,
+    "why": null
+   }
+  },
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicPRFOOptimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "default",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "initial_mode": {
+    "source": "default",
+    "value": null,
+    "why": "follows the lowest mode; find_ts_b1 passes the band's tangent, which Phase G did not record"
+   },
+   "max_hessian_refreshes": {
+    "source": "default",
+    "value": 3,
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 100,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRC.GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "IRCVerifier": {
+   "displacement": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   },
+   "distinct_tol": {
+    "source": "default",
+    "value": 0.1,
+    "why": null
+   },
+   "eig_cutoff": {
+    "source": "default",
+    "value": -0.001,
+    "why": null
+   },
+   "imag_cutoff_cm1": {
+    "source": "default",
+    "value": -50.0,
+    "why": null
+   },
+   "masses": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "minimizer_factory": {
+    "source": "required",
+    "value": "<returns IRC.GeodesicMinimizer>",
+    "why": null
+   },
+   "mode": {
+    "source": "required",
+    "value": "frequencies",
+    "why": null
+   },
+   "rigid_modes": {
+    "source": "default",
+    "value": "auto",
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "XTBCliCalculator": {
+   "binary": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "method": {
+    "source": "default",
+    "value": "gfn2",
+    "why": null
+   },
+   "n_threads": {
+    "source": "default",
+    "value": 1,
+    "why": null
+   },
+   "solvent": {
+    "source": "default",
+    "value": null,
+    "why": null
+   },
+   "timeout_s": {
+    "source": "default",
+    "value": 3600.0,
+    "why": null
+   }
+  }
+ },
+ "status": "finished",
+ "stop_reason": "relaxation_failed",
+ "wall_s": 277.036,
+ "xtb_version": "xtb version 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a) compiled by '@Linux' on 2026/11/05"
+}

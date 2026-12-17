@@ -1,5 +1,6 @@
 """The 2N active-subspace probe (mission release-0.3.0, slice 01-probe-core)."""
 
+import inspect
 import pickle
 from types import SimpleNamespace
 
@@ -32,7 +33,7 @@ from eta_tsopt.probe import (
     Subspace2NProber,
 )
 from eta_tsopt.probe.subspace_2n import _decide, _fix_sign
-from eta_tsopt.scan import FMAX_SCAN
+from eta_tsopt.scan import FMAX_SCAN, MAX_RELAX_STEPS
 from eta_tsopt.units import BOHR_ANGSTROM
 
 LEPS_ACTIVE = (bond(0, 1), bond(1, 2))
@@ -671,3 +672,31 @@ def test_chain_value_matches_the_schur_complement():
     rigid = chain_probe(mode="rigid")
     assert rigid.converged, rigid.diagnostics
     assert np.abs(rigid.h_active - schur).max() >= 1e-2
+
+
+def test_default_relaxation_step_cap_is_the_named_constant():
+    """Slice 45 (ADR-0074): the prober's default is the scan's MAX_RELAX_STEPS, 500."""
+    assert MAX_RELAX_STEPS == 500
+    default = inspect.signature(Subspace2NProber.__init__).parameters["max_relax_steps"].default
+    assert default == MAX_RELAX_STEPS
+
+
+def test_every_probe_relaxation_gets_the_step_cap(monkeypatch):
+    """Slice 45: the x0 pre-relaxation and every displaced task pass the cap to ``_relax``."""
+    from eta_tsopt.probe import subspace_2n
+
+    original = subspace_2n._relax
+    caps = []
+
+    def spy(*args, **kwargs):
+        caps.append(args[5])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(subspace_2n, "_relax", spy)
+    result = leps_probe(mode="relaxed")
+    assert result.converged, result.diagnostics
+    assert len(caps) == 1 + len(result.tasks)  # the pre-relaxation, then every displaced task
+    assert set(caps) == {500}
+    caps.clear()
+    leps_probe(mode="relaxed", max_relax_steps=7)
+    assert caps and set(caps) == {7}

@@ -1,0 +1,119 @@
+{
+ "band_error": null,
+ "band_failing_image": null,
+ "charge": 0,
+ "converged": true,
+ "failure": null,
+ "guess_image": 5,
+ "guess_level": 0,
+ "image_energies_eh": [
+  -45.78929714573,
+  -45.78990489276,
+  -45.79174352414,
+  -45.79252583092,
+  -45.79248757731,
+  -45.78048707588,
+  -45.83520668409,
+  -45.84661005091,
+  -45.85032210166,
+  -45.8518207309,
+  -45.85267249498
+ ],
+ "multiplicity": 1,
+ "n_grad_calls": 2198,
+ "peak_ill_defined": false,
+ "refinements": [
+  {
+   "K": 9,
+   "band_error": null,
+   "converged": true,
+   "d_peak_neighbour_ang": 1.4200352783550476,
+   "edge": false,
+   "failing_image": null,
+   "ill_defined": false,
+   "image_energies_eh": [
+    -45.78929714573,
+    -45.78990489276,
+    -45.79174352414,
+    -45.79252583092,
+    -45.79248757731,
+    -45.78048707588,
+    -45.83520668409,
+    -45.84661005091,
+    -45.85032210166,
+    -45.8518207309,
+    -45.85267249498
+   ],
+   "level": 0,
+   "n_grad_calls": 2198,
+   "n_iter": 244,
+   "original_ends": [
+    true,
+    true
+   ],
+   "parent_images": null,
+   "parent_level": null,
+   "peak_image": 5,
+   "peak_minus_neighbour_kcal": 7.530428340829561,
+   "spacing_ang": 1.450698344531317,
+   "stop_reason": "converged",
+   "threshold_kcal": 0.5
+  }
+ ],
+ "relax_converged": {
+  "p": true,
+  "r": true
+ },
+ "relax_error": null,
+ "relax_grad_calls": {
+  "p": 204,
+  "r": 81
+ },
+ "relax_graph_changed": null,
+ "run_diff": {
+  "bonds": [
+   {
+    "action": "forming",
+    "atoms": [
+     0,
+     7
+    ],
+    "key": "C_sp2_cn3--forming:ring3--Pd_sd_cn4@Pd"
+   },
+   {
+    "action": "forming",
+    "atoms": [
+     1,
+     16
+    ],
+    "key": "C_sp2_cn3--forming:ring3--N_sp2_cn3@Pd"
+   },
+   {
+    "action": "breaking",
+    "atoms": [
+     0,
+     16
+    ],
+    "key": "N_sp2_cn3--breaking:ring3--Pd_sd_cn4@Pd"
+   }
+  ],
+  "keys": [
+   "C_sp2_cn3--forming:ring3--Pd_sd_cn4@Pd",
+   "C_sp2_cn3--forming:ring3--N_sp2_cn3@Pd",
+   "N_sp2_cn3--breaking:ring3--Pd_sd_cn4@Pd",
+   "C_sp2_cn3--Pd_sd_cn4--N_sp2_cn3@Pd"
+  ]
+ },
+ "traj": {
+  "band/L0/band_final": {
+   "frames": 11,
+   "path": "band/L0/band_final.xyz"
+  },
+  "band/L0/peak_per_iter": {
+   "frames": 244,
+   "path": "band/L0/peak_per_iter.xyz"
+  }
+ },
+ "wall_s": 213.789,
+ "zoom_scope": "local"
+}

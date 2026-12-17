@@ -24,6 +24,7 @@ from typing import Any, Final, Self
 from pydantic import BaseModel, ConfigDict, StrictBool, model_validator
 from rdkit import Chem
 
+from eta_tsopt.library.schema import check_source_fields
 from eta_tsopt.types import InternalPrimitive
 
 IMAG_FREQ_TOL: Final = 0.25
@@ -32,7 +33,7 @@ IMAG_FREQ_TOL: Final = 0.25
 CORES_SCHEMA: Final = "eta_tsopt.conserved_cores/1"
 """A stated rule, not a cited value: the schema tag of a core table file."""
 
-CORE_RECORD_SCHEMES: Final = ("computed", "lit", "synthetic", "approved")
+CORE_RECORD_SCHEMES: Final = ("computed", "lit", "synthetic", "approved", "source")
 """The core provenance record schemes."""
 
 _TEMPLATE_ID_RE: Final = re.compile(r"^[a-z0-9_]+_v[0-9]+$")
@@ -69,6 +70,7 @@ _REQUIRED: Final[dict[str, tuple[str, ...]]] = {
     "lit": ("url", "locator", "licence", "artifact_sha256", "atom_map", "frame"),
     "synthetic": ("note",),
     "approved": ("by", "commit", "row"),
+    "source": ("source_doi", "source_license", "ingestion_track", "derived_from_nc", "nd", "sa"),
 }
 _SHA1_RE: Final = re.compile(r"^[0-9a-f]{40}$")
 _SHA256_RE: Final = re.compile(r"[0-9a-f]{64}")
@@ -167,6 +169,11 @@ def parse_core_record(s: str) -> dict[str, Any]:
     elif scheme == "synthetic":
         if not isinstance(record["note"], str):
             raise ValueError("synthetic record: 'note' must be a string")
+    elif scheme == "source":
+        unknown = sorted(set(record) - {"scheme", *_REQUIRED["source"]})
+        if unknown:
+            raise ValueError(f"source record has unknown keys: {unknown}")
+        check_source_fields(record)
     else:
         if record["by"] != "TJ":
             raise ValueError("approved record: 'by' must be exactly 'TJ'")

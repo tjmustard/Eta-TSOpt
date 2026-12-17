@@ -1,0 +1,73 @@
+{
+ "active_primitives": [
+  {
+   "atoms": [
+    3,
+    4
+   ],
+   "kind": "bond",
+   "weight": 1.0
+  },
+  {
+   "atoms": [
+    5,
+    0
+   ],
+   "kind": "bond",
+   "weight": 1.0
+  }
+ ],
+ "atom_map": [
+  12,
+  13,
+  17,
+  0,
+  1,
+  6,
+  5,
+  2
+ ],
+ "command": [
+  "python",
+  "-m",
+  "eta_tsopt",
+  "route",
+  "--guess",
+  "research/cores/v0.7.0/runs2/pd_oa_ari/H/band/guess.xyz",
+  "--reactant",
+  "research/cores/v0.7.0/runs2/pd_oa_ari/H/band/r_relaxed.xyz",
+  "--product",
+  "research/cores/v0.7.0/runs2/pd_oa_ari/H/band/p_relaxed.xyz",
+  "--calc",
+  "xtb",
+  "--charge",
+  "0",
+  "--mult",
+  "1",
+  "--priors",
+  "research/priors/snapshots/688ac00e5762971873dd6f560ea0828aaaef0a15a3aecb0eb78b7eea8d4fa2ad.json",
+  "--no-cores",
+  "--no-stage",
+  "--traj",
+  "--out",
+  "research/cores/v0.7.0/runs2/pd_oa_ari/H/route"
+ ],
+ "core_smarts": "[#46:1](~[#15:2])~[#15:3].[#53:4]~[#6:5](~[#6:6]~[#6:7])~[#6:8]",
+ "core_symbols": [
+  "Pd",
+  "P",
+  "P",
+  "I",
+  "C",
+  "C",
+  "C",
+  "C"
+ ],
+ "inputs": {
+  "guess": "research/cores/v0.7.0/runs2/pd_oa_ari/H/band/guess.xyz",
+  "product": "research/cores/v0.7.0/runs2/pd_oa_ari/H/band/p_relaxed.xyz",
+  "reactant": "research/cores/v0.7.0/runs2/pd_oa_ari/H/band/r_relaxed.xyz"
+ },
+ "reaction_class": "pd_oa_ari (model: Pd(PH3)2 + ArI -> cis-Pd(Ar)(I)(PH3)2, GFN2-xTB)",
+ "template_id": "pd0_pph3x2_ari_oa_v1"
+}

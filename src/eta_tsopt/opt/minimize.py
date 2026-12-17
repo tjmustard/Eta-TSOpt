@@ -22,6 +22,7 @@ from eta_tsopt.coords.base import CoordinateSystem, wrap_angle
 from eta_tsopt.coords.constants import SVD_CUTOFF
 from eta_tsopt.errors import CalculatorError, CoordinateError
 from eta_tsopt.opt.objective import Objective
+from eta_tsopt.traj import TrajectoryRecorder, gradient_norms, next_index
 from eta_tsopt.types import Molecule
 from eta_tsopt.units import HARTREE_EV
 
@@ -225,6 +226,7 @@ class GeodesicMinimizer:
         trust_radius: float = TRUST_RADIUS_MAX,
         frozen_primitive_indices: Sequence[int] = (),
         initial_hessian: str = "identity",
+        recorder: TrajectoryRecorder | None = None,
     ) -> None:
         """Set the coordinates and the stopping and step settings.
 
@@ -238,6 +240,9 @@ class GeodesicMinimizer:
                 leave the same primitive at each index; only the active primitives of
                 ``GeodesicInternals`` (indices 0 to k - 1) are stable in that way.
             initial_hessian: ``"identity"`` (1 Hartree/Angstrom^2) or ``"exact"``.
+            recorder: Receives the steps of a relaxation that ends not converged, on the stream
+                ``relax`` (none for one that converges); ``None`` (the default) records nothing.
+                It never changes a result.
 
         Raises:
             ValueError: If ``trust_radius`` or ``initial_hessian`` is not allowed.
@@ -254,6 +259,7 @@ class GeodesicMinimizer:
         self._trust_radius = float(trust_radius)
         self._frozen = tuple(frozen_primitive_indices)
         self._initial_hessian = initial_hessian
+        self._recorder = recorder
 
     def minimize(self, objective: Objective, x0: ArrayLike) -> MinimizeResult:
         """Minimise ``objective`` from ``x0``.
@@ -288,6 +294,8 @@ class GeodesicMinimizer:
         radius = self._trust_radius
         n_steps = n_rejected = fallbacks = 0
         deviations: list[float] = []
+        # Kept until the stop is known: only a relaxation that fails is recorded (C9).
+        steps: list[tuple[Vector, float, float, float]] = []
         error: str | None = None
         try:
             coords.build(x)
@@ -334,6 +342,9 @@ class GeodesicMinimizer:
 
                 new = objective.at(x_new)
                 n_steps += 1
+                if self._recorder is not None:
+                    gnorm, fmax_cart = gradient_norms(new.gradient_eh_per_ang)
+                    steps.append((np.array(x_new), float(new.energy_eh), gnorm, fmax_cart))
                 change = new.energy_eh - energy
                 ratio = change / predicted if abs(predicted) > _TINY else 1.0
                 if change > 0.0:
@@ -360,6 +371,9 @@ class GeodesicMinimizer:
             stop_reason, error = "calculator_error", str(exc)
         except CoordinateError as exc:
             stop_reason, error = "coordinate_error", str(exc)
+
+        if self._recorder is not None and stop_reason != "converged":
+            self._record_failed(steps, stop_reason)
 
         diagnostics = base_diagnostics(
             objective=objective,
@@ -393,6 +407,26 @@ class GeodesicMinimizer:
             wall_time_sec=time.perf_counter() - started,
             diagnostics=diagnostics,
         )
+
+    def _record_failed(
+        self, steps: Sequence[tuple[Vector, float, float, float]], stop_reason: str
+    ) -> None:
+        """Write the steps of a relaxation that did not converge; the last carries the stop."""
+        recorder = self._recorder
+        if recorder is None or not steps:
+            return
+        relax = next_index(recorder, "relax", "relax")
+        for number, (x, energy, gnorm, fmax) in enumerate(steps, start=1):
+            recorder.frame(
+                "relax",
+                x,
+                relax=relax,
+                step=number,
+                energy_eh=energy,
+                gnorm_eh_per_ang=gnorm,
+                fmax_eh_per_ang=fmax,
+                stop_reason=stop_reason if number == len(steps) else None,
+            )
 
     def _freeze(self, x: Vector) -> tuple[Vector, dict[int, tuple[str, tuple[int, ...]]]]:
         """Return the targets of the frozen primitives at ``x`` and which primitives they are."""

@@ -38,6 +38,7 @@ from eta_tsopt.opt.irc import IRCVerifier, kabsch_rmsd
 from eta_tsopt.opt.minimize import FMAX_PHYSICAL, GeodesicMinimizer
 from eta_tsopt.opt.objective import Objective
 from eta_tsopt.opt.prfo import GeodesicPRFOOptimizer
+from eta_tsopt.traj import TrajectoryRecorder
 from eta_tsopt.types import Molecule, TSResult
 from eta_tsopt.units import HARTREE_EV
 
@@ -599,6 +600,16 @@ NEB_STOP_REASONS: Final = ("converged", "max_iter", "calculator_error")
 _TANGENT_TINY: Final = 1e-12
 
 
+class _RowError(Exception):
+    """A ``CalculatorError`` of one band row, carried from ``_round`` to ``_run``."""
+
+    def __init__(self, row: int, coords: Vector, error: CalculatorError) -> None:
+        super().__init__(row)
+        self.row = row
+        self.coords = coords
+        self.error = error
+
+
 def _evaluate_image(
     calculator: CalculatorProtocol, template: Molecule, x: Vector
 ) -> tuple[float, Vector, int]:
@@ -679,6 +690,13 @@ class NEBResult:
         max_perp_force: Per iteration, the largest 2-norm of an interior image's perpendicular
             gradient, Hartree/Angstrom.
         climb_started_at: The 0-based iteration of the switch, or ``None``.
+        error: ``f"{type(exc).__name__}: {exc}"`` of the ``CalculatorError`` that stopped the band;
+            ``None`` unless ``stop_reason == "calculator_error"``. Stored unscrubbed.
+        failing_image: The row of ``path`` (0 to K + 1) whose evaluation raised, the lowest when
+            several rows of one round raised; ``None`` unless ``stop_reason`` is
+            ``"calculator_error"``.
+        failing_coords: Shape ``(3N,)``, read-only, Angstrom: that row as it was sent to the
+            calculator; ``None`` unless ``stop_reason`` is ``"calculator_error"``.
     """
 
     converged: bool
@@ -691,6 +709,9 @@ class NEBResult:
     n_grad_calls: int
     max_perp_force: tuple[float, ...]
     climb_started_at: int | None
+    error: str | None = None
+    failing_image: int | None = None
+    failing_coords: Vector | None = None
 
 
 class ClimbingImageNEB:
@@ -717,6 +738,7 @@ class ClimbingImageNEB:
         max_atom_step: float = 0.1,
         executor: str = "serial",
         max_workers: int | None = None,
+        recorder: TrajectoryRecorder | None = None,
     ) -> None:
         """Set the force, switch, stop and step settings and the executor.
 
@@ -732,6 +754,9 @@ class ClimbingImageNEB:
             executor: One of ``NEB_EXECUTORS``.
             max_workers: Workers of the thread or process pool, an int of at least 1 (required for
                 those two, ignored for ``serial``).
+            recorder: Receives the highest interior image of each iteration (stream
+                ``peak_per_iter``) and, at the end, every image of the reported band (stream
+                ``band_final``); ``None`` (the default) records nothing. It never changes a result.
 
         Raises:
             ValueError: An argument is out of range.
@@ -753,6 +778,7 @@ class ClimbingImageNEB:
         self.max_iter = max_iter
         self.executor = executor
         self.max_workers = None if executor == "serial" else max_workers
+        self._recorder = recorder
 
     def optimize(
         self, calculator: CalculatorProtocol, template: Molecule, path: ArrayLike
@@ -808,12 +834,29 @@ class ClimbingImageNEB:
         calculator: CalculatorProtocol,
         template: Molecule,
         rows: Sequence[Vector],
+        labels: Sequence[int],
     ) -> list[tuple[float, Vector, int]]:
-        """Evaluate ``rows`` and return the outcomes in row order, or raise the first error."""
+        """Evaluate ``rows`` and return the outcomes in row order.
+
+        Raises:
+            _RowError: The ``CalculatorError`` of the lowest row that raised, with its label (the
+                row of the band) and the coordinates it was sent. Other exceptions propagate.
+        """
+        outcomes: list[tuple[float, Vector, int]] = []
         if pool is None:
-            return [_evaluate_image(calculator, template, row) for row in rows]
+            for label, row in zip(labels, rows, strict=True):
+                try:
+                    outcomes.append(_evaluate_image(calculator, template, row))
+                except CalculatorError as exc:
+                    raise _RowError(label, np.array(row, dtype=np.float64), exc) from exc
+            return outcomes
         futures = [pool.submit(_evaluate_image, calculator, template, row) for row in rows]
-        return [future.result() for future in futures]
+        for label, row, future in zip(labels, rows, futures, strict=True):
+            try:
+                outcomes.append(future.result())
+            except CalculatorError as exc:
+                raise _RowError(label, np.array(row, dtype=np.float64), exc) from exc
+        return outcomes
 
     def _forces(
         self,
@@ -835,6 +878,36 @@ class ClimbingImageNEB:
                 )
                 force[i - 1] = -(g - float(g @ t) * t) + spring * t
         return force
+
+    def _peak_frame(
+        self, x: Vector, energy: Vector, it: int, fperp: float, climbing: int | None
+    ) -> None:
+        """Record the highest interior image of iteration ``it`` from what it just evaluated."""
+        if self._recorder is None:
+            return
+        row = 1 + int(np.argmax(energy[1:-1]))
+        self._recorder.frame(
+            "peak_per_iter",
+            x[row],
+            iter=it,
+            image=row,
+            energy_eh=float(energy[row]),
+            climbing=row == climbing,
+            fperp_max_eh_per_ang=float(fperp),
+        )
+
+    def _final_frames(self, path: Vector, energy: Vector, climbing: int | None) -> None:
+        """Record every image of the reported band, end points included."""
+        if self._recorder is None:
+            return
+        for row in range(path.shape[0]):
+            self._recorder.frame(
+                "band_final",
+                path[row],
+                image=row,
+                energy_eh=float(energy[row]),
+                climbing=row == climbing,
+            )
 
     def _run(
         self,
@@ -863,14 +936,19 @@ class ClimbingImageNEB:
         dt = self.dt0
         alpha = _FIRE_ALPHA0
         n_positive = 0
+        error: str | None = None
+        failing_image: int | None = None
+        failing_coords: Vector | None = None
         try:
-            ends = self._round(pool, calculator, template, [x[0], x[k + 1]])
+            ends = self._round(pool, calculator, template, [x[0], x[k + 1]], (0, k + 1))
             for row, (e, _, count) in zip((0, k + 1), ends, strict=True):
                 energy[row] = e
                 n_grad += count
             rec_energy = energy.copy()
             for it in range(self.max_iter):
-                outcomes = self._round(pool, calculator, template, list(x[1 : k + 1]))
+                outcomes = self._round(
+                    pool, calculator, template, list(x[1 : k + 1]), range(1, k + 1)
+                )
                 for i, (e, g, count) in enumerate(outcomes, start=1):
                     energy[i], gradient[i] = e, g
                     n_grad += count
@@ -896,6 +974,7 @@ class ClimbingImageNEB:
                     for i in range(1, k + 1)
                 )
                 perp.append(s)
+                self._peak_frame(x, energy, it, s, climbing)
                 if climbing is None and s < self.ci_switch_fperp:
                     climbing = 1 + int(np.argmax(energy[1 : k + 1]))
                     started = it
@@ -935,9 +1014,13 @@ class ClimbingImageNEB:
                     if biggest > self.max_atom_step:
                         step[m] *= self.max_atom_step / biggest
                 x[1 : k + 1] += step
-        except CalculatorError:
+        except _RowError as failure:
             stop = "calculator_error"
             rec_climbing = climbing if n_iter > 0 else None
+            error = f"{type(failure.error).__name__}: {failure.error}"
+            failing_image = failure.row
+            failing_coords = failure.coords
+            failing_coords.setflags(write=False)
         else:
             rec_climbing = climbing
 
@@ -948,6 +1031,7 @@ class ClimbingImageNEB:
             tangent_row = 1 + int(np.nanargmax(interior))
         else:
             tangent_row = 1 + k // 2
+        self._final_frames(rec_path, rec_energy, rec_climbing)
         rec_path.setflags(write=False)
         rec_energy.setflags(write=False)
         tangent = rec_tau[tangent_row - 1].copy()
@@ -963,6 +1047,9 @@ class ClimbingImageNEB:
             n_grad_calls=n_grad,
             max_perp_force=tuple(perp),
             climb_started_at=started,
+            error=error,
+            failing_image=failing_image,
+            failing_coords=failing_coords,
         )
 
 
@@ -1059,6 +1146,11 @@ def find_ts_b1(
         "max_perp_force": [float(v) for v in band.max_perp_force],
         "energies_eh": [float(v) for v in band.energies_eh],
         "climbing_coords": [float(v) for v in x0],
+        "error": band.error,
+        "failing_image": band.failing_image,
+        "failing_coords": None
+        if band.failing_coords is None
+        else [float(v) for v in band.failing_coords],
     }
 
     if band.stop_reason == "calculator_error":

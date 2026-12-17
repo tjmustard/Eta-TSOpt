@@ -1,0 +1,529 @@
+{
+ "calculator": {
+  "checkpoint_sha256": "b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+  "device": "cuda",
+  "fairchem_core_version": "2.26.0",
+  "inference_settings": "high-precision",
+  "model_name": "uma-s-1p2p1",
+  "task_name": "omol",
+  "torch_version": "2.13.0"
+ },
+ "checks": {
+  "converged": true,
+  "graph_expected": true,
+  "no_imaginary": true
+ },
+ "command": [
+  "python",
+  "research/cores/v0.7.0/tools/measure_r22.py",
+  "--item",
+  "me-uma"
+ ],
+ "counts": {
+  "fd_gradient_runs": 294,
+  "grad_calls": 83,
+  "hess_calls": 1
+ },
+ "electronic_state": {
+  "charge": 1,
+  "multiplicity": 1,
+  "reason": "TJ A: H+ on C7, cation +1, closed-shell singlet (advisor row qitem-20261210165230-08d51d9e)"
+ },
+ "eta_tsopt_tree_sha256": "7a83c872c7f305e700cc34a6e4a10dc06b9887fcc5ea7ed638a53ef5ef8ffa74",
+ "eta_tsopt_version": "0.6.0",
+ "exit": 0,
+ "expected_product": {
+  "added": [
+   [
+    0,
+    6
+   ],
+   [
+    3,
+    6
+   ]
+  ],
+  "base": "covalent_graph(p_run)",
+  "ruling": "TJ, 'I agree with your recommendation of E + UMA' (advisor relay row qitem-20261210225339-d693f363): the CH3 gate item's expected product is the beta-agostic Ru(II) alkyl, Ru6-H3 and Ru6-C0 both declared; a ruling after slice 30's FAIL:diff, not a pass"
+ },
+ "freq": {
+  "at_stationary_point": true,
+  "frequencies_cm1": [
+   -17.892698639587145,
+   15.22376897106754,
+   24.343243536706513,
+   30.666199956353378,
+   35.60120432200783,
+   49.06624777445763,
+   62.93736878118121,
+   81.31386890030376,
+   87.60680479379255,
+   94.35926524178646,
+   105.84401709781594,
+   119.43086386739311,
+   134.53038172364012,
+   143.4025717163992,
+   155.39531771684426,
+   175.15894117307835,
+   175.39325808261535,
+   192.4817554785207,
+   196.43081633037232,
+   206.7119020545331,
+   215.67651689876445,
+   227.3267972659077,
+   236.32785048093686,
+   240.3632143728917,
+   251.75582430282722,
+   261.75642467297575,
+   303.742726862588,
+   333.26657635737445,
+   353.91986569692125,
+   381.9592399120442,
+   394.1199752062377,
+   403.42204082562847,
+   438.28329450708304,
+   447.196882315716,
+   510.55049187801905,
+   557.7108616902758,
+   565.1674331257298,
+   567.7970321564022,
+   586.0274556756605,
+   615.663047005656,
+   618.7776822101039,
+   625.4589485541651,
+   626.6256312885516,
+   646.57623478846,
+   684.7341953784047,
+   690.0175075256006,
+   731.4194735450347,
+   740.5014927506309,
+   748.3077871650636,
+   749.6998411451625,
+   768.8194851408308,
+   792.9031645121278,
+   846.5787488394734,
+   874.4903285967431,
+   882.6402468482953,
+   904.7348377556729,
+   924.4789848003273,
+   940.7127492513761,
+   956.1723147793066,
+   963.1656187705722,
+   970.5740580255795,
+   994.2669638600323,
+   1019.8928323717754,
+   1027.3026604067265,
+   1058.7215138482532,
+   1065.3851744259932,
+   1074.5846612861442,
+   1084.711347552273,
+   1099.0284837305503,
+   1113.337848027468,
+   1114.985831178172,
+   1115.736050353179,
+   1132.85241053558,
+   1140.780426718825,
+   1145.040927228178,
+   1156.5274802156323,
+   1166.1392577977424,
+   1170.3384535470436,
+   1216.054064626292,
+   1232.9873464725606,
+   1245.406622520859,
+   1247.5971619978209,
+   1253.0251886885947,
+   1258.4927502781347,
+   1270.6696250580937,
+   1296.44878203246,
+   1318.0097079750203,
+   1320.0627206372415,
+   1330.1539625839114,
+   1347.5586027138256,
+   1352.7634469898337,
+   1361.1103149084572,
+   1394.7881611931173,
+   1402.2348551289015,
+   1431.1427540776249,
+   1433.087604597133,
+   1443.11866382598,
+   1456.667292618152,
+   1461.304472692812,
+   1462.2858575915452,
+   1465.5846641330545,
+   1467.597672984054,
+   1475.5052481837517,
+   1479.8278665381542,
+   1480.91561337601,
+   1482.1124673657694,
+   1498.243433335205,
+   1498.6457645709,
+   1511.9350722980146,
+   1518.2595528198965,
+   1522.9870340993098,
+   1536.1431441645402,
+   1565.9697615002415,
+   1636.9638074473387,
+   1639.9633906411777,
+   1711.5962492601425,
+   1994.4452140606045,
+   3010.601320251733,
+   3027.703583706842,
+   3049.870386981172,
+   3050.5750623748113,
+   3051.736452423999,
+   3064.1023537441097,
+   3064.6377224809708,
+   3071.483204869883,
+   3092.6287842045326,
+   3098.5357686372267,
+   3100.8151850615,
+   3109.7047888567304,
+   3111.9578169212164,
+   3119.3826258434956,
+   3126.1883830907877,
+   3149.9238728156515,
+   3156.3895407822883,
+   3179.7968323746563,
+   3289.238741732683,
+   3297.268781070777,
+   3312.867409247383,
+   3317.126157330908,
+   3654.4699261099327,
+   3665.2254849374362
+  ],
+  "hessian_method": "finite_difference",
+  "lowest_cm1": [
+   -17.892698639587145,
+   15.22376897106754,
+   24.343243536706513,
+   30.666199956353378,
+   35.60120432200783,
+   49.06624777445763,
+   62.93736878118121
+  ],
+  "masses_source": "rdkit-most-common-isotope",
+  "n_imaginary": 0,
+  "n_modes": 141,
+  "soft_negative_cm1": [
+   -17.892698639587145
+  ]
+ },
+ "gfn2_reference": {
+  "contacts": {
+   "ru6_c7": 3.2858231095457686,
+   "ru6_close": [
+    [
+     0,
+     "C",
+     2.3336111169165634
+    ],
+    [
+     1,
+     "C",
+     2.031431531120013
+    ],
+    [
+     3,
+     "H",
+     1.7502994070337763
+    ],
+    [
+     16,
+     "C",
+     1.9933571938509977
+    ]
+   ],
+   "ru6_hn": 4.089635333547263
+  },
+  "relaxed": {
+   "c0_c7": 1.5234174170194719,
+   "c7_c8": 1.088279331638569,
+   "c7_h40": 5.687854197006162,
+   "h40_nearest_heavy": {
+    "ang": 1.0147661955822163,
+    "atom": 29,
+    "element": "N"
+   },
+   "n29_h40": 1.0147661955822163,
+   "ru6_c0": 2.3336111169627087,
+   "ru6_c1": 2.0314315311936935,
+   "ru6_h40": 2.727216676260102
+  },
+  "source": "research/cores/v0.7.0/measure-r21/ru-ch3/relax/run.json"
+ },
+ "inputs": {
+  "research/cores/v0.7.0/measure-r21/ru-ch3/fixture/fixture.json": "80674d11653d8d954fde02b898d0b0b8da7d7b77635182c18ea0b2381ccdd9f6",
+  "research/cores/v0.7.0/measure-r21/ru-ch3/fixture/p_run.xyz": "3d4aa267c9fe9c23f6db5036f839ec16fc64ad75131a021d55008cc80971db22",
+  "research/cores/v0.7.0/measure-r21/ru-ch3/relax/p_relaxed.xyz": "fc0c0a75e06beb3d37b1d428671990fb3982aff8517dfa78689adca6ecc04766"
+ },
+ "item": "me-uma",
+ "outcome": "PASS",
+ "relax": {
+  "contacts": {
+   "relaxed": {
+    "ru6_c7": 3.4074432344595604,
+    "ru6_close": [
+     [
+      0,
+      "C",
+      2.3028929396432125
+     ],
+     [
+      1,
+      "C",
+      2.0101381240385976
+     ],
+     [
+      3,
+      "H",
+      1.7867707840153573
+     ],
+     [
+      16,
+      "C",
+      1.932616525297302
+     ]
+    ],
+    "ru6_hn": 4.2240523953686875
+   },
+   "start": {
+    "ru6_c7": 3.2858231095457686,
+    "ru6_close": [
+     [
+      0,
+      "C",
+      2.3336111169165634
+     ],
+     [
+      1,
+      "C",
+      2.031431531120013
+     ],
+     [
+      3,
+      "H",
+      1.7502994070337763
+     ],
+     [
+      16,
+      "C",
+      1.9933571938509977
+     ]
+    ],
+    "ru6_hn": 4.089635333547263
+   }
+  },
+  "converged": true,
+  "energy_eh": -1806.155751174247,
+  "error": null,
+  "gradient_max": 0.0006701830294289412,
+  "graph_vs_expected": {
+   "gained": [],
+   "lost": []
+  },
+  "n_rejected": 1,
+  "n_steps": 82,
+  "relaxed": {
+   "c0_c7": 1.5212755664010331,
+   "c7_c8": 1.0899817000546002,
+   "c7_h40": 6.216607265344482,
+   "h40_nearest_heavy": {
+    "ang": 1.0055002267136215,
+    "atom": 29,
+    "element": "N"
+   },
+   "n29_h40": 1.0055002267136215,
+   "ru6_c0": 2.3028929396432125,
+   "ru6_c1": 2.0101381240385976,
+   "ru6_h40": 3.2020430318340236
+  },
+  "start": {
+   "c0_c7": 1.5234174169675685,
+   "c7_c8": 1.0882793316014032,
+   "c7_h40": 5.687854196968048,
+   "h40_nearest_heavy": {
+    "ang": 1.0147661955933855,
+    "atom": 29,
+    "element": "N"
+   },
+   "n29_h40": 1.0147661955933855,
+   "ru6_c0": 2.3336111169165634,
+   "ru6_c1": 2.031431531120013,
+   "ru6_h40": 2.727216676272589
+  },
+  "stop_reason": "converged",
+  "trust_radius_final": 0.15,
+  "trust_radius_initial": 0.15
+ },
+ "rxn": "ru_ins_ch3",
+ "settings": {
+  "GeodesicInternals": {
+   "active_primitives": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "GeodesicMinimizer": {
+   "coords": {
+    "source": "required",
+    "value": "<GeodesicInternals>",
+    "why": null
+   },
+   "fmax": {
+    "source": "required",
+    "value": 0.0007349864435130998,
+    "why": null
+   },
+   "frozen_primitive_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "initial_hessian": {
+    "source": "default",
+    "value": "identity",
+    "why": null
+   },
+   "max_steps": {
+    "source": "default",
+    "value": 200,
+    "why": null
+   },
+   "trust_radius": {
+    "source": "default",
+    "value": 0.15,
+    "why": null
+   }
+  },
+  "Molecule": {
+   "active_atom_indices": {
+    "source": "default",
+    "value": [],
+    "why": null
+   },
+   "charge": {
+    "source": "required",
+    "value": "<fixture.json charge>",
+    "why": null
+   },
+   "coordinates": {
+    "source": "required",
+    "value": "<the item's starting geometry>",
+    "why": null
+   },
+   "metadata": {
+    "source": "default",
+    "value": {},
+    "why": null
+   },
+   "spin_multiplicity": {
+    "source": "required",
+    "value": "<fixture.json multiplicity>",
+    "why": null
+   },
+   "symbols": {
+    "source": "required",
+    "value": "<fixture r_run.xyz symbols>",
+    "why": null
+   }
+  },
+  "Objective": {
+   "calculator": {
+    "source": "required",
+    "value": "<the recorded calculator>",
+    "why": null
+   },
+   "template": {
+    "source": "required",
+    "value": "<the Molecule>",
+    "why": null
+   }
+  },
+  "UMARuntimeCalculator": {
+   "_FD_STEP_BOHR": {
+    "source": "default",
+    "value": 0.005,
+    "why": "the frequency check's finite-difference Hessian"
+   },
+   "_INFERENCE_SETTINGS": {
+    "source": "default",
+    "value": "high-precision",
+    "why": "module constant"
+   },
+   "checkpoint": {
+    "source": "default",
+    "value": null,
+    "why": "fairchem's Hugging Face cache, read with local_files_only=True"
+   },
+   "device": {
+    "source": "measurement",
+    "value": "cuda",
+    "why": "the level would run on the GPU in a gate; R14 part 1 section 1"
+   },
+   "model_name": {
+    "source": "default",
+    "value": "uma-s-1p2p1",
+    "why": null
+   },
+   "task_name": {
+    "source": "default",
+    "value": "omol",
+    "why": null
+   }
+  },
+  "freq": {
+   "hessians": {
+    "source": "measurement",
+    "value": 1,
+    "why": "one Hessian at the relaxed end"
+   },
+   "imag_cutoff_cm1": {
+    "source": "default",
+    "value": -50.0,
+    "why": "IRCVerifier's"
+   },
+   "masses": {
+    "source": "default",
+    "value": "rdkit-most-common-isotope",
+    "why": "IRCVerifier's"
+   },
+   "rigid_modes": {
+    "source": "default",
+    "value": "auto",
+    "why": "IRCVerifier's"
+   }
+  },
+  "me-uma": {
+   "calculator": {
+    "source": "measurement",
+    "value": "UMARuntimeCalculator",
+    "why": "TJ, 'I agree with your recommendation of E + UMA' (advisor relay row qitem-20261210225339-d693f363): the CH3 product relaxed at UMA uma-s-1p2p1 (omol), then a frequency check"
+   }
+  }
+ },
+ "stages": {
+  "freq": {
+   "fd_gradient_runs": 294,
+   "grad_calls": 0,
+   "hess_calls": 1,
+   "stage_wall_s": 2.789
+  },
+  "relax_p": {
+   "fd_gradient_runs": 0,
+   "grad_calls": 83,
+   "hess_calls": 0,
+   "stage_wall_s": 157.882
+  }
+ },
+ "status": "finished",
+ "stop_reason": "converged",
+ "verdict": "PASS",
+ "wall_s": 169.253,
+ "xtb_version": null
+}

@@ -1,0 +1,86 @@
+{
+ "converged": true,
+ "diagnostics": {
+  "budget": null,
+  "energy_finite": true,
+  "escalations": [],
+  "irc": {
+   "imaginary_freq_cm1": -432.2528608486847,
+   "irc_reaction_match": true,
+   "irc_verified": true,
+   "n_below_cutoff": 1
+  },
+  "learned": "off",
+  "per_stage": {
+   "1.5": {
+    "n_grad_calls": 70,
+    "n_hess_calls": 2
+   }
+  },
+  "seed": {
+   "keys": [
+    "C_sp3_cn4--forming:acyclic--Cl_none_cn0",
+    "C_sp3_cn4--breaking:acyclic--Cl_term_cn1"
+   ],
+   "stop_reason": "seeded"
+  },
+  "stages": [
+   "1.5"
+  ],
+  "tier1": []
+ },
+ "energy_ha": -12.99460383422,
+ "imaginary_freq_cm1": -432.2528608486847,
+ "irc_verified": true,
+ "method_used": "tier15_subspace_2n",
+ "n_grad_calls": 70,
+ "n_hess_calls": 2,
+ "tier_used": "1.5",
+ "ts_molecule": {
+  "active_atom_indices": [],
+  "charge": -1,
+  "coordinates": [
+   [
+    7.074770684283461e-08,
+    3.34939587639085e-08,
+    -0.4673561047271686
+   ],
+   [
+    4.921309978498428e-08,
+    -7.058932194488281e-08,
+    1.7417571802364065
+   ],
+   [
+    0.95253986955015,
+    -0.4840155886239848,
+    -0.46735612937866766
+   ],
+   [
+    -0.8954396094993649,
+    -0.5829158537498719,
+    -0.4673560926571877
+   ],
+   [
+    -0.057100031272281,
+    1.066931480570994,
+    -0.4673560919564664
+   ],
+   [
+    -4.113931016638e-08,
+    -2.280177382213993e-08,
+    -2.6764693896169147
+   ]
+  ],
+  "metadata": {},
+  "spin_multiplicity": 1,
+  "symbols": [
+   "C",
+   "Cl",
+   "H",
+   "H",
+   "H",
+   "Cl"
+  ]
+ },
+ "wall_time_sec": 2.913512798026204
+}

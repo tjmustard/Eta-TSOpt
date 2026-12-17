@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 52
+  ADR: 75
   STORY: 11
   CANON: 0
 nodes:
@@ -18,13 +18,13 @@ nodes:
     components:
     - calculators_core
     - external_calculators
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/calculators/base.py
     - src/eta_tsopt/opt/objective.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -58,13 +58,13 @@ nodes:
     components:
     - core_contract
     - licence_gate
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - pyproject.toml
     - tools/licence_gate.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -97,12 +97,12 @@ nodes:
   anchors:
     components:
     - coordinates
-    files: []
+    files:
+    - src/eta_tsopt/coords/geodesic.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/coords/geodesic.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -135,12 +135,12 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
+    files:
+    - src/eta_tsopt/opt/prfo.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/prfo.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -174,12 +174,12 @@ nodes:
   anchors:
     components:
     - coordinates
-    files: []
+    files:
+    - src/eta_tsopt/coords/geodesic.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/coords/geodesic.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -214,12 +214,12 @@ nodes:
     components:
     - calculators_core
     - saddle_search
-    files: []
+    files:
+    - src/eta_tsopt/opt/objective.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/objective.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -254,13 +254,13 @@ nodes:
     components:
     - minimizer
     - saddle_search
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/opt/minimize.py
     - src/eta_tsopt/opt/prfo.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -295,12 +295,12 @@ nodes:
     components:
     - minimizer
     - saddle_search
-    files: []
+    files:
+    - src/eta_tsopt/opt/prfo.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/prfo.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -334,12 +334,12 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
+    files:
+    - src/eta_tsopt/opt/irc.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/irc.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -372,12 +372,12 @@ nodes:
   anchors:
     components:
     - core_contract
-    files: []
+    files:
+    - pyproject.toml
     symbols: []
   planned:
     components: []
-    files:
-    - pyproject.toml
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -410,12 +410,12 @@ nodes:
   anchors:
     components:
     - calculators_core
-    files: []
+    files:
+    - src/eta_tsopt/calculators/analytical.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/calculators/analytical.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -446,20 +446,20 @@ nodes:
     path: lore/ADRs/ADR-0012-licence-gate-one-pinned-dev-only-exemption-for-pathspec-mpl.md
   content_sha256: e9ffead018bd14ef9dfc28c1c936b0ad8ce52088be757cb05e91d779cb30c883
   anchors:
-    components: []
-    files: []
-    symbols: []
-  planned:
     components:
     - licence_gate
     files:
     - tools/licence_gate.py
     - pyproject.toml
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -492,13 +492,13 @@ nodes:
     - calculators_core
     files:
     - src/eta_tsopt/opt/objective.py
-    symbols: []
-  planned:
-    components: []
-    files:
     - src/eta_tsopt/opt/minimize.py
     - src/eta_tsopt/opt/prfo.py
     - src/eta_tsopt/opt/irc.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0007
   - ADR-0008
@@ -539,11 +539,11 @@ nodes:
     - src/eta_tsopt/coords/geodesic.py
     - src/eta_tsopt/coords/base.py
     - src/eta_tsopt/coords/constants.py
+    - tests/unit/test_geodesic_limits.py
     symbols: []
   planned:
     components: []
-    files:
-    - tests/unit/test_geodesic_limits.py
+    files: []
   relates_to:
   - ADR-0005
   supersedes: []
@@ -581,11 +581,11 @@ nodes:
     files:
     - src/eta_tsopt/opt/minimize.py
     - tests/unit/test_minimize.py
+    - tests/unit/test_minimize_stall.py
     symbols: []
   planned:
     components: []
-    files:
-    - tests/unit/test_minimize_stall.py
+    files: []
   relates_to:
   - ADR-0008
   - ADR-0013
@@ -621,13 +621,13 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/opt/prfo.py
     - tests/unit/test_prfo.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0013
   - ADR-0007
@@ -807,12 +807,12 @@ nodes:
   anchors:
     components:
     - scanner
-    files: []
+    files:
+    - src/eta_tsopt/scan/cutoff.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/scan/cutoff.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -847,13 +847,13 @@ nodes:
   anchors:
     components:
     - scanner
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/scan/ridge.py
     - src/eta_tsopt/scan/bisection.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -890,11 +890,11 @@ nodes:
     - minimizer
     files:
     - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/scan/bisection.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/scan/bisection.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -928,12 +928,12 @@ nodes:
   anchors:
     components:
     - scanner
-    files: []
+    files:
+    - src/eta_tsopt/scan/records.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/scan/records.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -969,13 +969,13 @@ nodes:
     - coordinates
     - minimizer
     - scanner
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/coords/cartesian_distance.py
     - src/eta_tsopt/scan/bisection.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1081,14 +1081,14 @@ nodes:
   anchors:
     components:
     - coordinates
-    files:
-    - src/eta_tsopt/coords/geodesic.py
-    symbols: []
-  planned:
-    components:
     - probe
     files:
+    - src/eta_tsopt/coords/geodesic.py
     - src/eta_tsopt/probe/subspace_2n.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1123,15 +1123,15 @@ nodes:
     components:
     - minimizer
     - scanner
+    - probe
     files:
     - src/eta_tsopt/opt/minimize.py
     - src/eta_tsopt/scan/bisection.py
+    - src/eta_tsopt/probe/subspace_2n.py
     symbols: []
   planned:
-    components:
-    - probe
-    files:
-    - src/eta_tsopt/probe/subspace_2n.py
+    components: []
+    files: []
   relates_to:
   - ADR-0019
   supersedes: []
@@ -1167,15 +1167,15 @@ nodes:
     components:
     - minimizer
     - calculators_core
+    - probe
     files:
     - src/eta_tsopt/opt/minimize.py
     - src/eta_tsopt/opt/objective.py
+    - src/eta_tsopt/probe/subspace_2n.py
     symbols: []
   planned:
-    components:
-    - probe
-    files:
-    - src/eta_tsopt/probe/subspace_2n.py
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1207,19 +1207,19 @@ nodes:
     path: lore/ADRs/ADR-0025-rotamer-slip-guard-kabsch-on-active-atoms-pair-and-x0-trigge.md
   content_sha256: 01d7211b097a335b863a30751655989c89e7724878202a37153903adad5b4975
   anchors:
-    components: []
-    files: []
-    symbols: []
-  planned:
     components:
     - probe
     files:
     - src/eta_tsopt/probe/subspace_2n.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -1248,15 +1248,15 @@ nodes:
   anchors:
     components:
     - external_calculators
+    - probe
     files:
     - src/eta_tsopt/calculators/xtb_cli.py
     - pyproject.toml
+    - tests/acceptance/test_ac1_sn2_xtb.py
     symbols: []
   planned:
-    components:
-    - probe
-    files:
-    - tests/acceptance/test_ac1_sn2_xtb.py
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1291,15 +1291,15 @@ nodes:
     components:
     - saddle_search
     - scanner
+    - probe
     files:
     - src/eta_tsopt/opt/prfo.py
     - src/eta_tsopt/scan/bisection.py
+    - src/eta_tsopt/probe/subspace_2n.py
     symbols: []
   planned:
-    components:
-    - probe
-    files:
-    - src/eta_tsopt/probe/subspace_2n.py
+    components: []
+    files: []
   relates_to:
   - ADR-0016
   - ADR-0018
@@ -1414,11 +1414,11 @@ nodes:
     files:
     - src/eta_tsopt/opt/prfo.py
     - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/opt/lanczos.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/lanczos.py
+    files: []
   relates_to:
   - ADR-0007
   - ADR-0013
@@ -1454,12 +1454,12 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
+    files:
+    - src/eta_tsopt/opt/lanczos.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/lanczos.py
+    files: []
   relates_to:
   - ADR-0016
   supersedes: []
@@ -1497,12 +1497,12 @@ nodes:
     - minimizer
     files:
     - src/eta_tsopt/opt/minimize.py
+    - src/eta_tsopt/opt/lanczos.py
+    - src/eta_tsopt/opt/neb_idpp.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/lanczos.py
-    - src/eta_tsopt/opt/neb_idpp.py
+    files: []
   relates_to:
   - ADR-0008
   - ADR-0015
@@ -1538,12 +1538,12 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
+    files:
+    - src/eta_tsopt/opt/neb_idpp.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/neb_idpp.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1578,12 +1578,12 @@ nodes:
     components:
     - saddle_search
     - probe
-    files: []
+    files:
+    - src/eta_tsopt/opt/neb_idpp.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/neb_idpp.py
+    files: []
   relates_to:
   - ADR-0024
   supersedes: []
@@ -1622,11 +1622,11 @@ nodes:
     files:
     - src/eta_tsopt/opt/prfo.py
     - src/eta_tsopt/opt/irc.py
+    - src/eta_tsopt/opt/neb_idpp.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/opt/neb_idpp.py
+    files: []
   relates_to:
   - ADR-0009
   - ADR-0011
@@ -1662,12 +1662,12 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
+    files:
+    - tests/data/diels_alder/**
     symbols: []
   planned:
     components: []
-    files:
-    - tests/data/diels_alder/**
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1701,14 +1701,14 @@ nodes:
   anchors:
     components:
     - saddle_search
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - tests/unit/test_ac1_lanczos_mb.py
     - tests/unit/test_ac2_idpp_diels_alder.py
     - tests/unit/test_ac3_b1_leps.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0004
   supersedes: []
@@ -1854,13 +1854,13 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/library/matcher.py
     - src/eta_tsopt/library/schema.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1894,13 +1894,13 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/library/schema.py
     - src/eta_tsopt/library/seed.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1939,11 +1939,11 @@ nodes:
     - coordinates
     files:
     - src/eta_tsopt/probe/subspace_2n.py
+    - src/eta_tsopt/library/seed.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/library/seed.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -1977,13 +1977,13 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/library/data/motif_priors.json
     - tools/check_priors.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -2020,11 +2020,11 @@ nodes:
     - licence_gate
     files:
     - pyproject.toml
+    - src/eta_tsopt/library/miner.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/library/miner.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -2060,12 +2060,12 @@ nodes:
     - library
     files:
     - tests/data/diels_alder/generate.py
+    - tests/data/sn2_cl_ch3cl/generate.py
+    - tests/data/pd_phcl/generate.py
     symbols: []
   planned:
     components: []
-    files:
-    - tests/data/sn2_cl_ch3cl/generate.py
-    - tests/data/pd_phcl/generate.py
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -2099,14 +2099,14 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - tests/acceptance/test_ac3_tier15_xtb.py
     - tests/unit/test_tier15_seed.py
     - tools/check_priors.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to: []
   supersedes: []
   superseded_by: null
@@ -2142,14 +2142,14 @@ nodes:
     - library
     files:
     - src/eta_tsopt/library/schema.py
-    symbols: []
-  planned:
-    components: []
-    files:
     - src/eta_tsopt/library/cores.py
     - src/eta_tsopt/library/data/conserved_cores.json
     - tools/check_cores.py
     - research/cores/**
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0039
   supersedes: []
@@ -2184,13 +2184,13 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/library/data/conserved_cores.json
     - src/eta_tsopt/library/overlay.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0040
   supersedes: []
@@ -2227,15 +2227,15 @@ nodes:
     - library
     - probe
     - saddle_search
-    files: []
-    symbols: []
-  planned:
-    components:
     - router
     files:
     - src/eta_tsopt/router/universal.py
     - src/eta_tsopt/cli.py
     - src/eta_tsopt/__main__.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0001
   - ADR-0008
@@ -2275,12 +2275,12 @@ nodes:
     - library
     - minimizer
     - coordinates
-    files: []
+    files:
+    - src/eta_tsopt/library/projection.py
     symbols: []
   planned:
     components: []
-    files:
-    - src/eta_tsopt/library/projection.py
+    files: []
   relates_to:
   - ADR-0013
   - ADR-0014
@@ -2318,13 +2318,13 @@ nodes:
     components:
     - saddle_search
     - library
-    files: []
-    symbols: []
-  planned:
-    components:
     - router
     files:
     - src/eta_tsopt/router/universal.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0009
   - ADR-0033
@@ -2360,13 +2360,13 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - src/eta_tsopt/library/overlay.py
     - src/eta_tsopt/cli.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0037
   - ADR-0040
@@ -2402,13 +2402,13 @@ nodes:
   anchors:
     components:
     - library
-    files: []
-    symbols: []
-  planned:
-    components: []
     files:
     - tests/acceptance/test_ac1_core_xtb.py
     - tools/check_cores.py
+    symbols: []
+  planned:
+    components: []
+    files: []
   relates_to:
   - ADR-0026
   - ADR-0042
@@ -2555,3 +2555,1075 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.6.0.5
+- id: ADR-0053
+  type: decision
+  title: Core reruns pin the priors footprint the route reads, not the whole table
+    sha (amends ADR-0043 pin)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0053-core-reruns-pin-the-priors-footprint-the-route-reads-not-the.md
+  content_sha256: a87f0d9c03bbf26063d0cacbd3509ef52ca7552b0781a6297a0110eeb848b013
+  anchors:
+    components:
+    - library
+    files:
+    - tools/check_cores.py
+    - src/eta_tsopt/library/data/conserved_cores.json
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0043
+  - ADR-0049
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:03+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:03+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0054
+  type: decision
+  title: Motif keys gain a metal-context suffix; lookups never cross a context (amends
+    ADR-0036)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0054-motif-keys-gain-a-metal-context-suffix-lookups-never-cross-a.md
+  content_sha256: 6da6eccb259e2c7bb14e65fa52e8f7b402422f6f0631f96f72930de04ca7437a
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    - src/eta_tsopt/library/matcher.py
+    - src/eta_tsopt/library/data/motif_priors.json
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0036
+  - ADR-0037
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:06+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0055
+  type: decision
+  title: 'Metal reactions: keys from separated end points, runs from complexed end
+    points; computed never fills a gap (amends ADR-0041)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0055-metal-reactions-keys-from-separated-end-points-runs-from-com.md
+  content_sha256: e928872cdff6f9b9fa9de103f1f47f0b2228bde73453af2081cc63163175a734
+  anchors:
+    components:
+    - library
+    files:
+    - tests/data/metal/**
+    - research/cores/v0.7.0/**
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0041
+  - ADR-0050
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:07+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0056
+  type: decision
+  title: Metal half starts with a GFN2 gate; no tuning; cores-only rerun; Ni spin
+    check
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0056-metal-half-starts-with-a-gfn2-gate-no-tuning-cores-only-reru.md
+  content_sha256: 8867f05535ffd212ed5cb780e2451855036d6d63923b49202e248886b0ee5093
+  anchors:
+    components:
+    - library
+    - router
+    files:
+    - research/cores/v0.7.0/**
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0049
+  - ADR-0026
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:09+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:09+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0057
+  type: decision
+  title: 'Sign-off tools: same-file refusal with an explicit checkout mode, commit
+    meaning, row checked at release (Q4-A)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0057-sign-off-tools-same-file-refusal-with-an-explicit-checkout-m.md
+  content_sha256: af0383ad682886eac02cca5a7a0b48528658adc219e95d9732522437f71125d2
+  anchors:
+    components:
+    - library
+    - router
+    files:
+    - src/eta_tsopt/library/overlay.py
+    - tests/unit/test_shipped_priors.py
+    - tests/unit/test_shipped_cores.py
+    - src/eta_tsopt/library/tools.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0037
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:11+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:11+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0058
+  type: decision
+  title: Computed motif priors from GFN2 panels with re-readable observations (Q2-A
+    pending; amends ADR-0039, ADR-0043)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0058-computed-motif-priors-from-gfn2-panels-with-re-readable-obse.md
+  content_sha256: 763fd545ccc707ab6a00ec0aaf8ecf28c917bf6281ce76926a97d9d135d97b8f
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    - tools/check_priors.py
+    - tools/merge_priors.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0039
+  - ADR-0043
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:12+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:12+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0059
+  type: decision
+  title: 'library tools contract: validate raises list, inspect at the seeding level,
+    exit codes, stated limits'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0059-library-tools-contract-validate-raises-list-inspect-at-the-s.md
+  content_sha256: dcd4597b296e867f8a88481f2d0b533f0d8552efd4fd3c1d612cb59d6e8fc397
+  anchors:
+    components:
+    - library
+    - router
+    files:
+    - src/eta_tsopt/library/tools.py
+    - tests/unit/test_library_tools.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/unit/test_library_validation.py
+  relates_to:
+  - ADR-0037
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T22:44:14+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T22:44:14+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0060
+  type: decision
+  title: AC2 is accuracy against a held-out TS per family; AC1 counts one per key
+    (TJ Q3-C)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0060-ac2-is-accuracy-against-a-held-out-ts-per-family-ac1-counts.md
+  content_sha256: dc315a4a2fe06e18aae46af7a78d2ceb3680b4ed72f7374988ca5687aa7bb301
+  anchors:
+    components:
+    - library
+    files:
+    - tests/data/heldout/**
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/unit/test_library_validation.py
+  relates_to:
+  - ADR-0059
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:26:32+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:26:32+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0061
+  type: decision
+  title: Core reruns read a committed priors snapshot named by sha (supersedes ADR-0053)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0061-core-reruns-read-a-committed-priors-snapshot-named-by-sha-su.md
+  content_sha256: dea73db249a271f91ddd91fc21ddd311b0496c95779ded93fc6a4c65f29a6737
+  anchors:
+    components:
+    - library
+    - router
+    files:
+    - tools/check_cores.py
+    - src/eta_tsopt/cli.py
+    - src/eta_tsopt/library/data/conserved_cores.json
+    - tests/unit/test_priors_snapshot.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - research/priors/snapshots/*.json
+  relates_to:
+  - ADR-0053
+  - ADR-0043
+  - ADR-0049
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:27:06+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:27:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0062
+  type: decision
+  title: Metal-context key token @<M>, emitted when a transition metal touches an
+    active bond (supersedes ADR-0054; amends ADR-0036)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0062-metal-context-key-token-m-emitted-when-a-transition-metal-to.md
+  content_sha256: 908bc6ca3722be95a84bbec33ad8e1e432c6cca9cd9cd44986118830a224f009
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    - src/eta_tsopt/library/matcher.py
+    - src/eta_tsopt/library/data/motif_priors.json
+    - research/cores/v0.7.0/tools/rename_metal_keys.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0054
+  - ADR-0036
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:27:06+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:27:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0063
+  type: decision
+  title: 'Metal reactions: keys from separated end points; runs from the reactant
+    side complexed and GFN2-relaxed (supersedes ADR-0055; amends ADR-0041)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0063-metal-reactions-keys-from-separated-end-points-runs-from-the.md
+  content_sha256: 98efe8ea3cfc36b1cfd33aa47eefa834ddfd8f5d9f00110548a5cc2217a5b3fa
+  anchors:
+    components:
+    - library
+    files:
+    - tests/data/metal/**
+    - research/cores/v0.7.0/tools/*.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0055
+  - ADR-0041
+  - ADR-0050
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:27:07+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:27:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0064
+  type: decision
+  title: 'Phase G: one named GFN2 TS per family, one attempt each, before any panel;
+    a failure is TJ stall question (supersedes ADR-0056)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0064-phase-g-one-named-gfn2-ts-per-family-one-attempt-each-before.md
+  content_sha256: 6849a1ab0ac78894ae6bc5a7e1e3267b784ec7e5d3a40fbb4194c59e90d9d1c2
+  anchors:
+    components:
+    - library
+    files:
+    - research/cores/v0.7.0/**
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0056
+  - ADR-0049
+  - ADR-0026
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:27:12+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:27:12+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0065
+  type: decision
+  title: 'Sign-off tools under TJ Q4-B: default reviewer tjmustard mapped to by TJ,
+    every guard kept (supersedes ADR-0057; amends ADR-0037)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0065-sign-off-tools-under-tj-q4-b-default-reviewer-tjmustard-mapp.md
+  content_sha256: 8b5a43e59d62416797ad729c4a25d64988add2f210db396d2b5c3a6477754f37
+  anchors:
+    components:
+    - library
+    - router
+    files:
+    - src/eta_tsopt/cli.py
+    - src/eta_tsopt/library/tools.py
+    - tests/unit/test_approve_guards.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0057
+  - ADR-0037
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:27:13+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:27:13+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0066
+  type: decision
+  title: 'Metal priors: computed GFN2 and open-licence lit both shown, never averaged;
+    computed seeds on a shared metal key (supersedes ADR-0058; amends ADR-0039, ADR-0043)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0066-metal-priors-computed-gfn2-and-open-licence-lit-both-shown-n.md
+  content_sha256: 18bc43d5e7960f32b440f126dbe14715979a02539527b8b6b63cf125617739cd
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    - tools/check_priors.py
+    - tools/merge_priors.py
+    - tools/derive_panel_priors.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0058
+  - ADR-0039
+  - ADR-0043
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T23:27:13+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T23:27:13+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0067
+  type: decision
+  title: 'Library provenance: source records from one ledger, one restricted predicate,
+    drop_nc (R15 T11)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0067-library-provenance-source-records-from-one-ledger-one-restri.md
+  content_sha256: 22620193f9703b214a859c6687d5b78fe7faaddb1272ce71748b8c5780f35daa
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    - src/eta_tsopt/library/cores.py
+    - src/eta_tsopt/library/tools.py
+    - src/eta_tsopt/library/data/motif_priors.json
+    - src/eta_tsopt/library/data/conserved_cores.json
+    - src/eta_tsopt/library/sources.py
+    - src/eta_tsopt/library/data/sources.json
+    - tools/backfill_sources.py
+    - SOURCES.md
+    - docs/LICENSING.md
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-09T18:46:44+00:00'
+    source: OPR.0.7.0.25
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-09T18:46:44+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.25
+- id: ADR-0068
+  type: decision
+  title: Restricted cited priors become computed_ts single-TS GFN2 values, flagged
+    (R15 T12)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0068-restricted-cited-priors-become-computed-ts-single-ts-gfn2-va.md
+  content_sha256: 89331b4d34e675289adf6d19b9844dba78f417471fd8604f15cdcf39f8fa68ac
+  anchors:
+    components:
+    - library
+    files:
+    - src/eta_tsopt/library/schema.py
+    - tools/check_priors.py
+    - src/eta_tsopt/library/data/motif_priors.json
+    - research/cores/v0.6.0/diels_alder_c6_4plus2_v1/ts.xyz
+    - research/priors/own/**
+    - tests/unit/test_computed_ts.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-09T18:46:44+00:00'
+    source: OPR.0.7.0.26
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-09T18:46:44+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.26
+- id: ADR-0069
+  type: decision
+  title: The priors snapshot lives in the local-only root, read through one sha-checked
+    resolver; records keep its logical repo name
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0069-the-priors-snapshot-lives-in-the-local-only-root-read-throug.md
+  content_sha256: a4320a3706b675f60da4282fb2bb8d2ac852469485384a35c5bb66e1459c18d7
+  anchors:
+    components:
+    - library
+    files:
+    - tools/check_cores.py
+    - tools/check_priors.py
+    - src/eta_tsopt/library/sources.py
+    - research/cores/v0.7.0/tools/run_metal.py
+    - docs/LICENSING.md
+    - src/eta_tsopt/library/snapshots.py
+    - tests/unit/test_snapshot_local.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0061
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-09T22:19:45+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-09T22:19:45+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+- id: ADR-0070
+  type: decision
+  title: A reaction's identity taken from a restricted paper is not steering; pt_oa_arh
+    is the Pt/Ir gate reaction
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0070-a-reaction-s-identity-taken-from-a-restricted-paper-is-not-s.md
+  content_sha256: 1dbb2cfc5dc3a377b4238edd7a166d990c1b3520076b64c4451bc4b9bcb858a6
+  anchors:
+    components:
+    - library
+    files:
+    - docs/LICENSING.md
+    - missions/release-0.7.0/R17_ptir_reaction_proposal.md
+    - research/cores/v0.7.0/tools/build_pt_arh.py
+    - research/cores/v0.7.0/measure-r19/**
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0068
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-09T22:48:47+00:00'
+    source: OPR.0.7.0.29
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-09T22:48:47+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.29
+- id: ADR-0071
+  type: decision
+  title: Benchmark each TS method alone; the router's stage order is chosen per reaction
+    class by measured success against cost
+  status: CANON
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0071-benchmark-each-ts-method-alone-the-router-s-stage-order-is-c.md
+  content_sha256: f650678ff9d3ed50a214b784704383b9fcdf55e0f10c34cfd3eb75fe96adfc01
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T03:18:33+00:00'
+    source: OPR.0.7.0
+    session_id: null
+    run_id: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T05:57:30+00:00'
+    warrant: Methods have to be ranked head-to-head per chemistry before any router
+      order can be justified.
+    warrant_sha256: 7f01d05edbb728dc2d3bd591f3b433e2939c39eb5cb14fe01bb7188231368ad4
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: f650678ff9d3ed50a214b784704383b9fcdf55e0f10c34cfd3eb75fe96adfc01
+    nonce: 1f3ee17eca5ec5cb41635c72ebc11a5c
+    warrant_source: own
+  history:
+  - at: '2026-12-14T03:18:33+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0
+  - at: '2026-12-14T05:57:30+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Methods have to be ranked head-to-head per chemistry before any router
+      order can be justified.
+    ref: approve nonce 1f3ee17eca5ec5cb41635c72ebc11a5c
+    warrant_source: own
+- id: ADR-0072
+  type: decision
+  title: Scan initial step scales inversely with the mass of the elements in the step
+    (ADR-W05)
+  status: CANON
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0072-scan-initial-step-scales-inversely-with-the-mass-of-the-elem.md
+  content_sha256: 2261881609fe24e10a801afef8b3254591e7469b56e759cf4ed32d629680f9c7
+  anchors:
+    components:
+    - scanner
+    files:
+    - src/eta_tsopt/scan/cutoff.py
+    - src/eta_tsopt/scan/bisection.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0017
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T03:19:25+00:00'
+    source: OPR.0.7.0.41
+    session_id: null
+    run_id: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T05:58:33+00:00'
+    warrant: Heavier elements need smaller starting steps; every Pd scan started at
+      0.1 Å whatever the halide.
+    warrant_sha256: 0329ae30daa3f115aeac9ceb3a85f2b098032992ffbd2ab63c2a63d80720b5c0
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 2261881609fe24e10a801afef8b3254591e7469b56e759cf4ed32d629680f9c7
+    nonce: 8d2214f79e4fc522609adbe8ad1868b9
+    warrant_source: own
+  history:
+  - at: '2026-12-14T03:19:25+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.41
+  - at: '2026-12-14T05:58:33+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Heavier elements need smaller starting steps; every Pd scan started at
+      0.1 Å whatever the halide.
+    ref: approve nonce 8d2214f79e4fc522609adbe8ad1868b9
+    warrant_source: own
+- id: ADR-0073
+  type: decision
+  title: The band stays sparse; a zoom band is added only when its peak is ill-defined
+    (ADR-W07)
+  status: CANON
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0073-the-band-stays-sparse-a-zoom-band-is-added-only-when-its-pea.md
+  content_sha256: 11d36cf9a7928b47fbb30a63d7950ec504173eea010c1ad07542470c5bd1fa24
+  anchors:
+    components: []
+    files:
+    - research/cores/v0.7.0/tools/band_guess.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0032
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T04:16:57+00:00'
+    source: OPR.0.7.0.43
+    session_id: null
+    run_id: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T05:59:18+00:00'
+    warrant: Add images only when the peak can't be found from a sparse band, as on
+      a flat surface.
+    warrant_sha256: 18f9222f1592f20169072a5555b46b59bef2453d40120d2f2d20bef15f9ddac4
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 11d36cf9a7928b47fbb30a63d7950ec504173eea010c1ad07542470c5bd1fa24
+    nonce: be605084c0efbdff62421bef57245eb2
+    warrant_source: own
+  history:
+  - at: '2026-12-14T04:16:57+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.43
+  - at: '2026-12-14T05:59:18+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Add images only when the peak can't be found from a sparse band, as on
+      a flat surface.
+    ref: approve nonce be605084c0efbdff62421bef57245eb2
+    warrant_source: own
+- id: ADR-0074
+  type: decision
+  title: A constrained relaxation in the probe and the scan may take 500 steps, not
+    200 (ADR-W01)
+  status: CANON
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0074-a-constrained-relaxation-in-the-probe-and-the-scan-may-take.md
+  content_sha256: 51c6493bd53becece6335b30dcd0e316826adaf6f41a524c7eedd34e8a5db113
+  anchors:
+    components:
+    - scanner
+    - probe
+    files:
+    - src/eta_tsopt/scan/bisection.py
+    - src/eta_tsopt/probe/subspace_2n.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0019
+  - ADR-0023
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T06:03:14+00:00'
+    source: OPR.0.7.0.45
+    session_id: null
+    run_id: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T06:08:54+00:00'
+    warrant: All six Pd failures stopped at the 200-step limit and converge by 283;
+      500 gives headroom without dropping the constraint.
+    warrant_sha256: 27d5d31557a3f09074e1b8e2ae729ecbff1e0084acd61784dd38ed79e4865e8f
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 51c6493bd53becece6335b30dcd0e316826adaf6f41a524c7eedd34e8a5db113
+    nonce: 952bfdbb7fb107b4e4649a9e5a3cbc7f
+    warrant_source: own
+  history:
+  - at: '2026-12-14T06:03:14+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.45
+  - at: '2026-12-14T06:08:54+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: All six Pd failures stopped at the 200-step limit and converge by 283;
+      500 gives headroom without dropping the constraint.
+    ref: approve nonce 952bfdbb7fb107b4e4649a9e5a3cbc7f
+    warrant_source: own
+- id: ADR-0075
+  type: decision
+  title: The band's end-point relaxation (band_guess.py) may take 500 steps, not 200
+    (amends ADR-0074's scope)
+  status: CANON
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0075-the-band-s-end-point-relaxation-band-guess-py-may-take-500-s.md
+  content_sha256: 2832e88f116459ed9590c94553e5617400137d18c8549f32abf79eb93e7c6453
+  anchors:
+    components:
+    - library
+    files:
+    - research/cores/v0.7.0/tools/band_guess.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0074
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T19:08:37+00:00'
+    source: OPR.0.7.0.44
+    session_id: null
+    run_id: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T19:26:05+00:00'
+    warrant: Pyrrolyl fixed the chemistry; two ends only ran out of steps, so the
+      end relax gets the same 500 I already gave the probe and scan, and an end still
+      counts only if it reaches the declared product.
+    warrant_sha256: 69dec1699b21105d0f4d74214bb03d90704c9b8678ac1f9517ae3d82ace03320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 2832e88f116459ed9590c94553e5617400137d18c8549f32abf79eb93e7c6453
+    nonce: 6ccb4d4ff6ed6ca50d1aea363c1129c3
+    warrant_source: own
+  history:
+  - at: '2026-12-14T19:08:37+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.7.0.44
+  - at: '2026-12-14T19:26:05+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Pyrrolyl fixed the chemistry; two ends only ran out of steps, so the
+      end relax gets the same 500 I already gave the probe and scan, and an end still
+      counts only if it reaches the declared product.
+    ref: approve nonce 6ccb4d4ff6ed6ca50d1aea363c1129c3
+    warrant_source: own

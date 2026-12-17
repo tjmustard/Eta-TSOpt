@@ -252,6 +252,32 @@ def test_route_no_stage(
     assert sorted(p.name for p in (tmp_path / "o").iterdir()) == ["result.json", "ts.xyz"]
 
 
+def test_route_traj_writes_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``--traj`` writes ``<out>/traj/``, names it in ``result.json``, and changes nothing else."""
+    surrogate_backend(monkeypatch)
+    assert cli.main(surrogate_args(tmp_path, "--no-stage", "--traj")) == 0
+    line = capsys.readouterr().out.rstrip()
+    out = tmp_path / "o"
+    assert sorted(p.name for p in out.iterdir()) == ["result.json", "traj", "ts.xyz"]
+    result = load(out / "result.json")
+    traj = result["diagnostics"]["traj"]
+    assert traj and all((out / "traj" / v["path"]).is_file() for v in traj.values())
+    assert any(name.endswith(".prfo") for name in traj) and "2_direct.check_ts" in traj
+    geometry = [c["geometry"] for c in result["diagnostics"]["checks"]]
+    assert geometry and all(
+        (out / "traj" / g["ts"]).is_file() for g in geometry if g["ts"] is not None
+    )
+    # The same route without the flag: the same line, and no ``traj`` anywhere.
+    other = tmp_path / "plain"
+    other.mkdir()
+    surrogate_backend(monkeypatch)
+    assert cli.main(surrogate_args(other, "--no-stage")) == 0
+    assert capsys.readouterr().out.rstrip() == line
+    assert "traj" not in load(other / "o" / "result.json")["diagnostics"]
+
+
 def test_learned_review_and_merge(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """(e): review changes nothing; an unknown id refuses; ``all`` merges."""
     staging = candidates_file(tmp_path / "c.json", candidate("run:0:k"), candidate("run:1:k"))
@@ -316,3 +342,21 @@ def test_module_help() -> None:
         timeout=120,
     )
     assert done.returncode == 0 and "--guess" in done.stdout
+
+
+def test_route_only_stage_and_budget_pass_through(tmp_path: Path) -> None:
+    """OPR.0.7.0.47: ``--only-stage`` and ``--max-grad-equiv`` reach the router."""
+    assert cli.main(h3_args(tmp_path, "--only-stage", "3", "--max-grad-equiv", "5")) == 1
+    document = json.loads((tmp_path / "o" / "result.json").read_text())
+    assert document["diagnostics"]["stages"] == ["3"]
+    assert document["diagnostics"]["budget_equiv"]["max_grad_equiv"] == 5
+    assert document["diagnostics"]["budget_equiv"]["exhausted"] is True
+    assert document["diagnostics"]["escalations"][0]["reason"] == "budget_exhausted"
+
+
+def test_route_ineligible_only_stage_exits_1(tmp_path: Path) -> None:
+    """A ``stage_not_eligible`` route does not succeed, so it exits 1."""
+    assert cli.main(h3_args(tmp_path, "--only-stage", "2:projected")) == 1
+    document = json.loads((tmp_path / "o" / "result.json").read_text())
+    assert document["diagnostics"]["stages"] == []
+    assert document["diagnostics"]["escalations"][0]["reason"] == "stage_not_eligible"
